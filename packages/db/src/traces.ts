@@ -1,4 +1,4 @@
-import { and, count, eq, gte, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
 import type { Database } from "./database.ts";
 import { traces } from "./schema.ts";
 
@@ -14,6 +14,17 @@ export async function findTrace(db: Database, teamId: string, id: string) {
     .from(traces)
     .where(and(eq(traces.id, id), eq(traces.teamId, teamId)));
   return trace;
+}
+
+/** A team's requests of one session, oldest first. The newest hundred, if there are more. */
+export async function listSession(db: Database, teamId: string, session: string) {
+  const newest = await db
+    .select()
+    .from(traces)
+    .where(and(eq(traces.session, session), eq(traces.teamId, teamId)))
+    .orderBy(desc(traces.startedAt))
+    .limit(100);
+  return newest.reverse();
 }
 
 /** How often a team's questions were answered from the cache, out of the times that we looked. */

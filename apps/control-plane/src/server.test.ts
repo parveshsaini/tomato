@@ -195,6 +195,7 @@ describe("a trace", () => {
       expect(response.json()).toEqual({
         id,
         started_at: "1970-01-01T00:00:00.000Z",
+        session: null,
         requested_model: null,
         route: null,
         prompt: null,
@@ -262,6 +263,66 @@ describe("a trace", () => {
     expect((await other.inject({ url: `/api/traces/${id}`, headers })).statusCode).toBe(200);
     await other.close();
   });
+});
+
+describe("the traces of one session", () => {
+  const session = randomUUID();
+  let teamId: string | undefined;
+  let key: string;
+
+  beforeAll(async () => {
+    key = (await createTeam({})).json().api_key;
+    teamId = (await findTeam(database.db, key))?.id;
+  });
+
+  const save = (seconds: number[], fields: object) =>
+    saveTraces(
+      database.db,
+      seconds.map((second) => ({
+        ...{ id: randomUUID(), teamId, session, status: 200, durationMs: 1 },
+        ...{ startedAt: new Date(second * 1000), ...fields },
+      })),
+    );
+  const list = (query: string, token = key) =>
+    app.inject({ url: `/api/traces${query}`, headers: { authorization: `Bearer ${token}` } });
+
+  test("come oldest first, without those of other sessions and other teams", async () => {
+    const other = (await createTeam({})).json().api_key;
+    await save([3, 1, 2], {});
+    await save([4], { session: randomUUID() });
+    await save([5], { session: null });
+    await save([6], { teamId: (await findTeam(database.db, other))?.id });
+    const { traces } = (await list(`?session=${session}`)).json();
+
+    expect(traces.map((trace: { started_at: string }) => Date.parse(trace.started_at))).toEqual([
+      1000, 2000, 3000,
+    ]);
+    expect(traces[0]).toEqual((await list(`/${traces[0].id}`)).json());
+    expect((await list(`?session=${session}`, other)).json().traces).toHaveLength(1);
+    expect((await list(`?session=${session}`, "nobody")).statusCode).toBe(401);
+  });
+
+  test("are the newest hundred, if there are more", async () => {
+    const session = randomUUID();
+    await save(
+      Array.from({ length: 101 }, (_, second) => second),
+      { session },
+    );
+    const { traces } = (await list(`?session=${session}`)).json();
+
+    expect(traces).toHaveLength(100);
+    expect(traces[0].started_at).toBe("1970-01-01T00:00:01.000Z");
+  });
+
+  test.each(["", "?session=", "?session=chat-1", "?session=a&session=b"])(
+    "need a session: %j",
+    async (query) => {
+      const response = await list(query);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().message).toContain("session");
+    },
+  );
 });
 
 describe("a team's routes", () => {

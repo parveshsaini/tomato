@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { type AddressInfo, connect as openSocket } from "node:net";
@@ -1644,6 +1645,30 @@ describe("the trace", () => {
     );
 
     expect(trace).toMatchObject({ status: 200, firstTokenMs: expect.any(Number) });
+  });
+
+  test("says which session a request belongs to, also when it is refused", async () => {
+    const session = randomUUID();
+    const headers = { "x-tomato-session": session };
+    const answered = await traceOf(() => chat(url, "hello", { headers }));
+    const refused = await traceOf(() => chat(url, "hello", { headers, fields: { messages: [] } }));
+
+    expect([answered, refused]).toMatchObject([
+      { session, status: 200 },
+      { session, status: 400 },
+    ]);
+  });
+
+  test.each(["", "chat-1", "+91 98765 43210"])("refuses %j as a session", async (session) => {
+    const trace = await traceOf(async () => {
+      const response = await chat(url, "hello", { headers: { "x-tomato-session": session } });
+      expect(response.status).toBe(400);
+      const { error } = await response.json();
+      expect(error).toMatchObject({ code: "invalid_session" });
+      expect(error.message).toContain("X-Tomato-Session");
+    });
+
+    expect(trace.session).toBeUndefined();
   });
 
   test.each<[string, Extra & { body?: string }, Partial<Trace>]>([
