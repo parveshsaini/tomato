@@ -5,7 +5,7 @@ description: How to release, check and roll back the live site, add a setting to
 
 # Deploy
 
-A merge into `main` is the release. `.github/workflows/ci.yml` tests the code, starts the image the way the server does, releases it, and runs the contract tests against the live site. If they fail, the version before comes back and the run is red.
+A merge into `main` is the release. `.github/workflows/ci.yml` tests the code, starts the images the way the server does, releases them, and runs the contract tests against the live site. If they fail, the version before comes back and the run is red.
 
 On the server, as root:
 

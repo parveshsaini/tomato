@@ -25,7 +25,7 @@
 | Every request looks its key up in Postgres | Keeping keys in memory | About 1 ms, and a new key works at once. We add a copy in memory when measurements ask for it |
 | The health check doesn't test Postgres or the provider | Reporting both | Restarting the gateway repairs neither, and would cut off the streams that still work |
 | One server with Docker Compose | Kubernetes, or a managed platform | One machine carries the expected load, and a release is one short script |
-| One image that holds every service | An image for each | They share almost all their code. One build, one version number, one thing to roll back |
+| One image that holds every service but the embedder | An image for each | They share almost all their code. The embedder needs 285 MB of libraries and models that nobody else does. Both images carry the same version number, so they roll back together |
 | CI starts the image with the server's own Compose file and Caddy settings | Testing the code alone | Most deployment faults are in what surrounds the code, and this finds them before the server does |
 | Each service keeps its own port, even in its own container | Port 3000 for all of them | Docker gives a stopped container's address to the next one. With equal ports, a failed release left Caddy sending control plane requests to the fake LLM |
 | Caddy in front | Nginx with a separate certificate tool | It gets and renews HTTPS certificates by itself, and passes streams on without extra settings |
@@ -102,3 +102,19 @@
 | JSON is never streamed piece by piece | Sending it while it is written | What was sent can't be taken back |
 | Money for a correction isn't set aside in advance | Setting aside twice as much for every request with JSON | Most answers need none, and nearly every answer costs far less than what is set aside for it |
 | Ajv checks the schemas, within half a second | Checking them without a time limit | A schema comes from a caller. One bad pattern could keep the gateway busy for hours, and nobody else would get an answer |
+| A saved answer is served only if similarity, a set of rules and a second model all agree | A similarity threshold | No threshold is safe. At 0.95, 41 of our 348 near misses still get a wrong answer, and only 25 of 147 rewordings are found. "Is Gold cheaper than Silver?" and the reverse are 0.99 similar |
+| Everything but the last question must be the same, word for word | Comparing whole conversations by meaning | "And for Gold members?" means something else in every conversation |
+| The second model is a small one of our own | Asking a paid LLM whether two questions mean the same | It takes about 25 ms and costs nothing. A hit has to be free, and faster than an answer |
+| The similarity must be at least 0.80 | 0.70, where we began | It turned down the last wrong answer among our pairs, and lost no right one |
+| Two questions that differ in one word never match | Lists of words that mean the same | "Remove" and "delete" become a miss, but so do "paid" and "payable", "left" and "taken", and all the pairs we didn't think of |
+| Only questions of up to 200 characters match by meaning | Any text | In an instruction every word can matter, and a long text can hide a difference |
+| The exact question is looked up first | Only comparing by meaning | It takes 1 ms, needs no model and can't be wrong. It works for texts of any length, and while the embedder is down |
+| Answers are kept for an hour | A day or longer | Prices, menus and opening hours change, and nobody tells the cache |
+| A hit costs ₹0, but counts as a request, and needs a budget that isn't used up | Leaving hits out of all limits | The limit on requests also protects our server. And "the budget is used up" means the same for every request |
+| No cache for requests with tools, with personal data removed, or with a temperature above 1 | Saving everything | The state of an order changes, `[PHONE]` can be anyone's, and a high temperature asks for something new |
+| An answer from a stand-in isn't saved if the caller named a model | Saving it | Later callers would get another model for an hour after a short outage |
+| An answer with personal data isn't saved | Saving it with labels | The first caller saw the whole answer, and the second one should get the same or a new one |
+| The embedder is a service of its own | Loading the models in the gateway | They need 400 MB and keep a processor busy, while streams must keep flowing. If it crashes, only hits are missing |
+| Looking for a saved answer has time limits: 50 ms for Postgres, 30 for the embedding, 100 for the second model | Waiting for them | A miss costs a normal answer. A slow cache would cost every request |
+| Every saved question of the same team and context is compared | An index for vectors | There are few in one context, and an index that finds nearly all of them could skip the right one |
+| The library that runs the models can't report to Microsoft | Its default | It sends usage data unless it is told not to |

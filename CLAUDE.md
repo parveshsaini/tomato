@@ -13,6 +13,7 @@ The platform is being built in small pull requests. Look in `apps/` and `package
 | `pnpm dev` | Run every service on http://localhost:3000, with the fake LLM. `pnpm dev real` uses the real ones and costs money |
 | `pnpm check` | Lint, types, secret scan and tests. CI runs the same command |
 | `pnpm contract <url>` | Test any deployment from outside and print a score per area. `local` instead of a URL tests this repo, and `real` does so with paid models |
+| `pnpm score-cache` | Print how many wrong answers the cache would serve at each threshold. Free |
 | `pnpm fix` | Correct formatting |
 | `pnpm vitest run <path>` | Run one test file |
 
@@ -24,7 +25,8 @@ Run scripts through `pnpm`, not plain `node`, so they use the pinned Node versio
 apps/       services that run separately: gateway, control-plane, admin-ui,
             trace-worker, eval-runner, embedder, refund-agent, mock-provider
 packages/   code shared by the apps: db, shared, guardrails
-tests/      contract (calls any URL), load, repo (checks on the repo itself)
+tests/      contract (calls any URL), cache (pairs of questions), load,
+            repo (checks on the repo itself)
 scripts/    dev and the local stack: every service in one process
 docs/       public documentation, including the decision log
 deploy/     production setup
@@ -52,6 +54,7 @@ External tests depend on these exact shapes. Don't change them.
 - **Every call to a provider is paid for,** also one that breaks off. Set money aside before the first call, and settle the bill before the reply ends.
 - **Personal data** is redacted before it reaches a provider, a log or a table. If redaction fails, the request stops.
 - **Streams:** once the first content is sent, never switch provider. End with an error event instead.
+- **Cache:** a wrong answer is worse than none, so when in doubt, or when something fails, it is a miss. After changing a rule or a model, run `pnpm score-cache` and write new pairs to trick it.
 - **Our own 429s** carry `x-should-retry: false`. Otherwise the OpenAI SDK retries them and hides the limit.
 - **Settings:** a merge into `main` goes live by itself. A new environment variable must be on the server before that. See the `deploy` skill.
 - **Circuit breaker:** an open breaker moves a provider to the end of the list. It never fails a request by itself.
