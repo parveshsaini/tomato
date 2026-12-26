@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Tomato refunds</title>
+    <link rel="icon" href="icon.svg">
+    <link rel="stylesheet" href="page.css">
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Tomato refunds</h1>
+        <p>A made-up shop. You are Asha, and nothing here is real money.</p>
+      </div>
+      <button type="button" id="restart" class="quiet">New chat</button>
+    </header>
+
+    <main>
+      <section class="side" id="shop" aria-labelledby="orders-title">
+        <h2 id="orders-title">Your orders</h2>
+        <ul id="orders"></ul>
+      </section>
+
+      <section id="chat" aria-label="Chat">
+        <div id="messages" role="log" aria-live="polite">
+          <div id="ideas">
+            <h2>What went wrong with your order?</h2>
+            <p>Write in your own words, or start with one of these.</p>
+            <ul></ul>
+          </div>
+        </div>
+        <form id="form">
+          <label for="text" class="hidden">Your message</label>
+          <textarea id="text" rows="1" maxlength="1000" placeholder="Write a message"></textarea>
+          <button type="submit" id="send">Send</button>
+        </form>
+      </section>
+
+      <section class="side" aria-labelledby="calls-title">
+        <h2 id="calls-title">Behind the scenes</h2>
+        <p class="note">Each step of the assistant is one request to the Tomato gateway.</p>
+        <label id="break" class="pick" hidden>
+          Take a provider down
+          <select id="broken"></select>
+        </label>
+        <ol id="calls"></ol>
+        <p id="total" class="note"></p>
+      </section>
+    </main>
+  </body>
+</html>
