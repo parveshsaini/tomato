@@ -1,19 +1,16 @@
 import { type Database, policies, saveRoute } from "@tomato/db";
-import { redactText } from "@tomato/guardrails/redact";
 import { readAnyBodyAsJson } from "@tomato/shared/json-body";
 import type { FastifyPluginCallback } from "fastify";
 import { prettifyError, z } from "zod";
+import { safeName } from "./input.ts";
 import { refusal, requireTeam } from "./team.ts";
 
 // The gateway reads all of a team's routes with every request.
 const maxRoutes = 50;
 
 const route = z.object({
-  name: z
-    .string()
-    .regex(/^[\w.-]{1,50}$/, "Use up to 50 letters, digits, dots, dashes or underscores")
-    // The gateway redacts the names that callers send, so it would never find this one.
-    .refine((name) => redactText(name) === name, "This looks like personal data"),
+  // The gateway redacts the names that callers send, so it would never find one with personal data.
+  name: safeName,
   policy: z.enum(policies),
 });
 

@@ -21,7 +21,7 @@ const toolsFirst =
 /** Says what the caller asked for in Claude's words. It refuses `temperature` and `top_p`. */
 export function toClaude(request: ChatRequest, model: string) {
   const { messages, tools, tool_choice: choice, response_format: format, stop } = request;
-  const system = messages.filter(isInstruction).map(({ content }) => textOf(content));
+  const system = instructionsIn(messages);
   if (format?.type === "json_object") system.push(jsonOnly);
   if (tools && format && format.type !== "text") system.push(toolsFirst);
 
@@ -44,6 +44,14 @@ export function toClaude(request: ChatRequest, model: string) {
         : undefined,
     stream: true,
   };
+}
+
+/** For a model that takes its instructions as one text. Blank ones are left out. */
+export function instructionsIn(messages: Message[]) {
+  return messages
+    .filter(isInstruction)
+    .map(({ content }) => textOf(content))
+    .filter(Boolean);
 }
 
 function toMessage(message: Message) {

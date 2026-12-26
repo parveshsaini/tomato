@@ -20,6 +20,8 @@ export const traces: FastifyPluginCallback<{ db: Database }> = (app, { db }, don
       started_at: trace.startedAt,
       requested_model: trace.requestedModel,
       route: trace.route,
+      prompt: trace.prompt,
+      prompt_version: trace.promptVersion,
       attempts: (trace.attempts ?? []).map((attempt) => ({
         provider: attempt.provider,
         model: attempt.model,

@@ -35,6 +35,9 @@ export const trace = z.object({
   requestedModel: z.string().optional(),
   /** Whose policy chose the provider. Missing if the caller named a model. */
   route: z.string().optional(),
+  /** The prompt from the registry that was used, and in which version. */
+  prompt: z.string().optional(),
+  promptVersion: z.int().optional(),
   /** In the order they were made. */
   attempts: z.array(attempt).optional(),
   /** Who answered, or was the last to fail. Missing if the request never got that far. */

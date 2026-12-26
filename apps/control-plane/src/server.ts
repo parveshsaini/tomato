@@ -2,6 +2,7 @@ import type { Database } from "@tomato/db";
 import { cleanLog } from "@tomato/guardrails/clean-log";
 import fastify, { type FastifyError } from "fastify";
 import { evalHooks } from "./eval-hooks.ts";
+import { prompts } from "./prompts.ts";
 import { routes } from "./routes.ts";
 import { traces } from "./traces.ts";
 import { usage } from "./usage.ts";
@@ -28,6 +29,7 @@ export function createControlPlane({ db, evalHooksEnabled, logger = false }: Opt
 
   app.register(traces, { db });
   app.register(routes, { db });
+  app.register(prompts, { db });
   app.register(usage, { db });
   if (evalHooksEnabled) app.register(evalHooks, { db });
   return app;

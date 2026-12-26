@@ -71,6 +71,8 @@ test("saves every field, and takes the event out of the queue", async () => {
   const trace = newTrace({
     requestedModel: "auto",
     route: "default",
+    prompt: "support-chat",
+    promptVersion: 2,
     attempts: [
       {
         ...{ provider: "gemini", model: "x", reason: "fastest", error: "gemini hung up" },

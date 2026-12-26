@@ -3,7 +3,14 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { type AddressInfo, connect as openSocket } from "node:net";
 import { json, text } from "node:stream/consumers";
 import { setTimeout as sleep } from "node:timers/promises";
-import { connect, createTeam, type Database } from "@tomato/db";
+import {
+  connect,
+  createTeam,
+  type Database,
+  findTeam,
+  promotePrompt,
+  savePromptVersion,
+} from "@tomato/db";
 import { createTestDatabase } from "@tomato/db/testing";
 import { redactAll } from "@tomato/guardrails/redact";
 import { createMockProvider } from "@tomato/mock-provider";
@@ -475,6 +482,184 @@ describe("personal data", () => {
 
     expect((await chat(gateway, phone)).status).toBe(500);
     expect(received).toEqual([]);
+  });
+});
+
+describe("a prompt from the registry", () => {
+  /** A team of its own with these versions of the prompt `chat`, and a provider that is watched. */
+  async function setUpPrompt(...texts: string[]) {
+    const apiKey = await createTeam(database.db, {});
+    const teamId = (await findTeam(database.db, apiKey))?.id ?? "";
+    const prompt = { teamId, name: "chat" };
+    for (const text of texts) await savePromptVersion(database.db, { ...prompt, text });
+    const promote = (version: number) =>
+      promotePrompt(database.db, { ...prompt, version, promotedBy: "Asha" });
+    if (texts.length > 0) await promote(1);
+
+    const line = await setUpLine({ fake: Array(20).fill(says("hello")) }, apiKey);
+    /** Sends a question with this prompt, and returns everything there is to know about it. */
+    const ask = async (named: unknown = {}, fields: object = {}) => {
+      const prompt = named && typeof named === "object" ? { name: "chat", ...named } : named;
+      const { response, body, trace } = await line.run({ fields: { ...fields, prompt } });
+      const error = response.ok ? undefined : JSON.parse(body).error;
+      return { status: response.status, error, trace, sent: line.sent.at(-1) };
+    };
+    return { ...line, ask, promote };
+  }
+
+  test.each(bothWays)("comes first, before the caller's own messages, $way", async (fields) => {
+    const { ask } = await setUpPrompt("You help {{customer_name}}.");
+    const messages = [
+      { role: "system", content: "Be brief." },
+      { role: "user", content: "Hi" },
+    ];
+    const { status, sent } = await ask(
+      { variables: { customer_name: "Asha" } },
+      { ...fields, messages },
+    );
+
+    expect(status).toBe(200);
+    expect(sent?.messages).toEqual([{ role: "system", content: "You help Asha." }, ...messages]);
+    expect(sent).not.toHaveProperty("prompt");
+  });
+
+  test("changes with the very next request after a promotion, and back again", async () => {
+    const { ask, promote } = await setUpPrompt("one", "two");
+    const answers = [await ask()];
+    for (const version of [2, 1]) {
+      await promote(version);
+      answers.push(await ask());
+    }
+
+    expect(answers.map(({ sent }) => sent?.messages[0]?.content)).toEqual(["one", "two", "one"]);
+    expect(answers.map(({ trace }) => [trace.prompt, trace.promptVersion])).toEqual([
+      ["chat", 1],
+      ["chat", 2],
+      ["chat", 1],
+    ]);
+  });
+
+  test("can be tried in a version that isn't live", async () => {
+    const { ask } = await setUpPrompt("one", "two");
+    const { sent, trace } = await ask({ version: 2 });
+
+    expect(sent?.messages[0]?.content).toBe("two");
+    expect(trace.promptVersion).toBe(2);
+    expect((await ask({ version: null, variables: null })).sent?.messages[0]?.content).toBe("one");
+  });
+
+  test("takes every simple value as plain text, and ignores what it has no place for", async () => {
+    const { ask } = await setUpPrompt("{{a}}|{{ b }}|{{c}}|{{d}}|{{e}}|{{a}}");
+    const variables = { a: "{{b}}", b: "$& $1", c: 499.5, d: false, e: "", unused: "secret" };
+
+    expect((await ask({ variables })).sent?.messages[0]?.content).toBe(
+      "{{b}}|$& $1|499.5|false||{{b}}",
+    );
+  });
+
+  test("without a value for each variable is refused, and names them all", async () => {
+    const { ask, calls, holds } = await setUpPrompt("{{a}} {{name}} {{constructor}} {{name}}");
+    const { status, error, trace } = await ask({ variables: { a: "here", Name: "wrong case" } });
+
+    expect(status).toBe(400);
+    expect(error).toMatchObject({
+      code: "prompt_variable_missing",
+      param: "prompt.variables.name",
+      message: expect.stringMatching(/^Version 1 .*"chat".*: name, constructor$/),
+    });
+    expect(trace).toMatchObject({ prompt: "chat", promptVersion: 1, status: 400 });
+    expect([...calls, ...holds]).toEqual([]);
+  });
+
+  test("can't be blown up by a value that it repeats", async () => {
+    const { ask, calls } = await setUpPrompt("{{a}}".repeat(10_000));
+    const { status, error } = await ask({ variables: { a: "x".repeat(50_000) } });
+
+    expect(status).toBe(413);
+    expect(error).toMatchObject({ code: "prompt_too_long", param: "prompt.variables" });
+    expect(calls).toEqual([]);
+  });
+
+  test("that isn't there is a mistake, and never just left out", async () => {
+    const { ask, calls } = await setUpPrompt("one", "two");
+    const nobody = await setUpPrompt();
+
+    for (const [answer, param, message] of [
+      [await ask({ name: "chats" }), "prompt.name", 'no prompt "chats" with a live version'],
+      [await ask({ version: 3 }), "prompt.version", 'no prompt "chat" with a version 3'],
+      // The other team's.
+      [await nobody.ask(), "prompt.name", 'no prompt "chat"'],
+      [await nobody.ask({ version: 1 }), "prompt.version", 'no prompt "chat"'],
+    ] as const) {
+      expect(answer.status).toBe(400);
+      expect(answer.error).toMatchObject({
+        ...{ code: "prompt_not_found", param, message: expect.stringContaining(message) },
+      });
+      expect(answer.trace).not.toHaveProperty("prompt");
+    }
+    expect([...calls, ...nobody.calls]).toEqual([]);
+  });
+
+  test.each([
+    ["a text", "You are helpful"],
+    ["a list", ["chat"]],
+    ["an empty name", { name: "" }],
+    // Postgres can't take this one, so it would end as our mistake.
+    ["a name with a null character", { name: "a\0b" }],
+    ["a name that is too long", { name: "x".repeat(51) }],
+    ["version 0", { version: 0 }],
+    ["half a version", { version: 1.5 }],
+    ["a version that no number in Postgres can hold", { version: 3_000_000_000 }],
+    ["a version as a text", { version: "1" }],
+    ["variables in a list", { variables: ["Asha"] }],
+    ["a variable that is null", { variables: { a: null } }],
+    ["a variable that is an object", { variables: { a: { b: 1 } } }],
+  ])("isn't named by %s", async (_name, named) => {
+    const { ask, calls } = await setUpPrompt("{{a}}");
+    const { status, error } = await ask(named);
+
+    expect(status).toBe(400);
+    expect(error.param).toMatch(/^prompt/);
+    expect(calls).toEqual([]);
+  });
+
+  test("isn't looked for if the field is null", async () => {
+    const { ask } = await setUpPrompt("one");
+    const { status, sent, trace } = await ask(null);
+
+    expect(status).toBe(200);
+    expect(sent?.messages).toHaveLength(1);
+    expect(trace).not.toHaveProperty("prompt");
+  });
+
+  test("never carries personal data, also when only the whole text shows it", async () => {
+    const { ask } = await setUpPrompt("Call {{whole}}, or +91 98765 {{rest}}, not {{number}}.");
+    const { sent } = await ask({
+      variables: { whole: "asha@example.com", rest: "43210", number: 9123456780 },
+    });
+
+    expect(sent?.messages[0]?.content).toBe("Call [EMAIL], or [PHONE], not [PHONE].");
+  });
+
+  test("counts in what is set aside for the request", async () => {
+    const { ask, holds } = await setUpPrompt("word ".repeat(8000));
+    await ask(null, { max_tokens: 1 });
+    await ask({}, { max_tokens: 1 });
+
+    expect((holds[1]?.own.tokens ?? 0) - (holds[0]?.own.tokens ?? 0)).toBeGreaterThan(8000);
+  });
+
+  test("that we can't read ends the request, instead of answering without it", async () => {
+    const { ask, calls } = await setUpPrompt("one");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await database.db.$client.query("ALTER TABLE prompt_versions RENAME TO away");
+    const { status, error } = await ask().finally(() =>
+      database.db.$client.query("ALTER TABLE away RENAME TO prompt_versions"),
+    );
+
+    expect(status).toBe(503);
+    expect(JSON.stringify(error)).not.toMatch(/select|relation|prompt_versions/i);
+    expect(calls).toEqual([]);
   });
 });
 

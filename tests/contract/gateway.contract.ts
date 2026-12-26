@@ -106,6 +106,23 @@ describe.each(bothWays)("$way", ({ stream }) => {
     expect(answer.text.toLowerCase()).toContain(ending);
   });
 
+  test("follows every instruction, not only the first or the last", async () => {
+    const [customer, driver] = [codeWord(), codeWord()];
+    const answer = await ask(key, {
+      messages: [
+        system(`The customer's nickname is ${customer}.`),
+        user("Hello"),
+        { role: "assistant", content: "Hello! How can I help?" },
+        system(`The driver's nickname is ${driver}.`),
+        user("What are the nicknames of the customer and the driver?"),
+      ],
+      stream,
+    });
+
+    expect(answer.text.toLowerCase()).toContain(customer);
+    expect(answer.text.toLowerCase()).toContain(driver);
+  });
+
   test("accepts a message made of parts", async () => {
     const word = codeWord();
     const answer = await ask(key, {
