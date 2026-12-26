@@ -1,4 +1,5 @@
 import { connect, migrate } from "@tomato/db";
+import { loadModels } from "../apps/embedder/src/models.ts";
 import { realProviders } from "../apps/gateway/src/providers.ts";
 import { startStack } from "./stack.ts";
 
@@ -11,11 +12,13 @@ const db = connect(DATABASE_URL);
 await migrate(db);
 const real = process.argv[2] === "real";
 const providers = real ? realProviders(process.env) : undefined;
+console.log("Loading the cache's two models. The first time, this downloads 120 MB.");
 const { url } = await startStack(db, {
   queue: { url: REDIS_URL },
   port: 3000,
   logger: true,
   providers,
+  models: await loadModels(),
 });
 const llm = real ? "OpenAI, Gemini and Claude, which cost money" : "the fake LLM";
 console.log(`Tomato runs on ${url}, with ${llm}. Press Ctrl+C to stop.`);

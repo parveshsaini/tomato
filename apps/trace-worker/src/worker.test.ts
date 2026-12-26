@@ -86,6 +86,7 @@ test("saves every field, and takes the event out of the queue", async () => {
     promptTokens: 7,
     completionTokens: 3,
     costMicroInr: 900,
+    cache: "similar",
   });
   await send(trace);
   await expectSaved(trace);

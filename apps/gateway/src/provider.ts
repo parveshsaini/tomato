@@ -81,7 +81,7 @@ type Limits = {
 };
 
 /** Joins the pieces of an answer, for callers who want it all at once. */
-export async function join(chunks: AsyncIterable<Chunk>) {
+export async function join(chunks: AsyncIterable<Chunk> | Iterable<Chunk>) {
   let content = "";
   let refusal = "";
   let finish_reason: Chunk["choices"][number]["finish_reason"] = null;

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { connect, findTeam, saveSpend, createTeam as saveTeam, saveTraces } from "@tomato/db";
 import { createTestDatabase } from "@tomato/db/testing";
 import { startOfMonth } from "@tomato/shared/period";
+import type { Trace } from "@tomato/shared/trace-queue";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createControlPlane } from "./server.ts";
@@ -207,6 +208,7 @@ describe("a trace", () => {
         prompt_tokens: null,
         completion_tokens: null,
         cost_inr: null,
+        cache: null,
       });
     },
   );
@@ -349,7 +351,27 @@ describe("a team's usage", () => {
     expect(response.json()).toEqual({
       since: month.toISOString(),
       ...{ spent_inr: 0, budget_inr: null, tokens: 0, budget_tokens: null },
+      cache: { hits: 0, misses: 0, hit_rate: null },
     });
+  });
+
+  test("shows how often this month's questions were answered from the cache", async () => {
+    const [key, other] = [await saveTeam(database.db, {}), await saveTeam(database.db, {})];
+    const save = async (apiKey: string, cache?: Trace["cache"], startedAt = new Date()) =>
+      saveTraces(database.db, [
+        {
+          ...{ id: randomUUID(), teamId: (await findTeam(database.db, apiKey))?.id, startedAt },
+          ...{ status: 200, durationMs: 1, cache },
+        },
+      ]);
+    for (const cache of ["exact", "exact", "similar", "miss", "skip", undefined] as const) {
+      await save(key, cache);
+    }
+    await save(key, "miss", new Date(month.getTime() - 1));
+    await save(other, "miss");
+
+    expect((await lookUp(key)).json().cache).toEqual({ hits: 3, misses: 1, hit_rate: 0.75 });
+    expect((await lookUp(other)).json().cache).toEqual({ hits: 0, misses: 1, hit_rate: 0 });
   });
 
   test("adds up this month, and shows the budgets, which can be zero", async () => {

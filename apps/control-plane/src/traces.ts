@@ -40,6 +40,7 @@ export const traces: FastifyPluginCallback<{ db: Database }> = (app, { db }, don
       prompt_tokens: trace.promptTokens,
       completion_tokens: trace.completionTokens,
       cost_inr: inRupees(trace.costMicroInr),
+      cache: trace.cache,
     };
   });
   done();
