@@ -196,6 +196,44 @@ test.each([
   );
 });
 
+/** The messages as this provider gets them. */
+async function sentTo(name: string, messages: object[]) {
+  replyWith(await recording("openai/answer"));
+  await join(stream({ ...openai, name }, request({ messages }), limits, newMeter()));
+  return JSON.parse(String(vi.mocked(fetch).mock.lastCall?.[1]?.body)).messages;
+}
+
+describe("instructions in several messages", () => {
+  const [question, answer] = [
+    { role: "user", content: "hello" },
+    { role: "assistant", content: "hi" },
+  ];
+  const messages = [
+    { role: "system", content: "Be brief" },
+    { role: "system", content: " " },
+    ...[question, answer],
+    { role: "developer", content: [{ type: "text", text: "Speak Hindi" }] },
+    question,
+  ];
+
+  test("become one for Gemini, which would only read the last", async () => {
+    expect(await sentTo("gemini", messages)).toEqual([
+      { role: "system", content: "Be brief\n\nSpeak Hindi" },
+      ...[question, answer, question],
+    ]);
+  });
+
+  test("go to OpenAI as they are", async () => {
+    expect(await sentTo("openai", messages)).toEqual(messages);
+  });
+
+  test("leave nothing behind when they are blank", async () => {
+    expect(await sentTo("gemini", [{ role: "system", content: " " }, question])).toEqual([
+      question,
+    ]);
+  });
+});
+
 describe("a tool call in the conversation", () => {
   const messages = [
     { role: "user", content: "Is it raining?" },
@@ -207,14 +245,8 @@ describe("a tool call in the conversation", () => {
     { role: "tool", tool_call_id: "1", content: "yes" },
   ];
 
-  async function sentTo(name: string) {
-    replyWith(await recording("openai/answer"));
-    await join(stream({ ...openai, name }, request({ messages }), limits, newMeter()));
-    return JSON.parse(String(vi.mocked(fetch).mock.lastCall?.[1]?.body)).messages;
-  }
-
   test("carries the signature that Gemini insists on", async () => {
-    const [question, call, result] = await sentTo("gemini");
+    const [question, call, result] = await sentTo("gemini", messages);
 
     expect(call.tool_calls).toEqual([
       {
@@ -226,7 +258,7 @@ describe("a tool call in the conversation", () => {
   });
 
   test("goes to OpenAI as it is", async () => {
-    expect(await sentTo("openai")).toEqual(messages);
+    expect(await sentTo("openai", messages)).toEqual(messages);
   });
 });
 

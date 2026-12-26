@@ -24,6 +24,7 @@ Send it a small request for each of these. Real calls cost money, so ask the own
 | `temperature`, `top_p`, `stop`, `stop: "\n"` | Refused by one provider or another |
 | A very large token limit, and none | Too large is refused. Claude insists on a limit |
 | A system message alone, or a conversation that starts or ends with the assistant | Refused |
+| Two system messages, next to each other and further apart | Only the last one counts, without an error |
 | Empty texts, and an assistant message with only tool calls | Refused |
 | A tool call with another provider's ID, or without Gemini's signature | Refused |
 | A tool without parameters, and one without arguments in the reply | The schema or the arguments are missing |

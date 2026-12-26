@@ -38,6 +38,7 @@
 | Models never think before they answer | Their default, or the caller's choice | Hidden thinking can use up a short token limit and leave no answer. GPT-6 Luna also refuses tools while it thinks |
 | `seed` and the two penalties are dropped | Passing them on | They are only hints, and no provider takes all three. GPT-6 Luna answers a penalty with a 500 |
 | Tool calls go to Gemini with Google's placeholder signature | Giving callers the real one to send back | Most clients would lose it, and a conversation may have started with another provider |
+| All instructions go to Gemini as one system message | Passing them on as they are | Gemini reads only the last one and silently drops the others. A team's prompt would vanish as soon as the caller adds instructions of their own. Claude gets them joined as well |
 | The fake LLM is used only when its address is set | Using it whenever a key is missing | A lost key must stop the gateway, not put made-up answers on the live site |
 | Traces go through a queue in Redis, and a worker of their own saves them | Writing them to Postgres during the request | No request ever waits for its trace to be saved |
 | Redis Streams as the queue | A plain Redis list, or Kafka | An event stays until it is saved, so a crash of the worker loses nothing. Kafka would be another system to run |

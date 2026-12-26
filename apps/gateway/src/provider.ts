@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { ChatRequest } from "./chat-request.ts";
-import { readClaude, toClaude } from "./claude.ts";
+import { type ChatRequest, isInstruction } from "./chat-request.ts";
+import { instructionsIn, readClaude, toClaude } from "./claude.ts";
 import type { Meter } from "./cost.ts";
 import { ApiError, ProviderError } from "./errors.ts";
 import { readEvents } from "./events.ts";
@@ -235,7 +235,7 @@ export function ask(provider: Provider, request: ChatRequest, signal: AbortSigna
 function toOpenAI({ name, model }: Provider, request: ChatRequest) {
   return {
     ...request,
-    messages: name === "gemini" ? signToolCalls(request.messages) : request.messages,
+    messages: name === "gemini" ? toGemini(request.messages) : request.messages,
     model,
     // Hidden thinking uses up a short token limit, and GPT-6 Luna refuses tools and a
     // temperature while it thinks.
@@ -245,6 +245,16 @@ function toOpenAI({ name, model }: Provider, request: ChatRequest) {
     stream: true,
     stream_options: { include_usage: true },
   };
+}
+
+/**
+ * Gemini reads only the last system message and silently drops the others, wherever they stand. So
+ * we send it one with everything.
+ */
+function toGemini(messages: ChatRequest["messages"]): ChatRequest["messages"] {
+  const content = instructionsIn(messages).join("\n\n");
+  const others = signToolCalls(messages.filter((message) => !isInstruction(message)));
+  return content ? [{ role: "system", content }, ...others] : others;
 }
 
 /**
