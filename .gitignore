@@ -10,3 +10,6 @@ CLAUDE.local.md
 /.claude/skills/local-*/
 
 node_modules/
+
+# The embedder's models, 120 MB. It downloads them by itself.
+/apps/embedder/models/
