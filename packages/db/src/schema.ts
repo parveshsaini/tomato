@@ -5,6 +5,7 @@ import {
   boolean,
   check,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -83,6 +84,47 @@ export const routes = pgTable(
   ],
 );
 
+/**
+ * What a team tells its models, in versions. Rows are added and never changed, or a score for version
+ * 2 would mean nothing. A trigger in the migration makes Postgres refuse it.
+ */
+export const promptVersions = pgTable(
+  "prompt_versions",
+  {
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id),
+    name: text().notNull(),
+    /** Counts from 1 for each prompt. */
+    version: integer().notNull(),
+    /** With places for variables, such as `{{customer_name}}`. */
+    text: text().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.teamId, table.name, table.version] })],
+);
+
+/** Who made which version live. The newest row of a prompt counts, and none is ever changed. */
+export const promptPromotions = pgTable(
+  "prompt_promotions",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    teamId: uuid("team_id").notNull(),
+    name: text().notNull(),
+    version: integer().notNull(),
+    promotedBy: text("promoted_by").notNull(),
+    promotedAt: timestamp("promoted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "prompt_promotions_version_fk",
+      columns: [table.teamId, table.name, table.version],
+      foreignColumns: [promptVersions.teamId, promptVersions.name, promptVersions.version],
+    }),
+    index("prompt_promotions_newest").on(table.teamId, table.name, table.id),
+  ],
+);
+
 /** One row per request, written by the trace worker. Names and numbers, never what was said. */
 export const traces = pgTable(
   "traces",
@@ -94,6 +136,8 @@ export const traces = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     requestedModel: text("requested_model"),
     route: text(),
+    prompt: text(),
+    promptVersion: integer("prompt_version"),
     attempts: jsonb().$type<Attempt[]>(),
     provider: text(),
     model: text(),
