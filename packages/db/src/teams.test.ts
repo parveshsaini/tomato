@@ -42,7 +42,7 @@ test("finds the limits that come with a key, and tells zero from no limit", asyn
   const none = await createTeam(database.db, {});
   const zero = {
     ...{ requestsPerMinute: 0, budgetMicroInr: 0, budgetTokens: 0, isTest: true },
-    blockedTopics: ["politics", "राजनीति"],
+    ...{ blockedTopics: ["politics", "राजनीति"], cacheThreshold: 0, cacheTtlSeconds: 0 },
   };
   const [free, stopped] = [
     await findTeam(database.db, none),
@@ -56,6 +56,8 @@ test("finds the limits that come with a key, and tells zero from no limit", asyn
     budgetMicroInr: null,
     budgetTokens: null,
     blockedTopics: [],
+    cacheThreshold: 0.8,
+    cacheTtlSeconds: 3600,
     isTest: false,
     routes: new Map(),
   });
