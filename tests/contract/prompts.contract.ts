@@ -9,6 +9,7 @@ import {
   findTrace,
   http,
   post,
+  system,
   user,
 } from "./client.ts";
 import { bothWays } from "./scenarios.ts";
@@ -69,6 +70,19 @@ test("a version can be tried before it is live, and the trace says which one was
     const trace = await findTrace(key, response.headers.get("x-request-id") ?? "");
     expect(trace).toMatchObject({ prompt: name, prompt_version: used });
   }
+});
+
+test.each(bothWays)("the caller's own instructions count as well, $way", async ({ stream }) => {
+  const [one, two] = [codeWord(), codeWord()];
+  const { key } = await setUp(`The customer's nickname is ${one}.`);
+  const messages = [
+    system(`The driver's nickname is ${two}.`),
+    user("What are the nicknames of the customer and the driver?"),
+  ];
+  const { text } = await ask(key, { messages, prompt: { name }, stream });
+
+  expect(text.toLowerCase()).toContain(one);
+  expect(text.toLowerCase()).toContain(two);
 });
 
 describe("a variable", () => {
