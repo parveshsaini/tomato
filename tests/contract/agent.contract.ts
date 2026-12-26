@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { ask, createTeam, expectOk, http, post } from "./client.ts";
 
 type Item = { name: string; price: number; refunded: boolean };
@@ -10,6 +10,11 @@ type Call = {
   provider: string;
   attempts: { error: string | null }[];
 };
+
+// Not every Tomato has the agent. But whoever asks for these tests by name expects it to be there.
+const isExpected = process.env.CONTRACT_AREAS?.split(" ").includes("agent");
+const isMissing = !isExpected && (await http("/agent/")).status === 404;
+beforeEach(({ skip }) => skip(isMissing));
 
 const read = async (path: string) => {
   const response = await http(`/agent/api/chats/${path}`);

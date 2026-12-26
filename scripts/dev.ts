@@ -18,7 +18,7 @@ const { url } = await startStack(db, {
   port: 3000,
   logger: true,
   providers,
-  agentKey: AGENT_API_KEY,
+  agentKey: AGENT_API_KEY || undefined,
   models: await loadModels(),
 });
 const llm = real ? "OpenAI, Gemini and Claude, which cost money" : "the fake LLM";

@@ -129,3 +129,13 @@
 | A prompt with personal data can't be saved | Putting labels into it, as with messages | A version has to be what its author wrote |
 | All values in a prompt may have a million characters together | Only the limit on the size of a request | A prompt can repeat a variable 10,000 times. A request of 5,000 characters became 50 MB and stopped the gateway for almost a second, for every team |
 | If a prompt can't be read, the request ends | Answering without it | Instructions often hold the rules, such as what may be refunded |
+| The requests of a conversation share a UUID in the header `X-Tomato-Session` | Any name | A name can hold a phone number, and traces hold no personal data. Another value is a 400, or a caller would look for a session that was never saved |
+| The refund agent knows one address, one key and OpenAI's own library | Our shared packages | It is a customer. What it needs from us has to work for any team |
+| The refund tool has no amount. The code takes it from the order, and checks owner, age, reason and limit | Rules in the prompt alone | A prompt can be talked out of its rules. "Refund ₹50,000" can't even be said to this tool |
+| A refund over the limit is given to a human by the code | Telling the model to do it | One model told the customer that it had asked a colleague, and never did |
+| For a late order, the code pays the delivery fee, whatever item the model names | Refusing the wrong item | There is only one possible refund. The model named the food, was refused, and the customer got nothing |
+| A wrong item name is an error to correct, not a refusal | One kind of answer for both | The model passed "name items as in the order" on to the customer |
+| Each chat has its own copy of the shop, in SQLite in memory | One shop in our Postgres | Nobody finds an order that another visitor had refunded. The agent has no access to our database, and what customers write never reaches a disk. A restart ends all chats |
+| The agent answers a message in at most 8 steps, and then hands it to a human | No limit | A model that calls tools forever would spend the whole budget |
+| The agent saves the first version of its prompt itself, if the registry has none | Doing it by hand | It works on a new server at once. From then on only the registry counts |
+| The control plane makes the agent's team from a key in the settings | Making it by hand after the first start | The agent needs its key when it starts, and nobody can make a team before that |

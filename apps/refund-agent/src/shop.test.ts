@@ -64,8 +64,9 @@ describe("refuses", () => {
 
   test("more than the limit in small steps", () => {
     const chat = shop.openChat();
+    // Each of the two would be fine without the other.
     expect(refund("TOM-1040", ["Kebab platter"], "missing", chat)).toHaveProperty("refunded_inr");
-    const rest = refund("TOM-1040", ["Chicken biryani for ten"], "missing", chat);
+    const rest = refund("TOM-1040", ["Box of sweets"], "missing", chat);
 
     expect(rest).toEqual({ refused: expect.stringContaining("₹1000") });
   });
@@ -133,6 +134,7 @@ test("what happens in one chat changes nothing in another", () => {
   refund("TOM-1042", ["Gulab jamun"], "missing", one);
   shop.saveMessages(one, ["hello"]);
   shop.handOver(one, "ill");
+  shop.handOver(one, "a later reason");
 
   expect(shop.findChat(one)).toEqual({ messages: ["hello"], handedOver: "ill" });
   expect(shop.findChat(two)).toEqual({ messages: [], handedOver: null });

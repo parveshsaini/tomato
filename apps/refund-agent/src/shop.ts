@@ -90,9 +90,9 @@ export function openShop() {
     const chatId = randomUUID();
     inOneGo(() => {
       db.prepare("INSERT INTO chats (id, opened_at) VALUES (?, ?)").run(chatId, now);
+      // SQLite numbers the rows in the order they came.
       db.prepare(
-        `DELETE FROM chats WHERE opened_at < ? OR id NOT IN
-           (SELECT id FROM chats ORDER BY opened_at DESC, rowid DESC LIMIT ?)`,
+        "DELETE FROM chats WHERE opened_at < ? OR rowid <= (SELECT max(rowid) FROM chats) - ?",
       ).run(now - maxAge, maxChats);
       for (const order of sampleOrders) {
         const deliveredAt =

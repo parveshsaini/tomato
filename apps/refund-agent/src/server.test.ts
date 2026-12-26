@@ -30,6 +30,8 @@ let sent: Sent[] = [];
 /** What the agent asked of the rest of Tomato, and what that answers. */
 let asked: { path: string; body?: unknown }[] = [];
 let registry: { status: number; body?: object };
+/** How many answers the agent didn't wait for. */
+let hungUp = 0;
 
 const tomato = createServer(async (request, response) => {
   const { method, url: path = "", headers } = request;
@@ -44,6 +46,9 @@ const tomato = createServer(async (request, response) => {
   }
 
   sent.push({ headers, body: (await json(request)) as Sent["body"] });
+  response.once("close", () => {
+    if (!response.writableFinished) hungUp++;
+  });
   const {
     text,
     calls = [],
@@ -146,17 +151,21 @@ test("runs the tools that the model asks for, and sends it what they found", asy
   expect(await refundedIn(id)).toEqual(["Gulab jamun"]);
 
   await write(id, "Thanks");
-  expect(sent[3]?.body.messages.map(({ content }) => content).slice(-2)).toEqual([
-    ...["You get ₹110 back.", "Thanks"],
+  // Without an empty list of tool calls, which OpenAI refuses.
+  expect(sent[3]?.body.messages.slice(-2)).toEqual([
+    { role: "assistant", content: "You get ₹110 back." },
+    { role: "user", content: "Thanks" },
   ]);
 });
 
 test("every step carries our key, the chat's ID and the prompt from the registry", async () => {
   script = [{ calls: [["list_orders", ""]] }, { text: "Which one?" }];
   const id = await openChat();
-  await write(id, "Hi", { broken_provider: "one" });
+  const [listed] = await write(id, "Hi", { broken_provider: "one" });
   await write(id);
 
+  // Its input was empty, as some models send it.
+  expect(listed.result.orders).toHaveLength(6);
   expect(sent).toHaveLength(3);
   for (const { headers, body } of sent) {
     expect(headers).toMatchObject({ authorization: "Bearer our-key", "x-tomato-session": id });
@@ -360,8 +369,9 @@ describe("a chat", () => {
   });
 });
 
-test("stops asking the model when the customer leaves", async () => {
-  script = [{ calls: [["list_orders", {}]], after: 100 }];
+test("hangs up on the model when the customer leaves", async () => {
+  script = [{ calls: [["list_orders", {}]] }, { text: "Too late", after: 2000 }];
+  hungUp = 0;
   const id = await openChat();
   const leave = new AbortController();
   const response = await fetch(`${address}/agent/api/chats/${id}/messages`, {
@@ -370,10 +380,10 @@ test("stops asking the model when the customer leaves", async () => {
     body: JSON.stringify({ text: "Hi" }),
   });
   await response.body?.getReader().read();
+  await vi.waitFor(() => expect(sent).toHaveLength(2));
   leave.abort();
-  await sleep(300);
 
-  expect(sent.length).toBeLessThan(maxSteps);
+  await vi.waitFor(() => expect(hungUp).toBe(1));
 });
 
 test("serves its page under any path", async () => {

@@ -34,7 +34,12 @@ export const sampleOrders: SampleOrder[] = [
   {
     id: "TOM-1040",
     hoursAgo: 5,
-    items: { "Chicken biryani for ten": 2400, "Kebab platter": 900, [deliveryFee]: 60 },
+    items: {
+      "Chicken biryani for ten": 2400,
+      "Kebab platter": 900,
+      "Box of sweets": 450,
+      [deliveryFee]: 60,
+    },
   },
   {
     id: "TOM-1038",
