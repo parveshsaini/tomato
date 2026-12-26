@@ -76,7 +76,8 @@ describe("with the real models", () => {
       expect((await post("/embed", { text })).status).toBe(200);
       expect((await post("/compare", { a: text, b: text })).status).toBe(200);
     }
-  });
+    // Eight long texts take up to five seconds while other tests run.
+  }, 30_000);
 });
 
 const quick: Models = { embed: async () => [1], compare: async () => 1 };

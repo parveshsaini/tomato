@@ -1,9 +1,11 @@
-import { expect, test } from "vitest";
+import { randomUUID } from "node:crypto";
+import { expect, test, vi } from "vitest";
 import {
   chat,
   codeWord,
   createTeam,
   defaults,
+  expectError,
   findTrace,
   http,
   lookUpTrace,
@@ -59,6 +61,42 @@ test("the ID inside the reply finds it too", async () => {
   const { id, reply } = await send(key, "Say hello");
 
   expect((await findTrace(key, JSON.parse(reply).id)).id).toBe(id);
+});
+
+test("the requests of one conversation can be seen together", async () => {
+  const key = await createTeam();
+  const session = randomUUID();
+  const headers = { "x-tomato-session": session };
+  const ids: string[] = [];
+  for (const stream of [false, true]) {
+    const response = await chat(key, { messages: [user("Say hello")], stream }, headers);
+    await response.text();
+    ids.push(response.headers.get("x-request-id") ?? "");
+  }
+  await send(key, "Say hello, but not in this conversation");
+
+  const list = async (key: string) => {
+    const authorization = `Bearer ${key}`;
+    const path = `/api/traces?session=${session}`;
+    return (await http(path, { headers: { authorization } })).json();
+  };
+  await vi.waitFor(
+    async () => {
+      const { traces } = await list(key);
+      expect(traces.map((trace: { id: string }) => trace.id)).toEqual(ids);
+      expect(traces).toMatchObject([
+        { session, stream: false },
+        { session, stream: true },
+      ]);
+    },
+    { timeout: 5000, interval: 100 },
+  );
+  expect(await list(await createTeam())).toEqual({ traces: [] });
+});
+
+test("a session that isn't a UUID is refused, so nobody looks for it in vain", async () => {
+  const response = await chat(await createTeam(), "Say hello", { "x-tomato-session": "chat-1" });
+  expect((await expectError(response, 400)).message).toContain("X-Tomato-Session");
 });
 
 test("a refused request is recorded as well", async () => {

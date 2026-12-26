@@ -1,0 +1,350 @@
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f7f4f1, #191614);
+  --card: light-dark(#ffffff, #24201d);
+  --line: light-dark(#e6dfd9, #3a342f);
+  --ink: light-dark(#241d19, #f3ede8);
+  --soft: light-dark(#6d625b, #b1a59c);
+  --brand: light-dark(#c8321f, #f0705c);
+  --on-brand: light-dark(#ffffff, #241d19);
+  --good: light-dark(#1f7a45, #6fce96);
+  --good-ground: light-dark(#e7f4ec, #1d3327);
+  --bad: light-dark(#8f4a00, #f0b26a);
+  --bad-ground: light-dark(#fcf0e0, #3a2b19);
+  font:
+    16px / 1.5 system-ui,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+h1 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--brand);
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+header p,
+.note {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.quiet {
+  border-color: var(--line);
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+button.quiet:hover {
+  border-color: var(--brand);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr) 20rem;
+  flex: 1;
+  min-height: 0;
+}
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: solid var(--line);
+  border-width: 0 1px;
+}
+
+#messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+  overflow-y: auto;
+}
+
+#ideas {
+  margin: auto 0;
+}
+
+#ideas h2 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+#ideas p {
+  margin: 0.25rem 0 1rem;
+  color: var(--soft);
+}
+
+#ideas ul {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#ideas button {
+  width: 100%;
+  background: var(--card);
+  text-align: left;
+  white-space: normal;
+}
+
+.message {
+  max-width: 85%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message.customer {
+  align-self: flex-end;
+  border-bottom-right-radius: 0.25rem;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.message.agent {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 0.25rem;
+  background: var(--card);
+}
+
+.message.error {
+  align-self: flex-start;
+  background: var(--bad-ground);
+  color: var(--bad);
+}
+
+.message.waiting {
+  color: var(--soft);
+}
+
+.tool {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 0.25rem 0.75rem;
+  border-left: 3px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.tool summary {
+  cursor: pointer;
+}
+
+.tool.paid {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.tool.refused {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.tool pre {
+  margin: 0.375rem 0;
+  max-height: 14rem;
+  overflow: auto;
+  font:
+    0.75rem / 1.5 ui-monospace,
+    monospace;
+  color: var(--soft);
+  white-space: pre-wrap;
+}
+
+form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.25rem;
+}
+
+textarea,
+select {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+
+textarea {
+  flex: 1;
+  min-height: 2.625rem;
+  max-height: 9rem;
+  padding: 0.5rem 0.75rem;
+  field-sizing: content;
+  resize: none;
+}
+
+select {
+  padding: 0.25rem 0.5rem;
+}
+
+.side {
+  padding: 1.25rem;
+  background: var(--card);
+  overflow-y: auto;
+}
+
+#orders li {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.top,
+.item,
+.pick {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.top strong {
+  white-space: nowrap;
+}
+
+.item,
+.when,
+.numbers {
+  color: var(--soft);
+}
+
+.price {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.item.refunded {
+  color: var(--good);
+}
+
+.item.refunded .price {
+  font-weight: 600;
+}
+
+.pick {
+  align-items: center;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+/* Otherwise "display" above would win over the attribute. */
+.pick[hidden] {
+  display: none;
+}
+
+#calls li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+#calls .numbers {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#calls .fallback {
+  color: var(--bad);
+}
+
+#total:not(:empty) {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (width < 70rem) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  main {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  #chat {
+    grid-column: 1 / -1;
+    order: -1;
+    height: 80dvh;
+    border-width: 0 0 1px;
+  }
+}

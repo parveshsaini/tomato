@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { migrate } from "./database.ts";
 import { apiKeys, teams } from "./schema.ts";
-import { createTeam, findTeam, hashKey, saveRoute } from "./teams.ts";
+import { createTeam, ensureTeam, findTeam, hashKey, saveRoute } from "./teams.ts";
 import { createTestDatabase } from "./testing.ts";
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -21,6 +21,15 @@ test("stores a hash of the key, and never the key", async () => {
   ];
   expect(JSON.stringify(stored)).toContain(hashKey(key));
   expect(JSON.stringify(stored)).not.toContain(key.replace("tomato_", ""));
+});
+
+test("makes a team for a key from outside once, and never changes it again", async () => {
+  await ensureTeam(database.db, "their-key", { budgetMicroInr: 5 });
+  const team = await findTeam(database.db, "their-key");
+  await ensureTeam(database.db, "their-key", { budgetMicroInr: 7 });
+
+  expect(team).toMatchObject({ budgetMicroInr: 5, isTest: false });
+  expect(await findTeam(database.db, "their-key")).toEqual(team);
 });
 
 test("leaves no team behind when its key can't be saved", async () => {

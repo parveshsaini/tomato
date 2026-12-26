@@ -1,6 +1,7 @@
 import type { Trace, TraceQueue } from "@tomato/shared/trace-queue";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { ProviderError, toApiError } from "./errors.ts";
+import { z } from "zod";
+import { ApiError, ProviderError, toApiError } from "./errors.ts";
 
 /** What we know about a request so far. Each part of the path adds what it learns. */
 export type Notes = Partial<Trace>;
@@ -21,6 +22,19 @@ export function startTrace(request: FastifyRequest, reply: FastifyReply, queue: 
     const status = reply.raw.writableFinished ? reply.statusCode : 499;
     const durationMs = Math.ceil(reply.elapsedTime);
     queue.add({ id: request.id, startedAt, status, durationMs, ...request.trace });
+  });
+}
+
+/**
+ * Lets a caller see all requests of a conversation together. Only a UUID, because any other name could
+ * hold personal data.
+ */
+export function readSession(header?: string | string[]) {
+  if (header === undefined) return;
+  const { success, data } = z.uuid().safeParse(header);
+  if (success) return data;
+  throw new ApiError(400, "Send a UUID as `X-Tomato-Session`, the same one for a conversation", {
+    code: "invalid_session",
   });
 }
 
