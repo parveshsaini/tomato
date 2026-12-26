@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { createTestDatabase } from "@tomato/db/testing";
 import { createTestQueue } from "@tomato/shared/testing";
 import { startVitest } from "vitest/node";
+import { loadModels } from "../../apps/embedder/src/models.ts";
 import { realProviders } from "../../apps/gateway/src/providers.ts";
 import { createMockProvider } from "../../apps/mock-provider/src/server.ts";
 import { startStack } from "../../scripts/stack.ts";
@@ -38,8 +39,12 @@ if (target === "openai") {
 } else if (target === "local" || target === "real") {
   // Everything in this repo, with a database that is deleted afterwards. "real" costs money.
   const providers = target === "real" ? realProviders(process.env) : undefined;
-  const [database, queue] = await Promise.all([createTestDatabase(), createTestQueue()]);
-  const stack = await startStack(database.db, { queue: queue.address, providers });
+  const [database, queue, models] = await Promise.all([
+    createTestDatabase(),
+    createTestQueue(),
+    loadModels(),
+  ]);
+  const stack = await startStack(database.db, { queue: queue.address, providers, models });
   await run(stack.url, areas);
   await stack.close();
   await Promise.all([database.drop(), queue.drop()]);
