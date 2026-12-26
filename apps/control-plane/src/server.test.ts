@@ -197,6 +197,8 @@ describe("a trace", () => {
         started_at: "1970-01-01T00:00:00.000Z",
         requested_model: null,
         route: null,
+        prompt: null,
+        prompt_version: null,
         attempts: [],
         provider: null,
         model: null,
@@ -325,6 +327,166 @@ describe("a team's routes", () => {
 
     expect((await save("chat", { policy: "fastest" })).statusCode).toBe(401);
     expect((await app.inject("/api/routes")).statusCode).toBe(401);
+  });
+});
+
+describe("a team's prompts", () => {
+  let authorization: string;
+
+  beforeEach(async () => {
+    authorization = `Bearer ${(await createTeam({})).json().api_key}`;
+  });
+
+  const call = (method: "GET" | "POST", path = "", payload?: InjectOptions["payload"]) =>
+    app.inject({ method, url: `/api/prompts${path}`, headers: { authorization }, payload });
+  const save = (text: unknown, name = "chat") =>
+    call("POST", `/${name}/versions`, { text } as object);
+  const promote = (version: unknown, by: unknown = "Asha", name = "chat") =>
+    call("POST", `/${name}/promotions`, { version, by } as object);
+  const read = async (name = "chat") => (await call("GET", `/${name}`)).json();
+
+  test("are saved in versions, which show their variables", async () => {
+    const [first, second] = [
+      await save("Hello {{ name }}, {{name}}"),
+      await save("Hello {{city}}"),
+    ];
+
+    expect(first.statusCode).toBe(200);
+    expect(first.json()).toEqual({ name: "chat", version: 1, variables: ["name"] });
+    expect(second.json()).toEqual({ name: "chat", version: 2, variables: ["city"] });
+    expect(await read()).toEqual({
+      name: "chat",
+      live: null,
+      versions: [
+        {
+          ...{ version: 2, variables: ["city"], text: "Hello {{city}}" },
+          created_at: expect.stringMatching(/Z$/),
+        },
+        {
+          ...{ version: 1, variables: ["name"], text: "Hello {{ name }}, {{name}}" },
+          created_at: expect.stringMatching(/Z$/),
+        },
+      ],
+      promotions: [],
+    });
+  });
+
+  test("take their name from the address, whatever the body says", async () => {
+    await call("POST", "/chat/versions", { text: "one", name: "other", version: 7 });
+    await call("POST", "/chat/promotions", { version: 1, by: "Asha", name: "other" });
+
+    expect((await call("GET")).json().prompts).toEqual([{ name: "chat", live: 1, newest: 1 }]);
+  });
+
+  test("keep their text exactly as it was sent", async () => {
+    const text = '\n  नमस्ते! "{a}" \\ {"b": {"c": 1}}  \n';
+    await save(text);
+
+    expect((await read()).versions[0].text).toBe(text);
+  });
+
+  test("show who made which version live, and when, the newest first", async () => {
+    for (const text of ["one", "two"]) await save(text);
+    const response = await promote(2, "  Asha ");
+    await promote(1, "Ravi");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      ...{ name: "chat", version: 2, by: "Asha", at: expect.stringMatching(/Z$/) },
+    });
+    const { live, promotions } = await read();
+    expect(live).toBe(1);
+    expect(promotions).toEqual([
+      { version: 1, by: "Ravi", at: expect.any(String) },
+      { version: 2, by: "Asha", at: response.json().at },
+    ]);
+    expect(Math.abs(Date.now() - Date.parse(response.json().at))).toBeLessThan(60_000);
+  });
+
+  test("are listed with the live version and the newest", async () => {
+    expect((await call("GET")).json()).toEqual({ prompts: [] });
+    for (const text of ["one", "two"]) await save(text);
+    await promote(1);
+    await save("draft", "a.draft-1");
+
+    expect((await call("GET")).json()).toEqual({
+      prompts: [
+        { name: "a.draft-1", live: null, newest: 1 },
+        { name: "chat", live: 1, newest: 2 },
+      ],
+    });
+  });
+
+  test.each([
+    ["a name with a space", "one", "my%20chat"],
+    ["a name with a null character", "one", "a%00b"],
+    ["a name that is too long", "one", "x".repeat(51)],
+    ["a name that is personal data", "one", "ABCPE1234F"],
+    ["no text", undefined, "chat"],
+    ["a text that is a number", 7, "chat"],
+    ["an empty text", " \n ", "chat"],
+    ["a text that is too long", "x".repeat(50_001), "chat"],
+    ["a text with a null character", "a\0b", "chat"],
+    ["a text with personal data", "Call us on 98765 43210", "chat"],
+  ])("refuse %s", async (_name, text, name) => {
+    expect((await save(text, name)).statusCode).toBe(400);
+    expect((await call("GET")).json().prompts).toEqual([]);
+  });
+
+  test("refuse a variable that is written wrong, and quote it", async () => {
+    const response = await save("Hello {{customer name}}, you are {{ age }}");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json().message).toContain("{{customer name}}");
+  });
+
+  test.each([
+    ["no version", undefined, "Asha"],
+    ["version 0", 0, "Asha"],
+    ["a version as a text", "1", "Asha"],
+    ["a version that no number in Postgres can hold", 3_000_000_000, "Asha"],
+    ["nobody's name", 1, null],
+    ["an empty name", 1, "  "],
+    ["a name that is too long", 1, "x".repeat(101)],
+    ["a name with a null character", 1, "a\0b"],
+    ["an email address", 1, "asha@example.com"],
+  ])("aren't promoted with %s", async (_name, version, by) => {
+    await save("one");
+
+    expect((await promote(version, by)).statusCode).toBe(400);
+    expect((await read()).promotions).toEqual([]);
+  });
+
+  test("give a 404 for a prompt or a version that doesn't exist", async () => {
+    await save("one");
+
+    expect((await promote(2)).statusCode).toBe(404);
+    expect((await promote(1, "Asha", "other")).statusCode).toBe(404);
+    expect((await call("GET", "/other")).statusCode).toBe(404);
+    expect((await call("GET", "/a%00b")).statusCode).toBe(404);
+  });
+
+  test("can't be seen or changed by another team, or without a key", async () => {
+    await save("one");
+    for (const [key, status] of [
+      [(await createTeam({})).json().api_key, 404],
+      ["nobody", 401],
+    ]) {
+      authorization = `Bearer ${key}`;
+      expect((await call("GET", "/chat")).statusCode).toBe(status);
+      expect((await promote(1)).statusCode).toBe(status);
+    }
+    expect((await call("GET")).statusCode).toBe(401);
+    expect((await save("two")).statusCode).toBe(401);
+  });
+
+  test("show the newest hundred versions and promotions", async () => {
+    for (let i = 0; i < 101; i++) await save(`text ${i}`);
+    for (let i = 0; i < 101; i++) await promote(1);
+    const { live, versions, promotions } = await read();
+
+    expect(live).toBe(1);
+    expect([versions.length, versions[0].version, promotions.length]).toEqual([100, 101, 100]);
   });
 });
 
