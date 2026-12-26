@@ -44,7 +44,9 @@ if (target === "openai") {
     createTestQueue(),
     loadModels(),
   ]);
-  const stack = await startStack(database.db, { queue: queue.address, providers, models });
+  const stack = await startStack(database.db, {
+    ...{ queue: queue.address, providers, models, agentModel: values.model },
+  });
   await run(stack.url, areas);
   await stack.close();
   await Promise.all([database.drop(), queue.drop()]);

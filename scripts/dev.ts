@@ -3,7 +3,7 @@ import { loadModels } from "../apps/embedder/src/models.ts";
 import { realProviders } from "../apps/gateway/src/providers.ts";
 import { startStack } from "./stack.ts";
 
-const { DATABASE_URL, REDIS_URL } = process.env;
+const { DATABASE_URL, REDIS_URL, AGENT_API_KEY } = process.env;
 if (!DATABASE_URL || !REDIS_URL) {
   throw new Error("Set DATABASE_URL and REDIS_URL in .env, as in .env.example");
 }
@@ -18,6 +18,7 @@ const { url } = await startStack(db, {
   port: 3000,
   logger: true,
   providers,
+  agentKey: AGENT_API_KEY,
   models: await loadModels(),
 });
 const llm = real ? "OpenAI, Gemini and Claude, which cost money" : "the fake LLM";
