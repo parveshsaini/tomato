@@ -1,3 +1,4 @@
+import { name } from "@tomato/shared/name";
 import { z } from "zod";
 
 // Many clients write null for every setting they don't use.
@@ -78,6 +79,26 @@ const responseFormat = z.discriminatedUnion(
   { error: "Expected the type text, json_object or json_schema" },
 );
 
+/** Not in OpenAI's format. Names a prompt of the team, instead of sending it. */
+const prompt = z.object(
+  {
+    name,
+    /** Missing for the live one. */
+    version: optional(z.int32().positive()),
+    variables: optional(
+      z.record(
+        z.string(),
+        z
+          .union([z.string(), z.number(), z.boolean()], {
+            error: "Expected text, a number, true or false",
+          })
+          .transform(String),
+      ),
+    ),
+  },
+  { error: "Expected an object with the name of a prompt" },
+);
+
 const tokenLimit = optional(z.int().positive());
 
 /**
@@ -90,6 +111,7 @@ export const chatRequest = z
   .object({
     model: z.string().min(1),
     messages: z.array(message).min(1),
+    prompt: optional(prompt),
     stream: optional(z.boolean()),
     stream_options: optional(z.object({ include_usage: optional(z.boolean()) })),
     max_tokens: tokenLimit,
@@ -123,4 +145,7 @@ export function isInstruction({ role }: z.output<typeof message>) {
   return role === "system" || role === "developer";
 }
 
-export type ChatRequest = z.output<typeof chatRequest>;
+export type ParsedRequest = z.output<typeof chatRequest>;
+
+/** Once the prompt it named is among its messages. */
+export type ChatRequest = Omit<ParsedRequest, "prompt">;

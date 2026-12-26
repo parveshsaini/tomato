@@ -9,12 +9,13 @@ import { z } from "zod";
 import { type Bill, openBill } from "./bill.ts";
 import type { Breakers } from "./breaker.ts";
 import { type Cache, readKey } from "./cache.ts";
-import { type ChatRequest, chatRequest } from "./chat-request.ts";
+import { type ChatRequest, chatRequest, type ParsedRequest } from "./chat-request.ts";
 import { mostItCanUse } from "./cost.ts";
 import { ApiError, toApiError } from "./errors.ts";
 import { askInLine, type TimeLimits } from "./fallback.ts";
 import { askForJson, readJsonCheck } from "./json.ts";
 import type { Limits } from "./limits.ts";
+import { addPrompt } from "./prompt.ts";
 import { type Chunk, join, saysSomething, split } from "./provider.ts";
 import type { RankedProvider } from "./providers.ts";
 import { type Choice, chooseProviders, createSpeeds, readChaos } from "./routing.ts";
@@ -58,7 +59,7 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
     async (request, reply) => {
       const { trace, team } = request;
       // From here on, nobody sees what the caller really sent. If this fails, the request ends.
-      const body = redact(parse(request.body));
+      const body = redact(await addPrompt(parse(request.body), { db, team, trace }));
       traceModelName(trace, body.model);
       trace.stream = body.stream ?? false;
       const jsonCheck = readJsonCheck(body);
@@ -208,7 +209,7 @@ function untilCallerLeaves(reply: FastifyReply) {
   return caller.signal;
 }
 
-function parse(body: unknown): ChatRequest {
+function parse(body: unknown): ParsedRequest {
   const { success, data, error } = chatRequest.safeParse(body);
   if (success) return data;
 
