@@ -55,6 +55,7 @@ External tests depend on these exact shapes. Don't change them.
 - **Personal data** is redacted before it reaches a provider, a log or a table. If redaction fails, the request stops.
 - **Streams:** once the first content is sent, never switch provider. End with an error event instead.
 - **Cache:** a wrong answer is worse than none, so when in doubt, or when something fails, it is a miss. After changing a rule or a model, run `pnpm score-cache` and write new pairs to trick it.
+- **Prompts:** a saved version never changes. Its variables are filled in before personal data is removed, and a value is never searched for variables itself.
 - **Our own 429s** carry `x-should-retry: false`. Otherwise the OpenAI SDK retries them and hides the limit.
 - **Settings:** a merge into `main` goes live by itself. A new environment variable must be on the server before that. See the `deploy` skill.
 - **Circuit breaker:** an open breaker moves a provider to the end of the list. It never fails a request by itself.

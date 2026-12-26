@@ -118,3 +118,13 @@
 | Looking for a saved answer has time limits: 50 ms for Postgres, 30 for the embedding, 100 for the second model | Waiting for them | A miss costs a normal answer. A slow cache would cost every request |
 | Every saved question of the same team and context is compared | An index for vectors | There are few in one context, and an index that finds nearly all of them could skip the right one |
 | The library that runs the models can't report to Microsoft | Its default | It sends usage data unless it is told not to |
+| A request names its prompt in a field of its own, `prompt` | A header, or the prompt's name as the model | A variable can be long and in any script, which a header can't carry. The model stays free to choose, and clients that don't use it notice nothing |
+| A saved prompt version never changes, and Postgres refuses it as well | Editing it | "Version 2 was right in 92% of cases" means nothing if version 2 can be another text tomorrow |
+| The newest promotion says which version is live | A mark on the version itself | One list shows what is live, since when and who decided it. Going back is one more entry, so nothing is overwritten |
+| The gateway reads the prompt from Postgres for each request that names one | A copy in memory, and a message when it changes | It takes about half a millisecond. A promotion counts from the very next request, on every gateway, and no message can get lost |
+| A missing variable is a 400 | Leaving the place empty | "Hello ," would reach customers, and nobody would notice |
+| A variable that the prompt has no place for is ignored | Refusing it | Callers can send a new variable before the version that needs it is live, and going back doesn't break them |
+| Personal data is removed after the variables are filled in | Before | In "+91 98765 {{rest}}", only the whole text shows the number |
+| A prompt with personal data can't be saved | Putting labels into it, as with messages | A version has to be what its author wrote |
+| All values in a prompt may have a million characters together | Only the limit on the size of a request | A prompt can repeat a variable 10,000 times. A request of 5,000 characters became 50 MB and stopped the gateway for almost a second, for every team |
+| If a prompt can't be read, the request ends | Answering without it | Instructions often hold the rules, such as what may be refunded |

@@ -2,7 +2,7 @@
 
 The LLM gateway for Tomato's 40 product teams. It is OpenAI-compatible, and comes with a refund agent that runs on it.
 
-**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. A question that was answered before gets the saved answer, also in other words. A prompt registry comes next.
+**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. A question that was answered before gets the saved answer, also in other words. Teams keep their prompts in versions, and can change which one is live without a release. Evals that compare those versions come next.
 
 ## Try it
 
@@ -31,7 +31,7 @@ The official OpenAI libraries work too. Set the base URL to `http://localhost:30
 curl localhost:3000/api/traces/<id> -H "Authorization: Bearer <api_key>"
 ```
 
-It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because no trace holds that. `cache` says whether the answer was [a saved one](#saved-answers). A new request takes about a second to appear.
+It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because no trace holds that. `prompt` and `prompt_version` say which of your [prompts](#prompts) was used, and `cache` whether the answer was [a saved one](#saved-answers). A new request takes about a second to appear.
 
 **With real models:** put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in `.env` and run `pnpm dev real`. This costs money.
 
@@ -72,6 +72,46 @@ curl localhost:3000/api/routes -H "Authorization: Bearer <api_key>"
 All gateways share the breakers through Redis. In a trace, `attempts` also lists a provider that was left out, with the error `its circuit breaker is open`. The reason `half-open` marks a test, and `last resort` a provider that was asked only because nobody else was left.
 
 **Try it:** the header `X-Tomato-Chaos: fail-provider=openai` makes us treat OpenAI as failing for that request. `fail-provider=openai,gemini,claude` fails them all, and gives a 503. Such failures open breakers for your team alone.
+
+## Prompts
+
+Keep a prompt here instead of in your code. Then you can change it without a release, and every trace says which version was used.
+
+Save a text, make it live, and name it in a request:
+
+```sh
+curl localhost:3000/api/prompts/support-chat/versions -H "Authorization: Bearer <api_key>" \
+  -d '{"text": "You help {{customer_name}} with an order. Be brief."}'
+curl localhost:3000/api/prompts/support-chat/promotions -H "Authorization: Bearer <api_key>" \
+  -d '{"version": 1, "by": "Asha"}'
+curl localhost:3000/v1/chat/completions -H "Authorization: Bearer <api_key>" \
+  -d '{"model": "auto", "prompt": {"name": "support-chat", "variables": {"customer_name": "Ravi"}},
+       "messages": [{"role": "user", "content": "Where is my order?"}]}'
+```
+
+The prompt becomes the first message, as instructions. Your own messages follow unchanged.
+
+| To | Do this |
+|---|---|
+| Change a prompt | Save the new text the same way. It becomes version 2, and isn't live yet |
+| Try a version first | Add `"version": 2` to `prompt` in your request |
+| Make it live | Promote version 2. It counts from the next request on |
+| Go back | Promote version 1 again |
+| See which version is live, every text, and who promoted what and when | `GET /api/prompts/support-chat` |
+| List your prompts | `GET /api/prompts` |
+
+**A saved version never changes.** Otherwise nobody could say what "version 2" was last week.
+
+**Variables:**
+
+- If a value is missing, the request gets a 400 that names the variable, and costs nothing.
+- A value that the prompt has no place for is ignored. So when a new version needs a new variable, let your code send it first, and promote the version after that.
+- A value is plain text. If it contains `{{something}}`, the model sees exactly that.
+- **Don't put what a customer wrote into a variable.** It would become part of the instructions. Send it as a message.
+
+`prompt` isn't part of OpenAI's format, but their libraries can send it. In Python, use `extra_body={"prompt": {...}}`. In JavaScript, add the field like any other.
+
+**Who promoted it** is the name you send in `by`. There are no logins yet, so your API key proves the team and not the person. A name or a prompt with [personal data](#personal-data) in it is refused.
 
 ## Limits and budgets
 
@@ -253,7 +293,7 @@ Add `--model claude-haiku-5-5` to choose which model answers.
 | Name | Port | What it does |
 |---|---|---|
 | `gateway` | 4000 | Answers `/v1/chat/completions`. `/health` says whether it is running. Uses the real providers, unless `MOCK_PROVIDER_URL` is set. Then the fake LLM takes the place of all of them |
-| `control-plane` | 4001 | Creates teams and API keys, for now only through the two test endpoints. Keeps routes, and shows traces and usage |
+| `control-plane` | 4001 | Creates teams and API keys, for now only through the two test endpoints. Keeps routes and prompts, and shows traces and usage |
 | `trace-worker` | none | Moves traces and costs from their queues in Redis to Postgres. While it is stopped, they wait |
 | `embedder` | 4020 | Compares questions for the cache, with two models on its own computer. The gateway finds it at `EMBEDDER_URL` |
 | `mock-provider` | 4010 | The fake LLM. It speaks OpenAI's format, costs nothing, and repeats what it was sent |
