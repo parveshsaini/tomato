@@ -8,6 +8,7 @@ import type { FastifyPluginCallback, FastifyReply, FastifyRequest } from "fastif
 import { z } from "zod";
 import { type Bill, openBill } from "./bill.ts";
 import type { Breakers } from "./breaker.ts";
+import { type Cache, readKey } from "./cache.ts";
 import { type ChatRequest, chatRequest } from "./chat-request.ts";
 import { mostItCanUse } from "./cost.ts";
 import { ApiError, toApiError } from "./errors.ts";
@@ -32,6 +33,7 @@ export type ChatOptions = {
   traces: TraceQueue;
   breakers: Pick<Breakers, "choose" | "report">;
   limits: Pick<Limits, "admit">;
+  cache: Pick<Cache, "find">;
   /** Rupees for a dollar. */
   usdToInr: number;
   timeLimits?: TimeLimits;
@@ -42,7 +44,7 @@ const bodyLimit = 10 * 1024 * 1024;
 
 /** `POST /v1/chat/completions`, the path of every request, from top to bottom. */
 export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => {
-  const { db, providers, traces, breakers, limits, usdToInr } = options;
+  const { db, providers, traces, breakers, limits, cache, usdToInr } = options;
   const { timeLimits = { attempt: 10_000, total: 60_000 } } = options;
   const speeds = createSpeeds();
   readAnyBodyAsJson(app);
@@ -63,6 +65,7 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
       const { route, line } = chooseProviders(body.model, team.routes, providers, speeds);
       trace.route = route;
       const chaos = readChaos(request.headers["x-tomato-chaos"]);
+      const cacheHeader = request.headers["x-tomato-cache"];
       const caller = untilCallerLeaves(reply);
 
       const main = { request: body, line };
@@ -108,13 +111,23 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
           }
         }
 
+        // After the topic check, so that a team's list also holds for what was answered before it.
+        const key = team.cacheTtlSeconds > 0 && readKey(body, { route, line, chaos }, cacheHeader);
+        const lookup = key ? await cache.find(team, key) : undefined;
+        const saved = lookup?.saved;
+        trace.cache = lookup?.how ?? "skip";
+        reply.header("x-tomato-cache", saved ? "hit" : trace.cache);
+        if (saved) trace.model = saved.model;
+
         const heading = {
           id: `chatcmpl-${request.id}`,
           created: Math.floor(Date.now() / 1000),
         };
         // The model is the one that answered, not the one that was asked for.
         if (!body.stream) {
-          const { model, answer } = await (jsonCheck ? askInJson(jsonCheck) : ask(main, join));
+          const { model, answer } =
+            saved ?? (await (jsonCheck ? askInJson(jsonCheck) : ask(main, join)));
+          if (!saved) lookup?.save({ model, answer });
           const { choices, usage } = answer;
           if (usage) traceUsage(trace, usage);
           await bill.close();
@@ -123,11 +136,13 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
 
         // The answer has begun, but nothing is sent yet. So a failure could still have its own
         // status. JSON is even complete, because half of it can't be checked.
-        const { model, answer } = jsonCheck
-          ? await askInJson(jsonCheck).then((whole) => ({ ...whole, answer: split(whole.answer) }))
+        const whole = saved ?? (jsonCheck && (await askInJson(jsonCheck)));
+        const { model, answer } = whole
+          ? { ...whole, answer: split(whole.answer) }
           : await ask(main, (chunks) => chunks);
+        const chunks = saved || !lookup ? answer : lookup.saveAtEnd(model, answer);
         const withUsage = body.stream_options?.include_usage === true;
-        const events = toEvents({ ...heading, model }, answer, withUsage, bill, request, reply);
+        const events = toEvents({ ...heading, model }, chunks, withUsage, bill, request, reply);
         return reply
           .type("text/event-stream")
           .header("cache-control", "no-cache")

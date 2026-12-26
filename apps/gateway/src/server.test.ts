@@ -9,6 +9,7 @@ import { redactAll } from "@tomato/guardrails/redact";
 import { createMockProvider } from "@tomato/mock-provider";
 import type { Trace } from "@tomato/shared/trace-queue";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import type { Cache } from "./cache.ts";
 import { ApiError } from "./errors.ts";
 import type { Cost, Limits } from "./limits.ts";
 import { createGateway } from "./server.ts";
@@ -39,6 +40,15 @@ const bills: { id: string; costs: Cost[] }[] = [];
 /** Lets everyone in. The limits themselves have their own tests. */
 const noLimits: Pick<Limits, "admit"> = {
   admit: async (id) => async (costs) => void bills.push({ id, costs }),
+};
+/** Never finds an answer, so that every request reaches its provider. */
+const noCache: Pick<Cache, "find"> = {
+  find: async () => ({
+    ...{ how: "miss" as const, saved: undefined, save() {} },
+    async *saveAtEnd(_model, chunks) {
+      yield* chunks;
+    },
+  }),
 };
 const cleanUps: (() => unknown)[] = [];
 
@@ -98,6 +108,7 @@ function createTestGateway(providerUrl: string, { timeLimit = 60_000, ...options
     traces: queue,
     breakers,
     limits: noLimits,
+    cache: noCache,
     usdToInr: 93,
     timeLimits: { attempt: timeLimit, total: timeLimit },
     ...options,
@@ -161,6 +172,7 @@ type Sent = { messages: { role: string; content: string }[] } & Record<string, u
 async function setUpLine(
   scripts: Record<string, ((response: ServerResponse) => unknown)[]>,
   apiKey = key,
+  cache = noCache,
 ) {
   const calls: string[] = [];
   const sent: Sent[] = [];
@@ -177,7 +189,7 @@ async function setUpLine(
     return { ...fake(address, `${name}-1`), name };
   });
   const app = createGateway({
-    ...{ db: database.db, traces: queue, breakers, usdToInr: 93 },
+    ...{ db: database.db, traces: queue, breakers, cache, usdToInr: 93 },
     providers: await Promise.all(lined),
     limits: {
       async admit(_id, _team, hold) {
@@ -277,6 +289,7 @@ test("a model asked for by name answers itself, and any other name gets the firs
     traces: queue,
     breakers,
     limits: noLimits,
+    cache: noCache,
     usdToInr: 93,
     providers: [fake(server, "first"), fake(server, "second")],
   });
@@ -1285,7 +1298,7 @@ describe("what is set aside for a request", () => {
     const holds: Parameters<Limits["admit"]>[2][] = [];
     const server = await startProvider(createMockProvider(providerKey));
     const app = createGateway({
-      ...{ db: database.db, traces: queue, breakers, usdToInr: 100 },
+      ...{ db: database.db, traces: queue, breakers, cache: noCache, usdToInr: 100 },
       providers: [
         { ...fake(server), name: "cheap" },
         { ...fake(server), name: "dear", price: { input: 1, output: 10 } },
@@ -1419,6 +1432,7 @@ describe("the trace", () => {
         },
       ],
       stream,
+      cache: "miss",
       status: 200,
       durationMs: expect.any(Number),
       promptTokens: 3,

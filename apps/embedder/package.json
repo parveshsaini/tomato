@@ -1,0 +1,17 @@
+{
+  "name": "@tomato/embedder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "download": "node src/download.ts",
+    "start": "node --env-file-if-exists=../../.env src/main.ts"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "^0.3.0",
+    "@tomato/guardrails": "workspace:*",
+    "@tomato/shared": "workspace:*",
+    "fastify": "^5.12.10",
+    "onnxruntime-node": "^1.31.1",
+    "zod": "^4.6.7"
+  }
+}

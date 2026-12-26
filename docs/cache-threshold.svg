@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-label="Wrong answers served and rewordings found at each similarity threshold, with and without the other checks">
+<rect width="860" height="400" fill="#ffffff"/>
+<text x="16" y="28" font-size="16" font-weight="600" fill="#191919">Similarity alone is never safe. With both checks and 0.80, no wrong answer got through</text>
+<line x1="16" y1="50" x2="34" y2="50" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="25" cy="50" r="4" fill="#257de0"/><text x="41" y="54" font-size="12" fill="#666666">similarity alone</text>
+<line x1="170.6" y1="50" x2="188.6" y2="50" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="179.6" cy="50" r="4" fill="#f47230"/><text x="195.6" y="54" font-size="12" fill="#666666">+ rules</text>
+<line x1="265.79999999999995" y1="50" x2="283.79999999999995" y2="50" stroke="#00b894" stroke-width="2" stroke-linecap="round"/><circle cx="274.79999999999995" cy="50" r="4" fill="#00b894"/><text x="290.79999999999995" y="54" font-size="12" fill="#666666">+ second model</text>
+<line x1="407.19999999999993" y1="50" x2="425.19999999999993" y2="50" stroke="#6a4ce2" stroke-width="2" stroke-linecap="round"/><circle cx="416.19999999999993" cy="50" r="4" fill="#6a4ce2"/><text x="432.19999999999993" y="54" font-size="12" fill="#666666">+ both</text>
+<text x="16" y="82" font-size="13" font-weight="600" fill="#191919">Wrong answers served, of 348 near misses</text>
+<line x1="56" x2="396" y1="336" y2="336" stroke="#c2c2c2" stroke-width="1"/><text x="48" y="340" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="56" x2="396" y1="256" y2="256" stroke="#e7e7e7" stroke-width="1"/><text x="48" y="260" font-size="12" fill="#666666" text-anchor="end">100</text>
+<line x1="56" x2="396" y1="176" y2="176" stroke="#e7e7e7" stroke-width="1"/><text x="48" y="180" font-size="12" fill="#666666" text-anchor="end">200</text>
+<line x1="56" x2="396" y1="96" y2="96" stroke="#e7e7e7" stroke-width="1"/><text x="48" y="100" font-size="12" fill="#666666" text-anchor="end">300</text>
+<line x1="193.6000000000001" x2="193.6000000000001" y1="96" y2="336" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="199.6000000000001" y="106" font-size="12" fill="#666666">ours, 0.80</text>
+<text x="64" y="354" font-size="12" fill="#666666" text-anchor="middle">0.70</text>
+<text x="128.80000000000007" y="354" font-size="12" fill="#666666" text-anchor="middle">0.75</text>
+<text x="193.6000000000001" y="354" font-size="12" fill="#666666" text-anchor="middle">0.80</text>
+<text x="258.40000000000003" y="354" font-size="12" fill="#666666" text-anchor="middle">0.85</text>
+<text x="323.2000000000001" y="354" font-size="12" fill="#666666" text-anchor="middle">0.90</text>
+<text x="388" y="354" font-size="12" fill="#666666" text-anchor="middle">0.95</text>
+<polyline points="64,116 128.80000000000007,148.79999999999998 193.6000000000001,192.8 258.40000000000003,228.8 323.2000000000001,262.4 388,303.2" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="64,300 128.80000000000007,311.2 193.6000000000001,324 258.40000000000003,331.2 323.2000000000001,334.4 388,336" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="64,320 128.80000000000007,321.6 193.6000000000001,324 258.40000000000003,325.6 323.2000000000001,328.8 388,332.8" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="64,335.2 128.80000000000007,335.2 193.6000000000001,336 258.40000000000003,336 323.2000000000001,336 388,336" fill="none" stroke="#6a4ce2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="193.6000000000001" cy="192.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="202.6000000000001" y="186.8" font-size="12" font-weight="600" fill="#191919">179</text>
+<circle cx="193.6000000000001" cy="324" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="193.6000000000001" cy="324" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="202.6000000000001" y="316" font-size="12" font-weight="600" fill="#191919">15 and 15</text>
+<circle cx="193.6000000000001" cy="336" r="4.5" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<text x="177.6000000000001" y="335" font-size="12" font-weight="600" fill="#191919">0</text>
+<text x="226" y="376" font-size="12" fill="#666666" text-anchor="middle">Similarity threshold</text>
+<text x="436" y="82" font-size="13" font-weight="600" fill="#191919">Rewordings found, of 147</text>
+<line x1="476" x2="816" y1="336" y2="336" stroke="#c2c2c2" stroke-width="1"/><text x="468" y="340" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="476" x2="816" y1="256" y2="256" stroke="#e7e7e7" stroke-width="1"/><text x="468" y="260" font-size="12" fill="#666666" text-anchor="end">50</text>
+<line x1="476" x2="816" y1="176" y2="176" stroke="#e7e7e7" stroke-width="1"/><text x="468" y="180" font-size="12" fill="#666666" text-anchor="end">100</text>
+<line x1="476" x2="816" y1="96" y2="96" stroke="#e7e7e7" stroke-width="1"/><text x="468" y="100" font-size="12" fill="#666666" text-anchor="end">150</text>
+<line x1="613.6000000000001" x2="613.6000000000001" y1="96" y2="336" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="619.6000000000001" y="106" font-size="12" fill="#666666">ours, 0.80</text>
+<text x="484" y="354" font-size="12" fill="#666666" text-anchor="middle">0.70</text>
+<text x="548.8000000000001" y="354" font-size="12" fill="#666666" text-anchor="middle">0.75</text>
+<text x="613.6000000000001" y="354" font-size="12" fill="#666666" text-anchor="middle">0.80</text>
+<text x="678.4000000000001" y="354" font-size="12" fill="#666666" text-anchor="middle">0.85</text>
+<text x="743.2" y="354" font-size="12" fill="#666666" text-anchor="middle">0.90</text>
+<text x="808" y="354" font-size="12" fill="#666666" text-anchor="middle">0.95</text>
+<polyline points="484,128 548.8000000000001,147.20000000000002 613.6000000000001,164.79999999999998 678.4000000000001,188.8 743.2,228.8 808,296" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="484,219.2 548.8000000000001,222.4 613.6000000000001,227.2 678.4000000000001,244.8 743.2,265.6 808,305.6" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="484,200 548.8000000000001,203.2 613.6000000000001,206.39999999999998 678.4000000000001,216 743.2,243.2 808,300.8" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="484,252.8 548.8000000000001,252.8 613.6000000000001,252.8 678.4000000000001,260.8 743.2,276.8 808,308.8" fill="none" stroke="#6a4ce2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="613.6000000000001" cy="164.79999999999998" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="622.6000000000001" y="158.79999999999998" font-size="12" font-weight="600" fill="#191919">107</text>
+<circle cx="613.6000000000001" cy="227.2" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="622.6000000000001" y="241.2" font-size="12" font-weight="600" fill="#191919">68</text>
+<circle cx="613.6000000000001" cy="206.39999999999998" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="622.6000000000001" y="201.39999999999998" font-size="12" font-weight="600" fill="#191919">81</text>
+<circle cx="613.6000000000001" cy="252.8" r="4.5" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<text x="622.6000000000001" y="267.8" font-size="12" font-weight="600" fill="#191919">52</text>
+<text x="646" y="376" font-size="12" fill="#666666" text-anchor="middle">Similarity threshold</text>
+</svg>

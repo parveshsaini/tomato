@@ -1,4 +1,4 @@
-import type { Attempt } from "@tomato/shared/trace-queue";
+import type { Attempt, Trace } from "@tomato/shared/trace-queue";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -13,6 +13,7 @@ import {
   text,
   timestamp,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 // For every limit, 0 means nothing is allowed and null means there is no limit.
@@ -26,6 +27,10 @@ export const teams = pgTable(
     /** Like the one in money, for a month. */
     budgetTokens: bigint("budget_tokens", { mode: "number" }),
     blockedTopics: text("blocked_topics").array().notNull().default([]),
+    /** How similar a question must be to a saved one before we even look closer, from 0 to 1. */
+    cacheThreshold: doublePrecision("cache_threshold").notNull().default(0.8),
+    /** How long an answer is served again. With 0, none is ever saved. */
+    cacheTtlSeconds: integer("cache_ttl_seconds").notNull().default(3600),
     /** Made through the public test endpoint, by someone we don't know. */
     isTest: boolean("is_test").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -33,6 +38,8 @@ export const teams = pgTable(
   (table) => [
     check("teams_budget_not_negative", sql`${table.budgetMicroInr} >= 0`),
     check("teams_budget_tokens_not_negative", sql`${table.budgetTokens} >= 0`),
+    check("teams_cache_threshold_in_range", sql`${table.cacheThreshold} BETWEEN 0 AND 1`),
+    check("teams_cache_ttl_not_negative", sql`${table.cacheTtlSeconds} >= 0`),
   ],
 );
 
@@ -77,27 +84,32 @@ export const routes = pgTable(
 );
 
 /** One row per request, written by the trace worker. Names and numbers, never what was said. */
-export const traces = pgTable("traces", {
-  /** The request's own ID, so an event that arrives twice makes one row. */
-  id: uuid().primaryKey(),
-  /** Null if the key was wrong. */
-  teamId: uuid("team_id").references(() => teams.id),
-  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
-  requestedModel: text("requested_model"),
-  route: text(),
-  attempts: jsonb().$type<Attempt[]>(),
-  provider: text(),
-  model: text(),
-  stream: boolean(),
-  status: integer().notNull(),
-  error: text(),
-  durationMs: integer("duration_ms").notNull(),
-  firstTokenMs: integer("first_token_ms"),
-  promptTokens: integer("prompt_tokens"),
-  completionTokens: integer("completion_tokens"),
-  /** Of all attempts together. For looking at. What counts is in the ledger. */
-  costMicroInr: bigint("cost_micro_inr", { mode: "number" }),
-});
+export const traces = pgTable(
+  "traces",
+  {
+    /** The request's own ID, so an event that arrives twice makes one row. */
+    id: uuid().primaryKey(),
+    /** Null if the key was wrong. */
+    teamId: uuid("team_id").references(() => teams.id),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    requestedModel: text("requested_model"),
+    route: text(),
+    attempts: jsonb().$type<Attempt[]>(),
+    provider: text(),
+    model: text(),
+    stream: boolean(),
+    status: integer().notNull(),
+    error: text(),
+    durationMs: integer("duration_ms").notNull(),
+    firstTokenMs: integer("first_token_ms"),
+    promptTokens: integer("prompt_tokens"),
+    completionTokens: integer("completion_tokens"),
+    /** Of all attempts together. For looking at. What counts is in the ledger. */
+    costMicroInr: bigint("cost_micro_inr", { mode: "number" }),
+    cache: text().$type<Trace["cache"]>(),
+  },
+  (table) => [index("traces_team_started_at").on(table.teamId, table.startedAt)],
+);
 
 /**
  * One row for every call to a provider that cost money. Rows are added and never changed, so this is
@@ -127,4 +139,26 @@ export const usageLedger = pgTable(
     primaryKey({ columns: [table.requestId, table.attempt] }),
     index("usage_ledger_team_started_at").on(table.teamId, table.startedAt),
   ],
+);
+
+/** Answers that can be served again. Only for the same team in the same context. */
+export const cacheEntries = pgTable(
+  "cache_entries",
+  {
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id),
+    /** A hash of all that must be the same word for word: instructions, history and settings. */
+    context: text().notNull(),
+    questionHash: text("question_hash").notNull(),
+    /** Null if it can only match word for word, because it is long or not a question. */
+    question: text(),
+    vector: vector({ dimensions: 384 }),
+    model: text().notNull(),
+    answer: jsonb().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // Also finds a team's entries in one context. Those are few, so we compare the vectors of them all.
+  // An index over vectors is quicker for millions, but it can miss the ones we want.
+  (table) => [primaryKey({ columns: [table.teamId, table.context, table.questionHash] })],
 );

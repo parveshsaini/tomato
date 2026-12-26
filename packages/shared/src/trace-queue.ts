@@ -22,6 +22,9 @@ export const attempt = z.object({
 
 export type Attempt = z.output<typeof attempt>;
 
+/** `exact` and `similar` are hits: the same question, word for word or in other words. */
+const cache = z.enum(["exact", "similar", "miss", "skip"]);
+
 /** What we keep about a request: names and numbers, and never what was said. */
 export const trace = z.object({
   /** The request's own ID. */
@@ -48,6 +51,8 @@ export const trace = z.object({
   completionTokens: z.int().optional(),
   /** Of all attempts together. Missing if a limit or a mistake kept the request from any provider. */
   costMicroInr: z.int().optional(),
+  /** Whether a saved answer was served. Missing if the request ended before we looked for one. */
+  cache: cache.optional(),
 });
 
 export type Trace = z.output<typeof trace>;

@@ -53,6 +53,7 @@ services:
       # of the fake LLM is, the gateway uses that. Otherwise it needs all three keys.
       MOCK_PROVIDER_URL:
       MOCK_API_KEY: &mock-key internal
+      EMBEDDER_URL: http://embedder:4020
       OPENAI_API_KEY:
       GEMINI_API_KEY:
       ANTHROPIC_API_KEY:
@@ -88,6 +89,17 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
     mem_limit: 256m
+
+  # The models that the cache compares questions with. While it is away, nothing but hits is missing,
+  # so nobody waits for it.
+  embedder:
+    <<: *service
+    image: ghcr.io/parveshsaini/tomato/services:${COMMIT:?}-embedder
+    command: [node, apps/embedder/src/main.ts]
+    healthcheck:
+      <<: *health
+      test: node --eval 'if (!(await fetch("http://127.0.0.1:4020/health")).ok) throw "unhealthy"'
+    mem_limit: 1g
 
   # The fake LLM. Only the gateway can reach it, so its key is no secret.
   mock-provider:

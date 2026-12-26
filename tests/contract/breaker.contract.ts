@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { expect, test } from "vitest";
-import { chaos, chat, createTeam, findTrace, user } from "./client.ts";
+import { chaos, chat, codeWord, createTeam, findTrace, user } from "./client.ts";
 import { answerQuestion, findUsualProvider, firstChoice, providers } from "./scenarios.ts";
 
 test("a provider that keeps failing is left out, then tested, and then used again", async () => {
@@ -8,7 +8,8 @@ test("a provider that keeps failing is left out, then tested, and then used agai
   const key = await createTeam();
   /** What the trace of a new request says about that provider. */
   const attempt = async () => {
-    const response = await chat(key, { messages: [user("Say hello")] });
+    // Another word each time, because a saved answer would need no provider.
+    const response = await chat(key, { messages: [user(`Say ${codeWord()}`)] });
     expect(response.status).toBe(200);
     const trace = await findTrace(key, response.headers.get("x-request-id") ?? "");
     expect(trace.attempts[0].provider).toBe(name);

@@ -5,3 +5,5 @@ packages:
 # Packages that ask to run a script when installed. esbuild works without it.
 allowBuilds:
   esbuild: false
+  # Only fetches libraries for graphics cards.
+  onnxruntime-node: false

@@ -18,7 +18,8 @@
     "test": "vitest run",
     "contract": "node --env-file-if-exists=.env tests/contract/run.ts",
     "contract:fake": "pnpm contract fake",
-    "contract:local": "pnpm contract local gateway hooks traces routing breaker limits spend redaction topics json",
+    "contract:local": "pnpm contract local gateway hooks traces routing breaker limits spend redaction topics json cache",
+    "score-cache": "node tests/cache/score.ts",
     "dev": "node --env-file-if-exists=.env scripts/dev.ts",
     "fix": "biome check --write",
     "prepare": "git config core.hooksPath .githooks || exit 0"

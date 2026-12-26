@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { chaos, chat, createTeam, findTrace, http, type Params, user } from "./client.ts";
+import { chaos, chat, codeWord, createTeam, findTrace, http, type Params, user } from "./client.ts";
 import { bothWays, findUsualProvider } from "./scenarios.ts";
 
 type Trace = Awaited<ReturnType<typeof findTrace>>;
@@ -38,7 +38,8 @@ test("a team's usage is the sum of what its requests cost", async () => {
   const key = await createTeam();
   const traces: Trace[] = [];
   for (const { stream } of bothWays) {
-    const trace = await traceOf(key, { messages: [user("Say hello")], stream });
+    // Another word each time, because a saved answer costs nothing.
+    const trace = await traceOf(key, { messages: [user(`Say ${codeWord()}`)], stream });
     expect(trace.cost_inr).toBeGreaterThan(0);
     expect(trace.attempts.at(-1)).toMatchObject({ error: null, cost_estimated: false });
     const costs = trace.attempts.map((attempt: { cost_inr: number }) => attempt.cost_inr);
@@ -92,7 +93,7 @@ test("a team sees its own usage and budget, and nobody else's", async () => {
   await expectUsage(busy, [await traceOf(busy, "Say hello")]);
 
   expect(await usageOf(busy)).toMatchObject({ budget_inr: 2.5, budget_tokens: null });
-  const { since, ...rest } = await usageOf(quiet);
+  const { since, cache: _, ...rest } = await usageOf(quiet);
   expect(rest).toEqual({ spent_inr: 0, budget_inr: null, tokens: 0, budget_tokens: null });
   // Since the beginning of a month.
   const days = (Date.now() - Date.parse(since)) / (24 * 60 * 60 * 1000);

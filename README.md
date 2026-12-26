@@ -2,7 +2,7 @@
 
 The LLM gateway for Tomato's 40 product teams. It is OpenAI-compatible, and comes with a refund agent that runs on it.
 
-**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. Caching comes next.
+**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. A question that was answered before gets the saved answer, also in other words. A prompt registry comes next.
 
 ## Try it
 
@@ -31,7 +31,7 @@ The official OpenAI libraries work too. Set the base URL to `http://localhost:30
 curl localhost:3000/api/traces/<id> -H "Authorization: Bearer <api_key>"
 ```
 
-It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because we don't store that. A new request takes about a second to appear.
+It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because no trace holds that. `cache` says whether the answer was [a saved one](#saved-answers). A new request takes about a second to appear.
 
 **With real models:** put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in `.env` and run `pnpm dev real`. This costs money.
 
@@ -94,7 +94,8 @@ curl localhost:3000/api/usage -H "Authorization: Bearer <api_key>"
 ```
 
 ```json
-{"since": "2026-11-30T18:30:00.000Z", "spent_inr": 1.284, "budget_inr": 500, "tokens": 96120, "budget_tokens": null}
+{"since": "2026-11-30T18:30:00.000Z", "spent_inr": 1.284, "budget_inr": 500, "tokens": 96120, "budget_tokens": null,
+ "cache": {"hits": 160, "misses": 480, "hit_rate": 0.25}}
 ```
 
 The cost follows from the provider's own token counts and a fixed rate of ₹93 for a dollar, `USD_TO_INR`. If an answer breaks off or its caller leaves, the provider never sends the counts, so we estimate them from the text. The trace says so with `cost_estimated`. A provider that fails before it begins to answer costs nothing.
@@ -155,13 +156,60 @@ A tool call isn't checked, since the JSON comes later. A schema that is broken, 
 
 By the JSON Schema standard, `format` is only a hint, so an answer passes with `[EMAIL]` where the schema wants an email address. Claude refuses some schemas, such as one with `minimum`. Then another provider answers.
 
+## Saved answers
+
+When a team asks the same question again within an hour, it gets the same answer, without a call to a provider. The header `x-tomato-cache` says `hit`, `miss` or `skip`. A hit costs ₹0, apart from the check for [blocked topics](#blocked-topics) if the team has any. It counts towards the requests per minute, and a team whose budget is used up doesn't get one.
+
+```sh
+curl -i localhost:3000/v1/chat/completions -H "Authorization: Bearer <api_key>" \
+  -d '{"model": "auto", "messages": [{"role": "user", "content": "How do I cancel my order?"}]}'
+```
+
+Send it twice, then ask "What's the way to cancel my order?". For a new answer, send the header `X-Tomato-Cache: skip`. It also keeps that answer out of the cache.
+
+**What must be the same, word for word:** the team, the instructions, the earlier messages, the model or route, and the settings. Only the last message may be in other words, and only if it is a question of up to 200 characters.
+
+**A wrong answer is worse than none,** so when in doubt, we ask the model. A question in other words gets a saved answer only if all of these agree:
+
+| Check | What it turns down |
+|---|---|
+| The meanings are at least 0.80 similar, from 0 to 1 | Questions about something else |
+| Both name the same facts: numbers, names, and words such as "not", "before" and "only" | ₹500 and ₹5000, Gold and Silver, "after dispatch" and "before dispatch" |
+| They differ in more than one word, and the words they share are in the same order | "Is the invoice paid?" and "Is the invoice payable?" |
+| A second model says that each question follows from the other | What no rule can list |
+
+**How good it is:** we wrote 495 pairs of questions, of which [348 look alike but need different answers](tests/cache). With all checks, none of those gets a wrong answer, and 52 of the 147 real rewordings are found.
+
+![Wrong answers and rewordings found at each threshold. By similarity alone, 179 of 348 get a wrong answer at 0.80. With the rules or the second model it is 15 each, and with both, none.](docs/cache-threshold.svg)
+
+| Threshold | Wrong answers, by similarity alone | With all checks | Rewordings found, by similarity alone | With all checks |
+|---|---|---|---|---|
+| 0.70 | 275 | 1 | 130 | 52 |
+| **0.80** | **179** | **0** | **107** | **52** |
+| 0.90 | 92 | 0 | 67 | 37 |
+| 0.95 | 41 | 0 | 25 | 17 |
+
+**What to expect of new questions:** we chose the rules with these pairs in view, so new ones will do a little worse. Of the last 230 pairs that need different answers, 3 got a wrong one when the cache first saw them. Then we fixed the causes. In Hinglish, the cache finds only exact repeats: none of our 7 rewordings. After changing a rule or a model, run `pnpm score-cache`, which is free.
+
+**Never saved or served:**
+
+- requests with tools, because what a tool found may have changed
+- requests with a `temperature` above 1, which ask for something new each time
+- requests from which personal data was removed, because `[PHONE]` can be anyone's
+- requests with the chaos header
+- answers that were cut off, refused, or contain personal data
+
+**Both models are small and run on our own server,** in a service called `embedder`. If it is slow or down, a question in other words is a miss, and nothing else changes. With 50 callers at once and 35 requests a second, looking for a saved answer added 6 ms on a laptop.
+
+The answers are in Postgres, with the questions, for an hour. A team can have another time and threshold, for now only in the database: `cache_ttl_seconds`, where `0` switches the cache off, and `cache_threshold`.
+
 ## Run the checks
 
 ```sh
 pnpm check
 ```
 
-Docker runs Postgres on port 5440 and Redis on port 6390. Each test file that needs them uses its own database and queue there and deletes them afterwards, so your data is safe.
+Docker runs Postgres on port 5440 and Redis on port 6390. Each test file that needs them uses its own database and queue there and deletes them afterwards, so your data is safe. The first run downloads the two models of the cache, about 120 MB.
 
 `pnpm check` runs these six at the same time. CI runs the same command on every pull request.
 
@@ -186,7 +234,7 @@ These call a gateway from outside, as a client would, and print a score for each
 pnpm contract https://your-gateway.example.com
 ```
 
-Add area names to run only those, such as `pnpm contract <url> routing limits`. The areas are the `*.contract.ts` files in [tests/contract](tests/contract). A full run sends about 400 short chat requests and takes a little over a minute, because one test waits for a rate limit to clear.
+Add area names to run only those, such as `pnpm contract <url> routing limits`. The areas are the `*.contract.ts` files in [tests/contract](tests/contract). A full run sends about 450 short chat requests and takes a little over a minute, because one test waits for a rate limit to clear.
 
 | Instead of a URL | Tests |
 |---|---|
@@ -207,6 +255,7 @@ Add `--model claude-haiku-5-5` to choose which model answers.
 | `gateway` | 4000 | Answers `/v1/chat/completions`. `/health` says whether it is running. Uses the real providers, unless `MOCK_PROVIDER_URL` is set. Then the fake LLM takes the place of all of them |
 | `control-plane` | 4001 | Creates teams and API keys, for now only through the two test endpoints. Keeps routes, and shows traces and usage |
 | `trace-worker` | none | Moves traces and costs from their queues in Redis to Postgres. While it is stopped, they wait |
+| `embedder` | 4020 | Compares questions for the cache, with two models on its own computer. The gateway finds it at `EMBEDDER_URL` |
 | `mock-provider` | 4010 | The fake LLM. It speaks OpenAI's format, costs nothing, and repeats what it was sent |
 
 **Test endpoints:** `/api/eval/team` and `/api/eval/providers` need no login, so they return a 404 unless `EVAL_HOOKS_ENABLED` is `true`. Every setting of a team is optional. Without one there is no limit, while `0` allows nothing.
@@ -219,8 +268,8 @@ Add `--model claude-haiku-5-5` to choose which model answers.
 
 Every merge into `main` goes live by itself:
 
-1. CI runs the checks and builds one image that holds every service. It starts that image with the server's own Compose file and Caddy settings, and runs the contract tests against it.
-2. The server fetches the image, updates the database and restarts the services. Open streams get a minute to finish, and new requests wait for the new version.
+1. CI runs the checks and builds two images: one for the embedder with its models, and one for every other service. It starts them with the server's own Compose file and Caddy settings, and runs the contract tests against them.
+2. The server fetches the images, updates the database and restarts the services. Open streams get a minute to finish, and new requests wait for the new version.
 3. The contract tests run against the live address. If one fails, the version before comes back.
 
 Everything runs on one Ubuntu server, from [deploy/compose.yaml](deploy/compose.yaml). Only Caddy can be reached from the internet. It provides HTTPS and passes `/v1/*` to the gateway and the rest to the control plane.
@@ -231,7 +280,8 @@ Everything runs on one Ubuntu server, from [deploy/compose.yaml](deploy/compose.
 
 ```sh
 ssh root@<server> 'cat > setup.sh && bash setup.sh <hostname>' < deploy/setup-server.sh
-ssh root@<server> 'cd /srv/tomato && docker build --tag ghcr.io/parveshsaini/tomato/services:$(git rev-parse HEAD) . && deploy/start.sh'
+ssh root@<server> 'cd /srv/tomato && image=ghcr.io/parveshsaini/tomato/services:$(git rev-parse HEAD) &&
+  docker build --target services --tag $image . && docker build --target embedder --tag $image-embedder . && deploy/start.sh'
 ```
 
 The settings are in `/etc/tomato.env` on the server. Run `deploy/start.sh` again after changing them. A new server has the test endpoints off, and answers with the fake LLM. For real answers, put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in the place of `MOCK_PROVIDER_URL`.

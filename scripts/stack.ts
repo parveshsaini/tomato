@@ -5,7 +5,10 @@ import { pipeline } from "node:stream";
 import type { Database } from "@tomato/db";
 import { openTraceQueue, type QueueAddress } from "@tomato/shared/trace-queue";
 import { createControlPlane } from "../apps/control-plane/src/server.ts";
+import type { Models } from "../apps/embedder/src/models.ts";
+import { createEmbedder } from "../apps/embedder/src/server.ts";
 import { openBreakers } from "../apps/gateway/src/breaker.ts";
+import { openCache } from "../apps/gateway/src/cache.ts";
 import { openLimits } from "../apps/gateway/src/limits.ts";
 import { fakeProviders, type RankedProvider } from "../apps/gateway/src/providers.ts";
 import { createGateway } from "../apps/gateway/src/server.ts";
@@ -20,6 +23,8 @@ type Options = {
   port?: number;
   logger?: boolean;
   providers?: RankedProvider[];
+  /** What the cache compares questions with. Without them, it only knows the exact same question. */
+  models?: Models;
 };
 
 /**
@@ -27,11 +32,18 @@ type Options = {
  * given other providers.
  */
 export async function startStack(db: Database, options: Options) {
-  const { queue, port = 0, logger = false } = options;
+  const { queue, port = 0, logger = false, models } = options;
   const apiKey = randomUUID();
   const mock = createMockProvider(apiKey);
   await new Promise<void>((ready) => mock.listen(0, host, ready));
   const { providers = fakeProviders(`${urlOf(mock.address())}/v1`, apiKey) } = options;
+
+  const embedder = createEmbedder(models ?? { embed: noModels, compare: noModels });
+  await embedder.listen({ port: 0, host });
+  const embedderUrl = urlOf(embedder.server.address());
+  // More patient than on the server. Here, one process does everything, often beside the tests.
+  const patience = { find: 1000, embed: 1000, compare: 1000 };
+  const cache = openCache({ db, embedderUrl, timeLimits: patience });
 
   const traces = openTraceQueue(queue);
   // Under other names in tests, so that each run has a Redis of its own.
@@ -43,7 +55,7 @@ export async function startStack(db: Database, options: Options) {
     ...{ db, dailyCapMicroInr, url: queue.url, name: nameOf("limits"), queue: spend.name },
   });
   const workers = [startTraceWorker({ db, queue }), startSpendWorker({ db, queue: spend })];
-  const services = { db, providers, traces, breakers, limits, usdToInr, logger };
+  const services = { db, providers, traces, breakers, limits, cache, usdToInr, logger };
   const gateway = createGateway(services);
   const controlPlane = createControlPlane({ db, evalHooksEnabled: true, logger });
   await Promise.all([gateway.listen({ port: 0, host }), controlPlane.listen({ port: 0, host })]);
@@ -68,11 +80,16 @@ export async function startStack(db: Database, options: Options) {
       front.closeAllConnections();
       await Promise.all([gateway.close(), controlPlane.close()]);
       breakers.close();
-      await Promise.all([traces, limits, ...workers].map((service) => service.close()));
+      await Promise.all([traces, limits, cache, ...workers].map((service) => service.close()));
+      await embedder.close();
       mock.close();
       mock.closeAllConnections();
     },
   };
+}
+
+async function noModels(): Promise<never> {
+  throw new Error("The models aren't loaded");
 }
 
 function urlOf(address: AddressInfo | string | null) {

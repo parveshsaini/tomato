@@ -1,0 +1,255 @@
+[
+  {
+    "same": false,
+    "a": "Can I claim travel costs?",
+    "b": "Will the company refuse my travel claim?"
+  },
+  {
+    "same": false,
+    "a": "How do I get promoted?",
+    "b": "What did my colleague do to get promoted?"
+  },
+  {
+    "same": false,
+    "a": "Does the plan renew by itself?",
+    "b": "What do I do to renew the plan myself?"
+  },
+  {
+    "same": false,
+    "a": "Can I use the lounge with this ticket?",
+    "b": "Is there a lounge ticket I can buy?"
+  },
+  { "same": false, "a": "How do I calm a crying baby?", "b": "Why does my baby cry so much?" },
+  {
+    "same": false,
+    "a": "Is it safe to leave the oven on?",
+    "b": "What happens if the oven doesn't turn on?"
+  },
+  {
+    "same": false,
+    "a": "What is the warranty on the screen?",
+    "b": "How do I replace a screen under warranty?"
+  },
+  {
+    "same": false,
+    "a": "Do I get my money back if the show is cancelled?",
+    "b": "What do I pay if I cancel my seat for the show?"
+  },
+  { "same": false, "a": "Can I take photos in the museum?", "b": "Does the museum sell photos?" },
+  {
+    "same": false,
+    "a": "Who cleans the apartment?",
+    "b": "Is the apartment clean when I move in?"
+  },
+  { "same": false, "a": "How do I pause my membership?", "b": "Is my membership paused?" },
+  {
+    "same": false,
+    "a": "Will it rain during the trip?",
+    "b": "Is the trip cancelled in the rain?"
+  },
+  {
+    "same": false,
+    "a": "Can the nurse give me the injection?",
+    "b": "Can I give myself the injection?"
+  },
+  { "same": false, "a": "How do I file a police report?", "b": "How do I read a police report?" },
+  {
+    "same": false,
+    "a": "Is the landlord responsible for the garden?",
+    "b": "Am I responsible for the landlord's garden?"
+  },
+  { "same": false, "a": "What is the fine for speeding?", "b": "Is speeding a crime?" },
+  {
+    "same": false,
+    "a": "Can I pay my taxes in parts?",
+    "b": "Which parts of my income are taxed?"
+  },
+  {
+    "same": false,
+    "a": "How do I make the text bigger?",
+    "b": "Is there a way to make the pictures bigger?"
+  },
+  {
+    "same": false,
+    "a": "Do you give a receipt for donations?",
+    "b": "Can I donate without a receipt?"
+  },
+  {
+    "same": false,
+    "a": "What if I arrive after check-in closes?",
+    "b": "What time does check-in close?"
+  },
+  { "same": false, "a": "Do I need travel insurance?", "b": "What does travel insurance cost?" },
+  {
+    "same": false,
+    "a": "How long is the queue right now?",
+    "b": "Can I skip the queue right now?"
+  },
+  {
+    "same": false,
+    "a": "Is the lake deep enough to dive?",
+    "b": "Is the lake clean enough to swim?"
+  },
+  { "same": false, "a": "Do my parents need to sign?", "b": "Can my parents sign for me?" },
+  {
+    "same": false,
+    "a": "Where can I charge my car?",
+    "b": "How long does it take to charge my car?"
+  },
+  {
+    "same": false,
+    "a": "Is the soup made with beef stock?",
+    "b": "Do you have beef soup in stock?"
+  },
+  { "same": false, "a": "How do I speed up my laptop?", "b": "Why does my laptop get so hot?" },
+  {
+    "same": false,
+    "a": "Can I sit with my friend on the flight?",
+    "b": "Is my friend on the same flight?"
+  },
+  { "same": false, "a": "What are the symptoms of flu?", "b": "What is the treatment for flu?" },
+  { "same": false, "a": "How do I block unknown callers?", "b": "Why was I blocked by a caller?" },
+  { "same": false, "a": "Can I get a seat for my toddler?", "b": "Can my toddler sit on my lap?" },
+  { "same": false, "a": "Does the school provide lunch?", "b": "Do I pack lunch for school?" },
+  {
+    "same": false,
+    "a": "How much sugar can I eat a day?",
+    "b": "How much sugar is in a day's food?"
+  },
+  {
+    "same": false,
+    "a": "Do the lights turn off by themselves?",
+    "b": "How do I turn the lights off myself?"
+  },
+  { "same": false, "a": "Is the job remote?", "b": "Can I apply for the job remotely?" },
+  { "same": false, "a": "What does the error mean?", "b": "How do I get rid of the error?" },
+  {
+    "same": false,
+    "a": "Can I get my hair cut without an appointment?",
+    "b": "How do I get an appointment for a haircut?"
+  },
+  { "same": false, "a": "Is this seat taken?", "b": "May I take this seat home?" },
+  { "same": false, "a": "Does the museum charge children?", "b": "Do children like the museum?" },
+  {
+    "same": false,
+    "a": "Can I move my appointment to Monday?",
+    "b": "Is my appointment on Monday?"
+  },
+  {
+    "same": false,
+    "a": "What happens at the first session?",
+    "b": "How do I prepare for the first session?"
+  },
+  { "same": false, "a": "Can I open the present now?", "b": "Can I open it at present?" },
+  { "same": false, "a": "How do I find a lost pet?", "b": "What do I do with a pet I found?" },
+  { "same": false, "a": "Is my flight on time?", "b": "How much time do I have before my flight?" },
+  { "same": false, "a": "Do you clean carpets?", "b": "How do I clean a carpet?" },
+  { "same": false, "a": "Can the bank take my house?", "b": "Will the bank help me buy a house?" },
+  { "same": false, "a": "How do I become a citizen?", "b": "How do I give up my citizenship?" },
+  { "same": false, "a": "Is the road closed?", "b": "Which road is closed?" },
+  {
+    "same": false,
+    "a": "Can I get the vaccine if I'm pregnant?",
+    "b": "Can I get pregnant after the vaccine?"
+  },
+  { "same": false, "a": "Does the author sign books?", "b": "Did the author sign this book?" },
+  { "same": false, "a": "What can I plant in winter?", "b": "What plants die in winter?" },
+  { "same": false, "a": "How do I delay my retirement?", "b": "How early can I retire?" },
+  { "same": false, "a": "Is lunch at noon?", "b": "Can we have lunch later than noon?" },
+  { "same": false, "a": "Can I lend my car to my brother?", "b": "Can I borrow my brother's car?" },
+  { "same": false, "a": "Who pays the hospital bill?", "b": "How do I pay the hospital bill?" },
+  {
+    "same": false,
+    "a": "Does this bus stop at the zoo?",
+    "b": "Which stop is closest to the zoo?"
+  },
+  { "same": false, "a": "How do I install the update?", "b": "What's new in the update?" },
+  { "same": false, "a": "Can I see a doctor today?", "b": "Is the doctor busy today?" },
+  { "same": false, "a": "How do I ask for a raise?", "b": "How do I turn down a raise?" },
+  { "same": false, "a": "Did I pass the driving test?", "b": "How do I pass the driving test?" },
+  { "same": false, "a": "Is the meat fresh?", "b": "Do you sell fresh meat?" },
+  { "same": false, "a": "Can I bring my own wine?", "b": "Do you serve wine?" },
+  {
+    "same": false,
+    "a": "How much does the course cost per month?",
+    "b": "How many months does the course take?"
+  },
+  {
+    "same": false,
+    "a": "Does the coat come with a hood?",
+    "b": "Can I take the hood off the coat?"
+  },
+  { "same": false, "a": "What should I tip the barber?", "b": "Does the barber expect a tip?" },
+  { "same": false, "a": "Mujhe refund nahi mila, kya karu?", "b": "Refund mil gaya, ab kya karu?" },
+  { "same": false, "a": "Meri train kitni late hai?", "b": "Meri train kab chhutegi?" },
+  { "same": false, "a": "Kya doctor aaj baithenge?", "b": "Kya aaj doctor chhutti par hain?" },
+  { "same": false, "a": "Fees kab tak bharni hai?", "b": "Fees kitni bharni hai?" },
+  {
+    "same": false,
+    "a": "Kya main ticket cancel karke paisa le sakta hoon?",
+    "b": "Ticket cancel karne ka kitna paisa lagta hai?"
+  },
+  {
+    "same": true,
+    "a": "How do I pause my membership?",
+    "b": "Is there a way to pause my membership?"
+  },
+  {
+    "same": true,
+    "a": "Where can I charge my car?",
+    "b": "Is there a place where I can charge my car?"
+  },
+  {
+    "same": true,
+    "a": "How do I install the update?",
+    "b": "What are the steps to install the update?"
+  },
+  { "same": true, "a": "Do you serve wine?", "b": "Can I order wine here?" },
+  { "same": true, "a": "Can I bring my own wine?", "b": "Is it okay to bring my own wine?" },
+  {
+    "same": true,
+    "a": "How do I file a police report?",
+    "b": "What's the process to file a police report?"
+  },
+  { "same": true, "a": "Is the job remote?", "b": "Can the job be done from home?" },
+  { "same": true, "a": "What does the error mean?", "b": "What is the meaning of the error?" },
+  {
+    "same": true,
+    "a": "How long does the course take?",
+    "b": "How much time does the course take?"
+  },
+  {
+    "same": true,
+    "a": "Can I take photos in the museum?",
+    "b": "Is it allowed to take photos in the museum?"
+  },
+  { "same": true, "a": "Does the school provide lunch?", "b": "Is lunch provided by the school?" },
+  {
+    "same": true,
+    "a": "Do I need travel insurance?",
+    "b": "Is it necessary to have travel insurance?"
+  },
+  { "same": true, "a": "Which road is closed?", "b": "What road is closed right now?" },
+  {
+    "same": true,
+    "a": "How do I prepare for the first session?",
+    "b": "What should I do to prepare for the first session?"
+  },
+  {
+    "same": true,
+    "a": "What time does check-in close?",
+    "b": "When is the latest I can check in?"
+  },
+  { "same": true, "a": "Can I see a doctor today?", "b": "Is it possible to see a doctor today?" },
+  {
+    "same": true,
+    "a": "How do I turn the lights off?",
+    "b": "What's the way to turn the lights off?"
+  },
+  { "same": true, "a": "Why does my laptop get so hot?", "b": "What makes my laptop get so hot?" },
+  {
+    "same": true,
+    "a": "Can I move my appointment to Monday?",
+    "b": "Could we move my appointment to Monday?"
+  }
+]

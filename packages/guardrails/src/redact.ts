@@ -28,6 +28,11 @@ const shapes = [
 // Looks ahead without moving on, so that it also finds a number that begins inside another one.
 const personalData = new RegExp(`(?=${shapes.map(([, shape]) => `(${shape})`).join("|")})`, "giu");
 
+const label = new RegExp(shapes.map(([name = ""]) => RegExp.escape(name)).join("|"));
+
+/** Whether personal data was removed from a text. Then two texts that look the same may not be. */
+export const hasLabel = (text: string) => label.test(text);
+
 // Three in a thousand end in twelve digits, and would pass for an Aadhaar number.
 const uuid = /(\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b)/i;
 

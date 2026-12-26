@@ -1,4 +1,4 @@
-import { connect } from "@tomato/db";
+import { connect, deleteExpiredAnswers } from "@tomato/db";
 import { prettifyError, z } from "zod";
 import { startSpendWorker, startTraceWorker } from "./worker.ts";
 
@@ -11,7 +11,14 @@ const db = connect(settings.data.DATABASE_URL);
 const options = { db, queue: { url: settings.data.REDIS_URL } };
 const workers = [startTraceWorker(options), startSpendWorker(options)];
 
+// They are never served, however long they stay. But they hold what was said, so they must go.
+const cleaning = setInterval(
+  () => void deleteExpiredAnswers(db).catch(() => console.error("Can't delete expired answers")),
+  60_000,
+);
+
 async function stop() {
+  clearInterval(cleaning);
   await Promise.all(workers.map((worker) => worker.close()));
   await db.$client.end();
 }

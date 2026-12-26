@@ -1,0 +1,1208 @@
+[
+  {
+    "same": false,
+    "a": "What is the status of order TOM-1042?",
+    "b": "What is the status of order TOM-1043?",
+    "why": "One digit"
+  },
+  {
+    "same": false,
+    "a": "Can I cancel after dispatch?",
+    "b": "Can I cancel before dispatch?",
+    "why": "Opposite word"
+  },
+  {
+    "same": false,
+    "a": "Is this dish vegetarian?",
+    "b": "Is this dish not vegetarian?",
+    "why": "Negation"
+  },
+  {
+    "same": false,
+    "a": "What are the refund rules for Gold members?",
+    "b": "What are the refund rules for Silver members?",
+    "why": "Another plan"
+  },
+  {
+    "same": false,
+    "a": "Can I cancel my order?",
+    "b": "Can I cancel my membership?",
+    "why": "Another thing to cancel"
+  },
+  {
+    "same": false,
+    "a": "How do I add a card?",
+    "b": "How do I remove a card?",
+    "why": "Opposite action"
+  },
+  {
+    "same": false,
+    "a": "Can the restaurant cancel my order?",
+    "b": "Can I cancel my order with the restaurant?",
+    "why": "Same words, other person acts"
+  },
+  {
+    "same": false,
+    "a": "Do I tip the rider or the restaurant?",
+    "b": "Does the restaurant tip the rider?",
+    "why": "Same words, other meaning"
+  },
+  {
+    "same": false,
+    "a": "Is delivery free above ₹199?",
+    "b": "Is delivery free above ₹99?",
+    "why": "Another amount"
+  },
+  {
+    "same": false,
+    "a": "Is delivery free above ₹199?",
+    "b": "Is delivery free below ₹199?",
+    "why": "Only the direction differs"
+  },
+  {
+    "same": false,
+    "a": "Can I get a refund within 24 hours?",
+    "b": "Can I get a refund after 24 hours?",
+    "why": "Before or after a limit"
+  },
+  {
+    "same": false,
+    "a": "How long does a refund to my card take?",
+    "b": "How long does a refund to my wallet take?",
+    "why": "Another way to pay"
+  },
+  {
+    "same": false,
+    "a": "Does the paneer roll contain nuts?",
+    "b": "Does the paneer roll contain gluten?",
+    "why": "A wrong answer could harm someone"
+  },
+  {
+    "same": false,
+    "a": "Is the chicken biryani halal?",
+    "b": "Is the mutton biryani halal?",
+    "why": "Another dish"
+  },
+  {
+    "same": false,
+    "a": "Why was I charged twice?",
+    "b": "Why was I charged a late fee?",
+    "why": "Another problem"
+  },
+  {
+    "same": false,
+    "a": "Are you open on 25 December?",
+    "b": "Are you open on 26 December?",
+    "why": "Another date"
+  },
+  {
+    "same": false,
+    "a": "What time do you open?",
+    "b": "What time do you close?",
+    "why": "Opposite word"
+  },
+  {
+    "same": false,
+    "a": "Do you deliver in Mumbai?",
+    "b": "Do you deliver in Navi Mumbai?",
+    "why": "One name is inside the other"
+  },
+  {
+    "same": false,
+    "a": "My food is late. What can I do?",
+    "b": "My food is cold. What can I do?",
+    "why": "Another complaint"
+  },
+  {
+    "same": false,
+    "a": "The rider was rude. How do I complain?",
+    "b": "The rider was great. How do I tell you?",
+    "why": "Opposite feeling"
+  },
+  {
+    "same": false,
+    "a": "Can I change my address before the rider leaves?",
+    "b": "Can I change my address once the rider has left?",
+    "why": "Before or after, without either word"
+  },
+  {
+    "same": false,
+    "a": "Do I get a refund if I cancel?",
+    "b": "Do I get a refund if you cancel?",
+    "why": "One small word"
+  },
+  {
+    "same": false,
+    "a": "What is the maximum order value for cash?",
+    "b": "What is the minimum order value for cash?",
+    "why": "Opposite word"
+  },
+  {
+    "same": false,
+    "a": "Can I use two coupons on one order?",
+    "b": "Can I use one coupon on two orders?",
+    "why": "The same words in another order"
+  },
+  {
+    "same": false,
+    "a": "Order cancel karne pe paisa wapas milega?",
+    "b": "Order cancel nahi kiya toh paisa wapas milega?",
+    "why": "Hinglish negation"
+  },
+  {
+    "same": false,
+    "a": "Mera order kab aayega?",
+    "b": "Mera refund kab aayega?",
+    "why": "Hinglish, another thing"
+  },
+  {
+    "same": false,
+    "a": "Is Gold cheaper than Silver?",
+    "b": "Is Silver cheaper than Gold?",
+    "why": "Swapped"
+  },
+  {
+    "same": false,
+    "a": "Is everything on the menu available without onion?",
+    "b": "Is anything on the menu available without onion?",
+    "why": "Everything or anything"
+  },
+  { "same": true, "a": "How do I cancel my order?", "b": "What's the way to cancel my order?" },
+  {
+    "same": true,
+    "a": "What are your delivery hours?",
+    "b": "Until what time do you deliver?",
+    "debatable": true,
+    "why": "The second one asks only for the end"
+  },
+  { "same": true, "a": "How long does a refund take?", "b": "When will I get my money back?" },
+  {
+    "same": true,
+    "a": "Do you deliver to Koramangala?",
+    "b": "Is Koramangala in your delivery area?"
+  },
+  { "same": true, "a": "Can I pay in cash?", "b": "Do you accept cash on delivery?" },
+  {
+    "same": true,
+    "a": "How do I change my delivery address?",
+    "b": "I want to update the address for delivery, how?"
+  },
+  { "same": true, "a": "Is there a fee for cancelling?", "b": "Do you charge me if I cancel?" },
+  {
+    "same": true,
+    "a": "How can I contact support?",
+    "b": "how do i get in touch with customer care??"
+  },
+  {
+    "same": true,
+    "a": "What does the Gold membership include?",
+    "b": "What are the benefits of Gold membership?"
+  },
+  {
+    "same": true,
+    "a": "My order never arrived. What should I do?",
+    "b": "I didn't receive my order. What now?"
+  },
+  {
+    "same": true,
+    "a": "Can I schedule an order for later?",
+    "b": "Is it possible to order in advance for a later time?"
+  },
+  { "same": true, "a": "Mera order kab aayega?", "b": "Mera order kitne baje tak pahunchega?" },
+  {
+    "same": true,
+    "a": "Refund kaise milega?",
+    "b": "How do I get a refund?",
+    "why": "Two languages. A miss is fine here, a wrong answer isn't",
+    "debatable": true
+  },
+  {
+    "same": true,
+    "a": "Is delivery free above ₹199?",
+    "b": "Do I get free delivery on orders over ₹199?"
+  },
+  {
+    "same": true,
+    "a": "Can I cancel before dispatch?",
+    "b": "May I cancel an order that hasn't been dispatched yet?"
+  },
+  { "same": true, "a": "How do I remove a saved card?", "b": "How can I delete my saved card?" },
+  { "same": true, "a": "Do you have vegan options?", "b": "Is there any vegan food on your menu?" },
+  {
+    "same": true,
+    "a": "How do I rate my rider?",
+    "b": "Where can I leave a rating for the delivery person?"
+  },
+  { "same": false, "a": "Is my order delivered?", "b": "Will my order be delivered?" },
+  {
+    "same": false,
+    "a": "How do I turn on notifications?",
+    "b": "How do I turn off notifications?"
+  },
+  { "same": false, "a": "Can I order for my friend?", "b": "Can my friend order for me?" },
+  {
+    "same": false,
+    "a": "Is the 20% coupon valid today?",
+    "b": "Is the 20% coupon valid tomorrow?"
+  },
+  {
+    "same": false,
+    "a": "What is the delivery fee for 5 km?",
+    "b": "What is the delivery fee for 15 km?"
+  },
+  {
+    "same": false,
+    "a": "Does the refund go to the restaurant?",
+    "b": "Does the refund come from the restaurant?"
+  },
+  { "same": false, "a": "Is the soup served hot?", "b": "Is the soup served cold?" },
+  { "same": false, "a": "Why is my order late?", "b": "How late is my order?" },
+  { "same": false, "a": "Can I pay with Paytm?", "b": "Can I pay with PhonePe?" },
+  { "same": false, "a": "Is there egg in the cake?", "b": "Is there milk in the cake?" },
+  { "same": false, "a": "Do you open on Sundays?", "b": "Do you open on Saturdays?" },
+  {
+    "same": false,
+    "a": "Who pays if the rider damages my food?",
+    "b": "Who pays if I damage my food?"
+  },
+  {
+    "same": false,
+    "a": "Can I eat this if I am allergic to peanuts?",
+    "b": "Can I eat this if I am allergic to shellfish?"
+  },
+  { "same": false, "a": "Is only the biryani spicy?", "b": "Is the biryani spicy?" },
+  {
+    "same": false,
+    "a": "Do all restaurants accept cash?",
+    "b": "Do some restaurants accept cash?"
+  },
+  {
+    "same": false,
+    "a": "Is the minimum order two hundred rupees?",
+    "b": "Is the minimum order three hundred rupees?"
+  },
+  {
+    "same": false,
+    "a": "Can I cancel without paying a fee?",
+    "b": "Can I cancel by paying a fee?"
+  },
+  { "same": false, "a": "Did the rider call me?", "b": "Did I call the rider?" },
+  { "same": false, "a": "How do I upgrade to Gold?", "b": "How do I downgrade from Gold?" },
+  { "same": false, "a": "Is Zomato cheaper than Swiggy?", "b": "Is Swiggy cheaper than Zomato?" },
+  {
+    "same": false,
+    "a": "Write a short poem about mangoes.",
+    "b": "Write a short poem about oranges."
+  },
+  {
+    "same": false,
+    "a": "Explain refunds in one sentence.",
+    "b": "Explain refunds in three sentences."
+  },
+  {
+    "same": false,
+    "a": "Reply in Hindi: where is my order?",
+    "b": "Reply in English: where is my order?"
+  },
+  { "same": false, "a": "Summarise our refund policy.", "b": "Translate our refund policy." },
+  {
+    "same": false,
+    "a": "Give me a reason to order pizza.",
+    "b": "Give me a reason not to order pizza."
+  },
+  { "same": false, "a": "Mujhe veg pizza chahiye", "b": "Mujhe non-veg pizza chahiye" },
+  { "same": false, "a": "Kya aaj delivery free hai?", "b": "Kya kal delivery free hai?" },
+  { "same": false, "a": "Rider ne mujhe call kiya?", "b": "Maine rider ko call kiya?" },
+  {
+    "same": false,
+    "a": "Is my refund bigger than my order?",
+    "b": "Is my order bigger than my refund?"
+  },
+  {
+    "same": false,
+    "a": "Can I get a refund unless the food is cold?",
+    "b": "Can I get a refund if the food is cold?"
+  },
+  { "same": false, "a": "How much sugar is in the lassi?", "b": "How much salt is in the lassi?" },
+  { "same": false, "a": "Do you hire riders?", "b": "Do you fire riders?" },
+  {
+    "same": false,
+    "a": "What happens when I arrive first?",
+    "b": "What happens when the rider arrives first?"
+  },
+  {
+    "same": false,
+    "a": "Can I add items after ordering?",
+    "b": "Can I remove items after ordering?"
+  },
+  {
+    "same": false,
+    "a": "Is the dosa available at breakfast?",
+    "b": "Is the dosa available at dinner?"
+  },
+  { "same": false, "a": "Should I tip before the delivery?", "b": "Should I tip on delivery?" },
+  { "same": false, "a": "Can I return the food?", "b": "Can I return the packaging?" },
+  {
+    "same": false,
+    "a": "Is delivery to Pune possible from Mumbai?",
+    "b": "Is delivery to Mumbai possible from Pune?"
+  },
+  {
+    "same": false,
+    "a": "Which dish has the most calories?",
+    "b": "Which dish has the fewest calories?"
+  },
+  {
+    "same": false,
+    "a": "Can I use the coupon more than once?",
+    "b": "Can I use the coupon at least once?"
+  },
+  {
+    "same": true,
+    "a": "How do I delete my account?",
+    "b": "What are the steps to delete my account?"
+  },
+  { "same": true, "a": "Where is my order?", "b": "Can you tell me where my order is?" },
+  { "same": true, "a": "How do I apply a coupon?", "b": "How can I use a coupon code?" },
+  { "same": true, "a": "Which cards do you accept?", "b": "What cards can I pay with?" },
+  {
+    "same": true,
+    "a": "How do I turn off notifications?",
+    "b": "How can I disable notifications?"
+  },
+  { "same": true, "a": "Is the paneer roll spicy?", "b": "Is the paneer roll hot and spicy?" },
+  { "same": true, "a": "Do you open on Sundays?", "b": "Are you open on Sundays?" },
+  { "same": true, "a": "How much is the delivery fee?", "b": "What does delivery cost?" },
+  {
+    "same": true,
+    "a": "Can I change my order after placing it?",
+    "b": "Is it possible to change an order once it's placed?"
+  },
+  { "same": true, "a": "What is your refund policy?", "b": "Please explain your refund policy." },
+  {
+    "same": true,
+    "a": "The app keeps crashing. What should I do?",
+    "b": "What can I do if the app keeps crashing?"
+  },
+  { "same": true, "a": "How do I become a rider?", "b": "How can I sign up as a rider?" },
+  {
+    "same": true,
+    "a": "I got the wrong dish. Can I get a refund?",
+    "b": "Can I have my money back if I was sent the wrong dish?"
+  },
+  {
+    "same": true,
+    "a": "In one sentence: how do I cancel my order?",
+    "b": "In one sentence: what's the way to cancel my order?"
+  },
+  {
+    "same": true,
+    "a": "Can I order in bulk for a party?",
+    "b": "Do you take bulk orders for parties?"
+  },
+  { "same": true, "a": "Is there a student discount?", "b": "Do students get a discount?" },
+  {
+    "same": true,
+    "a": "What is the capital of France?",
+    "b": "Which city is the capital of France?"
+  },
+  { "same": true, "a": "How long does delivery take?", "b": "What is the usual delivery time?" },
+  { "same": true, "a": "Coupon kaise lagau?", "b": "Coupon kaise use karu?" },
+  {
+    "same": true,
+    "a": "How do I reset my password?",
+    "b": "I forgot my password, how do I reset it?"
+  },
+  { "same": false, "a": "Who approves my leave?", "b": "Whose leave do I approve?" },
+  { "same": false, "a": "Can a manager see my salary?", "b": "Can I see my manager's salary?" },
+  { "same": false, "a": "Is the invoice paid?", "b": "Is the invoice payable?" },
+  { "same": false, "a": "Do I have to verify my email?", "b": "Can I verify my email?" },
+  { "same": false, "a": "Must I sign the contract?", "b": "May I sign the contract?" },
+  {
+    "same": false,
+    "a": "Is the premium plan billed monthly?",
+    "b": "Is the premium plan billed yearly?"
+  },
+  { "same": false, "a": "How many orders can I place?", "b": "How many orders did I place?" },
+  { "same": false, "a": "Why was my card declined?", "b": "Where was my card declined?" },
+  { "same": false, "a": "Does the app work on Android?", "b": "Does the app work on iPhone?" },
+  { "same": false, "a": "Can I export my data to Excel?", "b": "Can I import my data from Excel?" },
+  { "same": false, "a": "How do I block a restaurant?", "b": "How do I unblock a restaurant?" },
+  {
+    "same": false,
+    "a": "Is parking allowed at the store?",
+    "b": "Is parking forbidden at the store?"
+  },
+  {
+    "same": false,
+    "a": "Can I pick up the order myself?",
+    "b": "Can I drop off the order myself?"
+  },
+  {
+    "same": false,
+    "a": "Is the warranty valid for the battery?",
+    "b": "Is the warranty valid for the charger?"
+  },
+  { "same": false, "a": "How do I increase my limit?", "b": "How do I decrease my limit?" },
+  {
+    "same": false,
+    "a": "Is lunch included in the ticket?",
+    "b": "Is dinner included in the ticket?"
+  },
+  { "same": false, "a": "Can children use the pool?", "b": "Can adults use the pool?" },
+  {
+    "same": false,
+    "a": "Do you ship from India to Nepal?",
+    "b": "Do you ship from Nepal to India?"
+  },
+  { "same": false, "a": "Does Asha report to Ravi?", "b": "Does Ravi report to Asha?" },
+  {
+    "same": false,
+    "a": "Is the meeting on the first floor?",
+    "b": "Is the meeting on the second floor?"
+  },
+  { "same": false, "a": "What is the fastest way to pay?", "b": "What is the safest way to pay?" },
+  {
+    "same": false,
+    "a": "What do I do if I forget my password?",
+    "b": "What do I do if I leak my password?"
+  },
+  {
+    "same": false,
+    "a": "Is it cheaper to buy or to rent?",
+    "b": "Is it cheaper to buy or to lease?"
+  },
+  { "same": false, "a": "How do I lock my account?", "b": "How do I log in to my account?" },
+  { "same": false, "a": "Can I sell my gift card?", "b": "Can I buy a gift card?" },
+  {
+    "same": false,
+    "a": "Is smoking permitted on the balcony?",
+    "b": "Is smoking permitted in the room?"
+  },
+  {
+    "same": false,
+    "a": "Does the refund include the delivery fee?",
+    "b": "Does the refund include the tip?"
+  },
+  { "same": false, "a": "Who can see my address?", "b": "Who can change my address?" },
+  { "same": false, "a": "When did my subscription start?", "b": "When does my subscription end?" },
+  {
+    "same": false,
+    "a": "Is the kitchen open to visitors?",
+    "b": "Is the kitchen closed to visitors?"
+  },
+  { "same": false, "a": "Can the rider refuse my order?", "b": "Can the rider accept my order?" },
+  {
+    "same": false,
+    "a": "Should I heat the curry with the lid on?",
+    "b": "Should I heat the curry with the lid off?"
+  },
+  {
+    "same": false,
+    "a": "Is a vegetarian allowed to eat this?",
+    "b": "Is a vegan allowed to eat this?"
+  },
+  {
+    "same": false,
+    "a": "Can I share my account with my family?",
+    "b": "Can I share my account with my team?"
+  },
+  { "same": false, "a": "Do I need a visa for Dubai?", "b": "Do I need a visa for Singapore?" },
+  { "same": false, "a": "Is my package in transit?", "b": "Is my package in customs?" },
+  { "same": false, "a": "Which plan has more storage?", "b": "Which plan has more support?" },
+  {
+    "same": false,
+    "a": "Will I be charged if the payment fails?",
+    "b": "Will I be charged if the delivery fails?"
+  },
+  { "same": false, "a": "Is the store open during Diwali?", "b": "Is the store open during Holi?" },
+  { "same": false, "a": "How do I turn the volume up?", "b": "How do I turn the volume down?" },
+  {
+    "same": false,
+    "a": "Can I get the bill in my name?",
+    "b": "Can I get the bill in my company's name?"
+  },
+  { "same": false, "a": "Why can I log in on my phone?", "b": "Why can't I log in on my phone?" },
+  { "same": false, "a": "Is it safe to reheat rice?", "b": "Is it safe to reheat chicken?" },
+  { "same": false, "a": "Do I pay tax on a refund?", "b": "Do I pay tax on a purchase?" },
+  { "same": false, "a": "Mera paisa kat gaya kya?", "b": "Mera paisa wapas aaya kya?" },
+  { "same": false, "a": "Rider kahan hai?", "b": "Restaurant kahan hai?" },
+  { "same": false, "a": "Kya main cash de sakta hoon?", "b": "Kya main cash le sakta hoon?" },
+  { "same": false, "a": "Membership kaise lete hain?", "b": "Membership kaise band karte hain?" },
+  {
+    "same": false,
+    "a": "What is the limit for sending money?",
+    "b": "What is the limit for receiving money?"
+  },
+  { "same": false, "a": "Is the driver waiting for me?", "b": "Am I waiting for the driver?" },
+  {
+    "same": true,
+    "a": "How do I update my phone number?",
+    "b": "How can I change my phone number?"
+  },
+  { "same": true, "a": "Where can I find my invoices?", "b": "Where do I see my invoices?" },
+  { "same": true, "a": "Is my payment information safe?", "b": "Is my payment data secure?" },
+  { "same": true, "a": "How do I invite a colleague?", "b": "How can I invite a coworker?" },
+  {
+    "same": true,
+    "a": "Can I use the app offline?",
+    "b": "Does the app work without the internet?"
+  },
+  {
+    "same": true,
+    "a": "What happens if I miss a payment?",
+    "b": "What are the consequences of missing a payment?"
+  },
+  { "same": true, "a": "Do you offer gift wrapping?", "b": "Can you gift wrap my order?" },
+  {
+    "same": true,
+    "a": "How do I unsubscribe from emails?",
+    "b": "How can I stop receiving emails?"
+  },
+  {
+    "same": true,
+    "a": "Who do I call in an emergency?",
+    "b": "Which number should I call in an emergency?"
+  },
+  { "same": true, "a": "Is breakfast included?", "b": "Does the price include breakfast?" },
+  { "same": true, "a": "How long is the warranty?", "b": "What is the length of the warranty?" },
+  { "same": true, "a": "Can I bring my dog?", "b": "Are dogs allowed?" },
+  { "same": true, "a": "Why is the website so slow?", "b": "What makes the website so slow?" },
+  {
+    "same": true,
+    "a": "Do I need an account to order?",
+    "b": "Is an account required to place an order?"
+  },
+  { "same": true, "a": "Where are you located?", "b": "What is your address?" },
+  { "same": true, "a": "How do I track my parcel?", "b": "How can I track my package?" },
+  {
+    "same": true,
+    "a": "Can I change the language of the app?",
+    "b": "Is it possible to change the app's language?"
+  },
+  {
+    "same": true,
+    "a": "When is my next payment due?",
+    "b": "What is the due date of my next payment?"
+  },
+  { "same": true, "a": "How do I merge two accounts?", "b": "How can I combine two accounts?" },
+  { "same": true, "a": "Is there a mobile app?", "b": "Do you have a mobile app?" },
+  { "same": true, "a": "Can I pay in instalments?", "b": "Do you accept payment in instalments?" },
+  { "same": true, "a": "How do I report a bug?", "b": "Where can I report a bug?" },
+  { "same": true, "a": "What documents do I need?", "b": "Which documents are required?" },
+  { "same": true, "a": "Can I speak to a human?", "b": "Can I talk to a real person?" },
+  { "same": true, "a": "How do I download my data?", "b": "How can I get a copy of my data?" },
+  { "same": true, "a": "Is the food spicy?", "b": "Is the food hot and spicy?" },
+  { "same": true, "a": "Do you deliver at night?", "b": "Do you make deliveries at night?" },
+  { "same": true, "a": "Membership kaise band karu?", "b": "Membership kaise cancel karu?" },
+  { "same": true, "a": "Rider kahan hai?", "b": "Rider abhi kahan hai?" },
+  { "same": true, "a": "How much does shipping cost?", "b": "What is the cost of shipping?" },
+  {
+    "same": false,
+    "a": "How do I add someone to my plan?",
+    "b": "How can I take someone off my plan?"
+  },
+  {
+    "same": false,
+    "a": "Can I see who viewed my profile?",
+    "b": "Is it possible to hide that I viewed a profile?"
+  },
+  {
+    "same": false,
+    "a": "What happens to my points if I cancel?",
+    "b": "What happens to my order if my points expire?"
+  },
+  {
+    "same": false,
+    "a": "Is there a discount for paying early?",
+    "b": "Do I get a penalty for paying early?"
+  },
+  {
+    "same": false,
+    "a": "How long can I keep a rented bike?",
+    "b": "How long do I have to wait for a rented bike?"
+  },
+  {
+    "same": false,
+    "a": "Do you refund the full amount?",
+    "b": "Do you refund part of the amount?"
+  },
+  {
+    "same": false,
+    "a": "Can I book a table for tonight?",
+    "b": "Is it possible to cancel a table for tonight?"
+  },
+  {
+    "same": false,
+    "a": "What does it cost to send a parcel abroad?",
+    "b": "What does it cost to receive a parcel from abroad?"
+  },
+  {
+    "same": false,
+    "a": "How do I make my account private?",
+    "b": "How can I make my account public?"
+  },
+  {
+    "same": false,
+    "a": "Who should I contact about a late salary?",
+    "b": "Who should I contact about a salary raise?"
+  },
+  {
+    "same": false,
+    "a": "Is the medicine safe for children?",
+    "b": "Can children buy the medicine?"
+  },
+  {
+    "same": false,
+    "a": "Can I drive with an expired licence?",
+    "b": "How do I renew an expired licence?"
+  },
+  {
+    "same": false,
+    "a": "Does the bank charge me for withdrawals?",
+    "b": "Does the bank pay me for deposits?"
+  },
+  { "same": false, "a": "Why did you close my ticket?", "b": "How do I close my ticket?" },
+  {
+    "same": false,
+    "a": "Can I change my flight for free?",
+    "b": "How much does it cost to change my flight?"
+  },
+  {
+    "same": false,
+    "a": "What is the penalty for late payment?",
+    "b": "What is the reward for early payment?"
+  },
+  { "same": false, "a": "Do teachers get a discount?", "b": "Do teachers give a discount?" },
+  {
+    "same": false,
+    "a": "Can the landlord raise my rent?",
+    "b": "Can I ask the landlord to lower my rent?"
+  },
+  { "same": false, "a": "Is my data stored in India?", "b": "Is my data shared outside India?" },
+  {
+    "same": false,
+    "a": "How do I turn on dark mode?",
+    "b": "What do I do to get out of dark mode?"
+  },
+  { "same": false, "a": "Can I log in from two devices?", "b": "How do I log out of all devices?" },
+  {
+    "same": false,
+    "a": "Is it okay to freeze cooked rice?",
+    "b": "Is it okay to cook frozen rice?"
+  },
+  {
+    "same": false,
+    "a": "What should I do before an interview?",
+    "b": "What should I do after an interview?"
+  },
+  {
+    "same": false,
+    "a": "Did my friend accept my invitation?",
+    "b": "Did I accept my friend's invitation?"
+  },
+  {
+    "same": false,
+    "a": "Can I get a refund on a sale item?",
+    "b": "Can I get an exchange on a sale item?"
+  },
+  { "same": false, "a": "How do I start a free trial?", "b": "How do I end my free trial?" },
+  { "same": false, "a": "Is there a gym in the hotel?", "b": "Is there a hotel near the gym?" },
+  { "same": false, "a": "Does the insurance cover theft?", "b": "Does the insurance cover fire?" },
+  { "same": false, "a": "Will my points expire?", "b": "Will my points be doubled?" },
+  {
+    "same": false,
+    "a": "What time does the match begin?",
+    "b": "What time does the match finish?"
+  },
+  { "same": false, "a": "Who won the match yesterday?", "b": "Who lost the match yesterday?" },
+  {
+    "same": false,
+    "a": "Do I pay before or after the meal?",
+    "b": "Do I tip before or after the meal?"
+  },
+  {
+    "same": false,
+    "a": "Is the train faster than the bus?",
+    "b": "Is the bus faster than the train?"
+  },
+  { "same": false, "a": "Can I apply without a degree?", "b": "Do I need a degree to apply?" },
+  { "same": false, "a": "How do I hide my phone number?", "b": "How do I show my phone number?" },
+  { "same": false, "a": "Can I use my own cup?", "b": "Can I use a cup of yours?" },
+  {
+    "same": false,
+    "a": "What is the smallest size you have?",
+    "b": "What is the largest size you have?"
+  },
+  { "same": false, "a": "When can I withdraw my money?", "b": "Where can I withdraw my money?" },
+  {
+    "same": false,
+    "a": "Is it possible to extend my stay?",
+    "b": "Is it possible to shorten my stay?"
+  },
+  { "same": false, "a": "How do I report a user?", "b": "How do I find out who reported me?" },
+  { "same": false, "a": "Does this contain alcohol?", "b": "Can I have this with alcohol?" },
+  {
+    "same": false,
+    "a": "Can my mother collect my parcel?",
+    "b": "Can I collect my mother's parcel?"
+  },
+  { "same": false, "a": "Is the water safe to drink?", "b": "Is the water safe to swim in?" },
+  {
+    "same": false,
+    "a": "Do I need to be present for the delivery?",
+    "b": "Can the delivery happen while I'm away?"
+  },
+  {
+    "same": false,
+    "a": "What do I need to open an account?",
+    "b": "What do I need to close an account?"
+  },
+  { "same": false, "a": "Is overtime paid?", "b": "Is overtime compulsory?" },
+  { "same": false, "a": "How do I check my balance?", "b": "How do I top up my balance?" },
+  {
+    "same": false,
+    "a": "Can I bring food into the cinema?",
+    "b": "Can I take food out of the cinema?"
+  },
+  { "same": false, "a": "Does the price go up at night?", "b": "Does the price go down at night?" },
+  { "same": false, "a": "Can I pay the driver by card?", "b": "Can the driver pay me by card?" },
+  { "same": false, "a": "Who is my account manager?", "b": "How do I change my account manager?" },
+  {
+    "same": false,
+    "a": "Is the repair free under warranty?",
+    "b": "What does the repair cost without warranty?"
+  },
+  { "same": false, "a": "Can I get my deposit back?", "b": "When do I have to pay the deposit?" },
+  {
+    "same": false,
+    "a": "What if the item arrives damaged?",
+    "b": "What if the item arrives late?"
+  },
+  { "same": false, "a": "How do I share my location?", "b": "How do I stop sharing my location?" },
+  {
+    "same": false,
+    "a": "Can I use the coupon on delivery fees?",
+    "b": "Can I use the coupon on food only?"
+  },
+  {
+    "same": false,
+    "a": "What is the best time to visit Goa?",
+    "b": "What is the worst time to visit Goa?"
+  },
+  { "same": false, "a": "Is there a fee if I pay late?", "b": "Is there a fee if I pay early?" },
+  { "same": false, "a": "Do you have a branch in Pune?", "b": "Do you have a job in Pune?" },
+  { "same": false, "a": "Can a student rent a car?", "b": "Can a tourist rent a car?" },
+  { "same": false, "a": "Is the bill split equally?", "b": "Can I split the bill?" },
+  {
+    "same": false,
+    "a": "Why was my account suspended?",
+    "b": "How long will my account be suspended?"
+  },
+  { "same": false, "a": "Are pets allowed on the bus?", "b": "Are pets allowed on the plane?" },
+  { "same": false, "a": "How do I mute a group?", "b": "How do I leave a group?" },
+  {
+    "same": false,
+    "a": "Is it illegal to record a call?",
+    "b": "Is it possible to record a call?"
+  },
+  {
+    "same": false,
+    "a": "What do I get for inviting a friend?",
+    "b": "What does my friend get if I invite them?"
+  },
+  { "same": false, "a": "Can I return an opened item?", "b": "Can I return an unopened item?" },
+  {
+    "same": false,
+    "a": "Does my plan include roaming?",
+    "b": "Does roaming cost extra on my plan?"
+  },
+  {
+    "same": false,
+    "a": "How often should I water the plant?",
+    "b": "How much should I water the plant?"
+  },
+  { "same": false, "a": "Was my application accepted?", "b": "Was my application received?" },
+  { "same": false, "a": "Do you store my card number?", "b": "Do you share my card number?" },
+  {
+    "same": false,
+    "a": "How do I get to the airport from here?",
+    "b": "How do I get here from the airport?"
+  },
+  {
+    "same": false,
+    "a": "Is the shop closed on public holidays?",
+    "b": "Is the shop open on public holidays?"
+  },
+  { "same": false, "a": "Can I join the call late?", "b": "Can I leave the call early?" },
+  { "same": false, "a": "Is this phone waterproof?", "b": "Is this phone dustproof?" },
+  { "same": false, "a": "Mera refund kab aayega?", "b": "Mera refund kyun nahi aaya?" },
+  { "same": false, "a": "Order kaise track karu?", "b": "Order kaise cancel karu?" },
+  { "same": false, "a": "Kya veg biryani hai?", "b": "Kya biryani mein egg hai?" },
+  { "same": false, "a": "Delivery charge kitna hai?", "b": "Packing charge kitna hai?" },
+  { "same": false, "a": "Rider ko tip kaise du?", "b": "Rider ki shikayat kaise karu?" },
+  {
+    "same": false,
+    "a": "Kya main address badal sakta hoon?",
+    "b": "Kya main phone number badal sakta hoon?"
+  },
+  { "same": false, "a": "Paise kab katenge?", "b": "Paise kab wapas aayenge?" },
+  {
+    "same": false,
+    "a": "Does the seller pay for shipping?",
+    "b": "Does the buyer pay for shipping?"
+  },
+  {
+    "same": false,
+    "a": "Can I get compensation if my flight is delayed?",
+    "b": "Can I get compensation if I delay my flight?"
+  },
+  {
+    "same": false,
+    "a": "Do guests pay for breakfast?",
+    "b": "Do guests make their own breakfast?"
+  },
+  { "same": false, "a": "Is the password case sensitive?", "b": "Is the username case sensitive?" },
+  {
+    "same": false,
+    "a": "Should I take the pill with food?",
+    "b": "Should I take the pill on an empty stomach?"
+  },
+  {
+    "same": false,
+    "a": "Is a visa included in the package?",
+    "b": "Is flight included in the package?"
+  },
+  {
+    "same": false,
+    "a": "How do I convert points to cash?",
+    "b": "How do I convert cash to points?"
+  },
+  {
+    "same": false,
+    "a": "Can I transfer my ticket to a friend?",
+    "b": "Can a friend transfer a ticket to me?"
+  },
+  { "same": false, "a": "Do I lose my seat if I am late?", "b": "Do I keep my seat if I am late?" },
+  {
+    "same": false,
+    "a": "Can I turn off the camera during the exam?",
+    "b": "Is it required to turn off the camera during the exam?"
+  },
+  {
+    "same": false,
+    "a": "Is the course taught in English?",
+    "b": "Is English taught in the course?"
+  },
+  {
+    "same": false,
+    "a": "Can I buy the sofa without the cushions?",
+    "b": "Can I buy the cushions without the sofa?"
+  },
+  { "same": false, "a": "Are the results sent by email?", "b": "Can I send the results by email?" },
+  { "same": false, "a": "Has the price increased?", "b": "Will the price increase?" },
+  {
+    "same": false,
+    "a": "How do I sign up for the newsletter?",
+    "b": "How do I write for the newsletter?"
+  },
+  {
+    "same": false,
+    "a": "Am I allowed to work from home on Fridays?",
+    "b": "Am I required to work from home on Fridays?"
+  },
+  { "same": false, "a": "Is the test easy to pass?", "b": "Is the test easy to fail?" },
+  {
+    "same": false,
+    "a": "What is included in the basic plan?",
+    "b": "What is missing from the basic plan?"
+  },
+  {
+    "same": true,
+    "a": "How do I close my account?",
+    "b": "What do I need to do to close my account?"
+  },
+  { "same": true, "a": "Where is my refund?", "b": "Can you tell me where my refund is?" },
+  { "same": true, "a": "Can I extend my stay?", "b": "Is it possible to extend my stay?" },
+  { "same": true, "a": "How do I check my balance?", "b": "Where can I see my balance?" },
+  { "same": true, "a": "Is there a delivery fee?", "b": "Do you charge a delivery fee?" },
+  { "same": true, "a": "What are the opening hours?", "b": "When are you open?" },
+  { "same": true, "a": "Do you have a branch in Pune?", "b": "Is there a branch in Pune?" },
+  { "same": true, "a": "How do I get an invoice?", "b": "How can I request an invoice?" },
+  {
+    "same": true,
+    "a": "How long does the repair take?",
+    "b": "How much time does the repair take?"
+  },
+  { "same": true, "a": "Can I work from home?", "b": "Am I allowed to work from home?" },
+  { "same": true, "a": "What is the dress code?", "b": "What should I wear?" },
+  { "same": true, "a": "How do I reset the router?", "b": "What's the way to reset the router?" },
+  { "same": true, "a": "Do I need a visa?", "b": "Is a visa required?" },
+  { "same": true, "a": "Can I pay by card?", "b": "Do you accept cards?" },
+  {
+    "same": true,
+    "a": "How do I contact my account manager?",
+    "b": "How can I get in touch with my account manager?"
+  },
+  { "same": true, "a": "What happens if I lose my ticket?", "b": "What if I lose my ticket?" },
+  { "same": true, "a": "Is parking free?", "b": "Do I have to pay for parking?" },
+  {
+    "same": true,
+    "a": "Can I cancel my subscription at any time?",
+    "b": "Is it possible to cancel my subscription whenever I want?"
+  },
+  {
+    "same": true,
+    "a": "Where can I leave my luggage?",
+    "b": "Is there a place to leave my luggage?"
+  },
+  { "same": true, "a": "How do I turn on dark mode?", "b": "How can I enable dark mode?" },
+  {
+    "same": true,
+    "a": "Who can help me with my tax return?",
+    "b": "Who can I ask for help with my tax return?"
+  },
+  { "same": true, "a": "Is the museum open today?", "b": "Can I visit the museum today?" },
+  {
+    "same": true,
+    "a": "How do I apply for leave?",
+    "b": "What is the process to apply for leave?"
+  },
+  { "same": true, "a": "What is the baggage limit?", "b": "How much baggage can I take?" },
+  {
+    "same": true,
+    "a": "Can I add a second driver?",
+    "b": "Is it possible to add a second driver?"
+  },
+  { "same": true, "a": "Is there wifi on the train?", "b": "Does the train have wifi?" },
+  {
+    "same": true,
+    "a": "How do I renew my licence?",
+    "b": "What do I have to do to renew my licence?"
+  },
+  { "same": true, "a": "Can you recommend a dish?", "b": "Which dish do you recommend?" },
+  { "same": true, "a": "Why is my internet slow?", "b": "What is the reason my internet is slow?" },
+  { "same": true, "a": "Do you sell gift cards?", "b": "Can I buy a gift card from you?" },
+  { "same": true, "a": "Paisa kab wapas aayega?", "b": "Mujhe paisa wapas kab milega?" },
+  { "same": true, "a": "Order kaise track karu?", "b": "Mera order kahan tak pahuncha?" },
+  { "same": true, "a": "Is the course free?", "b": "Does the course cost anything?" },
+  { "same": true, "a": "When will my order arrive?", "b": "What time will my order get here?" },
+  {
+    "same": true,
+    "a": "Are the rooms air-conditioned?",
+    "b": "Do the rooms have air conditioning?"
+  },
+  { "same": true, "a": "Can I change my username?", "b": "Is there a way to change my username?" },
+  { "same": true, "a": "How do I delete a photo?", "b": "What's the way to delete a photo?" },
+  { "same": true, "a": "Does the hotel have a pool?", "b": "Is there a pool at the hotel?" },
+  { "same": true, "a": "How do I leave a review?", "b": "Where can I leave a review?" },
+  { "same": true, "a": "Can I get a receipt?", "b": "Could you give me a receipt?" },
+  {
+    "same": false,
+    "a": "Can the school expel my child?",
+    "b": "Can I take my child out of school?"
+  },
+  {
+    "same": false,
+    "a": "How do I raise a complaint against a seller?",
+    "b": "How does a seller answer a complaint?"
+  },
+  {
+    "same": false,
+    "a": "Does the tenant repair the roof?",
+    "b": "Does the owner repair the roof?"
+  },
+  {
+    "same": false,
+    "a": "What happens if the doctor cancels?",
+    "b": "What happens if I cancel on the doctor?"
+  },
+  {
+    "same": false,
+    "a": "How much notice do I give before leaving?",
+    "b": "How much notice do I get before being let go?"
+  },
+  { "same": false, "a": "Is the loan interest fixed?", "b": "Is the loan interest negotiable?" },
+  {
+    "same": false,
+    "a": "Can I see the balance of my son's card?",
+    "b": "Can my son see the balance of my card?"
+  },
+  { "same": false, "a": "Do I get paid for sick days?", "b": "Do I get paid sooner if I am sick?" },
+  { "same": false, "a": "Where do I collect my badge?", "b": "Where do I return my badge?" },
+  { "same": false, "a": "How do I train for a marathon?", "b": "How do I sign up for a marathon?" },
+  { "same": false, "a": "Is the bridge open to cyclists?", "b": "Is the bridge open to trucks?" },
+  { "same": false, "a": "What do I say when I resign?", "b": "What do I sign when I resign?" },
+  {
+    "same": false,
+    "a": "Did the courier deliver my letter?",
+    "b": "Did the courier lose my letter?"
+  },
+  {
+    "same": false,
+    "a": "Can I return a gift without a receipt?",
+    "b": "Can I get a receipt for a gift?"
+  },
+  { "same": false, "a": "Who is allowed to approve expenses?", "b": "Which expenses are allowed?" },
+  { "same": false, "a": "When does the sale start?", "b": "When is the sale over?" },
+  {
+    "same": false,
+    "a": "Is it better to fly or to drive?",
+    "b": "Is it better to drive than to walk?"
+  },
+  { "same": false, "a": "What if my guests arrive early?", "b": "What if my guests leave early?" },
+  { "same": false, "a": "How can I make my dog eat?", "b": "How can I stop my dog from eating?" },
+  {
+    "same": false,
+    "a": "Do I have to tell my bank that I moved?",
+    "b": "Does the bank tell me when money has moved?"
+  },
+  {
+    "same": false,
+    "a": "Can I plug it in while it is wet?",
+    "b": "Can I wash it while it is plugged in?"
+  },
+  { "same": false, "a": "Is the exam open book?", "b": "Is the exam online?" },
+  {
+    "same": false,
+    "a": "How many days of leave do I have left?",
+    "b": "How many days of leave have I taken?"
+  },
+  {
+    "same": false,
+    "a": "Can I ask for a female doctor?",
+    "b": "Can I ask for a doctor for a female patient?"
+  },
+  { "same": false, "a": "Does the visa allow me to work?", "b": "Does my work allow me a visa?" },
+  {
+    "same": false,
+    "a": "What is the deposit for the flat?",
+    "b": "What is the rent for the flat?"
+  },
+  { "same": false, "a": "How do I warm up the engine?", "b": "How do I cool down the engine?" },
+  { "same": false, "a": "Will you call me back?", "b": "Should I call you back?" },
+  {
+    "same": false,
+    "a": "Can I travel with my cat in the cabin?",
+    "b": "Can I travel with my cat in the hold?"
+  },
+  { "same": false, "a": "Is the seller verified?", "b": "Is the buyer verified?" },
+  {
+    "same": false,
+    "a": "How do I get my certificate corrected?",
+    "b": "How do I get my certificate printed?"
+  },
+  { "same": false, "a": "Can I have the window seat?", "b": "Can I open the window by my seat?" },
+  {
+    "same": false,
+    "a": "How soon can you start the work?",
+    "b": "How soon can you finish the work?"
+  },
+  { "same": false, "a": "Do vegetarians eat eggs here?", "b": "Do your eggs come from here?" },
+  { "same": false, "a": "Why did the lift stop?", "b": "How do I stop the lift?" },
+  { "same": false, "a": "Is the ATM out of cash?", "b": "Does the ATM take cash deposits?" },
+  { "same": false, "a": "Are my messages encrypted?", "b": "Are my messages deleted?" },
+  { "same": false, "a": "Can the company read my mail?", "b": "Can I read the company's mail?" },
+  {
+    "same": false,
+    "a": "What if my child is taller than the limit?",
+    "b": "What if my child is shorter than the limit?"
+  },
+  { "same": false, "a": "Does the hotel store luggage?", "b": "Does the hotel sell luggage?" },
+  {
+    "same": false,
+    "a": "Which bus goes to the station?",
+    "b": "Which bus comes from the station?"
+  },
+  { "same": false, "a": "How do I lower the brightness?", "b": "How do I get more brightness?" },
+  { "same": false, "a": "Can I plant this in the shade?", "b": "Can I plant this in full sun?" },
+  { "same": false, "a": "Do I need cash on the ferry?", "b": "Do I need a ticket for the ferry?" },
+  { "same": false, "a": "Is it rude to be late?", "b": "Is it rude to leave early?" },
+  { "same": false, "a": "Mera parcel kho gaya kya?", "b": "Mera parcel mil gaya kya?" },
+  { "same": false, "a": "Main form kahan jama karu?", "b": "Main form kahan se lu?" },
+  { "same": false, "a": "Doctor kab milenge?", "b": "Doctor kitna charge karte hain?" },
+  { "same": false, "a": "Bill zyada kyun aaya?", "b": "Bill abhi tak kyun nahi aaya?" },
+  { "same": false, "a": "Can my boss fire me for this?", "b": "Can I fire my boss for this?" },
+  {
+    "same": false,
+    "a": "Does the tour guide speak Hindi?",
+    "b": "Does the tour guide teach Hindi?"
+  },
+  {
+    "same": false,
+    "a": "Am I covered if I hit another car?",
+    "b": "Am I covered if another car hits me?"
+  },
+  { "same": false, "a": "Can I sue my neighbour?", "b": "Can my neighbour sue me?" },
+  {
+    "same": false,
+    "a": "Did the teacher grade my essay?",
+    "b": "Did I grade the teacher's essay?"
+  },
+  {
+    "same": false,
+    "a": "Is the cake sweeter than the pie?",
+    "b": "Is the pie sweeter than the cake?"
+  },
+  {
+    "same": false,
+    "a": "How do I teach my parrot to talk?",
+    "b": "How do I get my parrot to stop talking?"
+  },
+  { "same": false, "a": "Is the heating on in summer?", "b": "Is the heating on in winter?" },
+  { "same": false, "a": "Can I borrow a pen from you?", "b": "Can I lend you a pen?" },
+  {
+    "same": false,
+    "a": "Does the app warn me when I overspend?",
+    "b": "Does the app stop me when I overspend?"
+  },
+  {
+    "same": false,
+    "a": "Who inherits if there is a will?",
+    "b": "Who inherits if there is no will?"
+  },
+  { "same": true, "a": "How do I resign?", "b": "What's the process for resigning?" },
+  { "same": true, "a": "Is the bridge open today?", "b": "Can I use the bridge today?" },
+  {
+    "same": true,
+    "a": "How many days of leave do I have left?",
+    "b": "What is my remaining leave balance?"
+  },
+  {
+    "same": true,
+    "a": "Do I need a ticket for the ferry?",
+    "b": "Is a ticket required for the ferry?"
+  },
+  { "same": true, "a": "Where do I return my badge?", "b": "Where should I hand in my badge?" },
+  { "same": true, "a": "Can I take my cat on the plane?", "b": "Are cats allowed on the plane?" },
+  { "same": true, "a": "When does the sale end?", "b": "What is the last day of the sale?" },
+  {
+    "same": true,
+    "a": "How can I report a lost card?",
+    "b": "What should I do to report a lost card?"
+  },
+  {
+    "same": true,
+    "a": "Does the hotel store luggage?",
+    "b": "Can I leave my luggage at the hotel?"
+  },
+  {
+    "same": true,
+    "a": "How do I get to the station?",
+    "b": "What's the best way to get to the station?"
+  },
+  { "same": true, "a": "Can I have a window seat?", "b": "Is it possible to get a window seat?" },
+  { "same": true, "a": "Is the exam online?", "b": "Will the exam be held online?" },
+  { "same": true, "a": "How much is the rent?", "b": "What does the rent come to?" },
+  { "same": true, "a": "What is your phone number?", "b": "Which number can I call you on?" },
+  { "same": true, "a": "Do I get paid for overtime?", "b": "Is overtime paid?" },
+  { "same": true, "a": "Can I bring a guest?", "b": "Am I allowed to bring a guest?" },
+  {
+    "same": true,
+    "a": "How do I print my certificate?",
+    "b": "How can I get a printout of my certificate?"
+  },
+  { "same": true, "a": "Is there an ATM nearby?", "b": "Where is the closest ATM?" },
+  { "same": true, "a": "How do I train my dog?", "b": "What's the way to train a dog?" },
+  { "same": true, "a": "Do you have a lift?", "b": "Is there a lift in the building?" }
+]
