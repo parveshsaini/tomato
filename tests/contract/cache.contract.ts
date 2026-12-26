@@ -7,31 +7,24 @@ import { bothWays, providers, weatherTool } from "./scenarios.ts";
 const poem = "Write a four-line poem about mangoes in the rain.";
 
 describe("the same answer is served again", () => {
-  test("for the same question", async () => {
-    const key = await createTeam();
-
-    expect((await ask(key, poem)).text).toBe((await ask(key, poem)).text);
-  });
-
-  test("for the same question in other words", async () => {
-    // A busy gateway doesn't wait long for this and asks the model, which is no mistake. So it gets
-    // three tries, each with a team that has asked nothing yet.
+  test.each<[string, string, Parameters<typeof ask>[1]]>([
+    ["for the same question", poem, poem],
+    [
+      "for the same question in other words",
+      "In one sentence: how do I cancel my order?",
+      "In one sentence: what's the way to cancel my order?",
+    ],
+    ["as a stream, if the caller wants one", poem, { messages: [user(poem)], stream: true }],
+  ])("%s", async (_name, question, again) => {
+    // A busy gateway doesn't wait long for a saved answer and asks the model, which is no mistake.
+    // So it gets three tries, each with a team that has asked nothing yet.
     for (let tries = 1; ; tries++) {
       const key = await createTeam();
-      const first = await ask(key, "In one sentence: how do I cancel my order?");
-      const second = await ask(key, "In one sentence: what's the way to cancel my order?");
+      const [first, second] = [await ask(key, question), await ask(key, again)];
       if (second.text !== first.text && tries < 3) continue;
       expect(second.text).toBe(first.text);
       return;
     }
-  });
-
-  test("as a stream, if the caller wants one", async () => {
-    const key = await createTeam();
-    const first = await ask(key, poem);
-    const second = await ask(key, { messages: [user(poem)], stream: true });
-
-    expect(second.text).toBe(first.text);
   });
 });
 
