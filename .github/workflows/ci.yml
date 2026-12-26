@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # The contract test areas that are built so far, as in contract:local in package.json.
-  AREAS: gateway hooks traces routing breaker limits spend redaction topics json
+  AREAS: gateway hooks traces routing breaker limits spend redaction topics json cache
 
 jobs:
   check:
@@ -26,6 +26,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
+      # The embedder's models, from the last run if nobody has changed them.
+      - &models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/embedder/models
+          key: models-${{ hashFiles('apps/embedder/src/files.ts') }}
+      - run: pnpm --filter @tomato/embedder download
       - run: docker compose up --detach --wait --quiet-pull
       - run: pnpm check
 
@@ -42,7 +49,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
-      - run: docker build --tag "$IMAGE" .
+      - *models
+      - run: |
+          docker build --tag "$IMAGE" --target services .
+          docker build --tag "$IMAGE-embedder" --target embedder .
       - name: Start it as on the server, without HTTPS
         run: |
           {
@@ -55,13 +65,14 @@ jobs:
           } | sudo tee /etc/tomato.env > /dev/null
           deploy/start.sh
       - run: pnpm contract http://localhost $AREAS
-      - name: Publish the image
+      - name: Publish the images
         if: github.event_name == 'push'
         env:
           TOKEN: ${{ github.token }}
         run: |
           echo "$TOKEN" | docker login ghcr.io --username github --password-stdin
           docker push --quiet "$IMAGE"
+          docker push --quiet "$IMAGE-embedder"
 
   deploy:
     if: github.event_name == 'push'
