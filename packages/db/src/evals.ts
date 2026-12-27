@@ -1,6 +1,6 @@
 import type { Dataset } from "@tomato/shared/dataset";
 import { and, count, desc, eq, isNull, max, sql } from "drizzle-orm";
-import type { Database } from "./database.ts";
+import { type Database, inTransaction } from "./database.ts";
 import { apiKeys, datasets, evalResults, evalRuns, teams, traces } from "./schema.ts";
 
 /** Saves the next version of a dataset. */
@@ -8,7 +8,7 @@ export function saveDatasetVersion(
   db: Database,
   { teamId, name, content }: { teamId: string; name: string; content: Dataset },
 ) {
-  return db.transaction(async (tx) => {
+  return inTransaction(db, async (tx) => {
     // One at a time for each team, as with prompts.
     await tx.select({ id: teams.id }).from(teams).where(eq(teams.id, teamId)).for("no key update");
     const [newest] = await tx
