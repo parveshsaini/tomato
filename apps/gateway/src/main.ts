@@ -29,7 +29,8 @@ const breakers = openBreakers({ url: REDIS_URL });
 const limits = openLimits({ url: REDIS_URL, db, dailyCapMicroInr });
 const cache = openCache({ db, embedderUrl: EMBEDDER_URL });
 const services = { db, providers, traces, breakers, limits, cache };
-const app = createGateway({ ...services, usdToInr, logger: true });
+// The proxy asks for our health each second.
+const app = createGateway({ ...services, usdToInr, logger: true, noticeMs: 3000 });
 app.addHook("onClose", async () => {
   breakers.close();
   await Promise.all([limits.close(), traces.close(), cache.close()]);

@@ -1,11 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import { cleanLog } from "@tomato/guardrails/clean-log";
 import fastify from "fastify";
 import { type ChatOptions, chat } from "./chat.ts";
 import { ApiError, toApiError } from "./errors.ts";
 import { reasonFor } from "./trace.ts";
 
-export function createGateway({ logger = false, ...options }: ChatOptions & { logger?: boolean }) {
+type Options = ChatOptions & {
+  logger?: boolean;
+  /** How long it still takes requests once it is told to stop, so that the proxy can notice. */
+  noticeMs?: number;
+};
+
+export function createGateway({ logger = false, noticeMs = 0, ...options }: Options) {
   const app = fastify({
     logger: logger && cleanLog,
     genReqId: () => randomUUID(),
@@ -18,11 +25,14 @@ export function createGateway({ logger = false, ...options }: ChatOptions & { lo
     reply.header("x-request-id", request.id);
   });
 
-  // Fastify keeps a connection for 72 seconds after its last answer, and a restart would wait for it.
+  let leaving = false;
   let closing = false;
   app.addHook("preClose", async () => {
+    leaving = true;
+    await sleep(noticeMs);
     closing = true;
   });
+  // Fastify keeps a connection for 72 seconds after its last answer, and a restart would wait for it.
   app.addHook("onResponse", async () => {
     if (closing) setImmediate(() => app.server.closeIdleConnections());
   });
@@ -45,8 +55,12 @@ export function createGateway({ logger = false, ...options }: ChatOptions & { lo
     throw new ApiError(404, `Unknown address: ${request.method} ${request.url}`);
   });
 
-  // Only says that this process runs. Restarting it wouldn't repair Postgres or a provider.
-  app.get("/health", () => ({ status: "ok" }));
+  // Only says that this process runs. Restarting it wouldn't repair Postgres or a provider. The proxy
+  // asks each second, so it isn't logged.
+  app.get("/health", { logLevel: "error" }, (_request, reply) => {
+    if (leaving) reply.status(503);
+    return { status: leaving ? "leaving" : "ok" };
+  });
 
   app.register(chat, options);
   return app;
