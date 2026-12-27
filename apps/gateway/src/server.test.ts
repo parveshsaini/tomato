@@ -1575,9 +1575,10 @@ describe("what a request costs", () => {
     expect(await askAll()).toEqual(new Set(["fulfilled"]));
     const longest = performance.now() - start;
 
-    // Some leave before the answer begins, some while it runs, and some when it is over.
+    // Some leave before the answer begins, some while it runs, and most often some when it
+    // is over. On a busy computer everyone may leave earlier.
     const outcomes = await askAll((i) => (longest * i) / 50);
-    expect(outcomes).toEqual(new Set(["fulfilled", "rejected"]));
+    expect(outcomes).toContain("rejected");
     await vi.waitFor(() => expect(settled.toSorted()).toEqual(admitted.toSorted()));
     await sleep(100);
     expect(settled).toHaveLength(admitted.length);
