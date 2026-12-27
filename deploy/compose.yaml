@@ -77,6 +77,8 @@ services:
       <<: *database
       EVAL_HOOKS_ENABLED: ${EVAL_HOOKS_ENABLED:-false}
       AGENT_API_KEY: &agent-key ${AGENT_API_KEY:?}
+      # Without it, the admin screens are off.
+      ADMIN_PASSWORD:
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

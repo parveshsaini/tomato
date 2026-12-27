@@ -22,8 +22,9 @@ Run scripts through `pnpm`, not plain `node`, so they use the pinned Node versio
 ## Layout
 
 ```text
-apps/       services that run separately: gateway, control-plane, admin-ui,
-            trace-worker, eval-runner, embedder, refund-agent, mock-provider
+apps/       services that run separately: gateway, control-plane, trace-worker,
+            eval-runner, embedder, refund-agent, mock-provider. The dashboard is in
+            apps/control-plane/page: plain HTML, CSS and JavaScript, no build step
 packages/   code shared by the apps: db, shared, guardrails
 tests/      contract (calls any URL), cache (pairs of questions), load,
             repo (checks on the repo itself)

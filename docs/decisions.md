@@ -147,3 +147,10 @@
 | For each run, the eval runner makes a key for the team, and deletes it afterwards | A team of its own | It gets the team's prompts, and the team pays. We can't use the team's own key, because we only store its hash |
 | Runs wait in Postgres, and a runner claims one for a minute at a time | A queue in Redis | The run is a row there anyway. If a runner dies, another one takes over, and asks only what has no answer yet |
 | Accuracy leaves out cases that got no answer, and the table counts them | Counting them as wrong | An outage would look like a bad prompt |
+| p50 and p95 come from the requests themselves, each time somebody looks | Averages of each hour, kept in a table | The average of two percentiles means nothing. With 7,500 requests in 30 days, the whole dashboard takes 0.2 seconds. With millions, we would keep a histogram for each hour |
+| The dashboard takes what was spent from the ledger | Adding up the traces | Traces are a best effort, and money isn't. So the dashboard and the budgets always agree |
+| The dashboard's error rate counts only failures on our side | Counting every request without an answer | A team at its limit would look like an outage |
+| Traces are deleted after 90 days | Keeping them | The server has a small disk. Three months are enough to compare this month with the last |
+| One password for the admins, in the settings | Accounts, or the login of another company | A few people run Tomato, and there is nobody to manage accounts. We don't know who of them did something, so that is the first thing to add for more people |
+| A login is a signed cookie that only our own page can send | A table of sessions | Nothing to store or to clean up. It is signed with the password, so changing that ends every login |
+| The page is plain HTML, CSS and JavaScript, from the control plane | A framework, with an app and a build step of its own | It is a few screens. There is one service less to run, and nothing to keep up to date |

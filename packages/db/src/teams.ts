@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "./database.ts";
 import { apiKeys, type Policy, routes, teams } from "./schema.ts";
 
@@ -32,7 +32,21 @@ export async function createKey(db: Database, row: Omit<typeof apiKeys.$inferIns
 
 /** Creates a team for a key that we were given, unless it has one already. */
 export async function ensureTeam(db: Database, key: string, team: NewTeam) {
-  if (!(await findTeam(db, key))) await createTeam(db, team, key);
+  const found = await findTeam(db, key);
+  if (!found) return void (await createTeam(db, team, key));
+  // It may be from a time when teams had no names.
+  const { name } = team;
+  const nameless = and(eq(teams.id, found.id), isNull(teams.name));
+  if (name) await db.update(teams).set({ name }).where(nameless);
+}
+
+/** All teams but those of outside tests, by name. */
+export function listTeams(db: Database) {
+  return db
+    .select({ id: teams.id, name: teams.name })
+    .from(teams)
+    .where(eq(teams.isTest, false))
+    .orderBy(teams.name);
 }
 
 /** A team's policies, by the names of its routes. */

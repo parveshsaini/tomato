@@ -1,4 +1,4 @@
-import { connect, deleteExpiredAnswers } from "@tomato/db";
+import { connect, deleteExpiredAnswers, deleteOldTraces } from "@tomato/db";
 import { prettifyError, z } from "zod";
 import { startSpendWorker, startTraceWorker } from "./worker.ts";
 
@@ -17,8 +17,16 @@ const cleaning = setInterval(
   60_000,
 );
 
+/** Days. Long enough to compare a month with the one before, and the disk never fills up. */
+const keepTraces = 90;
+const forgetting = setInterval(
+  () => void deleteOldTraces(db, keepTraces).catch(() => console.error("Can't delete old traces")),
+  60 * 60_000,
+);
+
 async function stop() {
   clearInterval(cleaning);
+  clearInterval(forgetting);
   await Promise.all(workers.map((worker) => worker.close()));
   await db.$client.end();
 }

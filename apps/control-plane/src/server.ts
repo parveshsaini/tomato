@@ -1,8 +1,10 @@
 import type { Database } from "@tomato/db";
 import { cleanLog } from "@tomato/guardrails/clean-log";
 import fastify, { type FastifyError } from "fastify";
+import { admin } from "./admin.ts";
 import { evalHooks } from "./eval-hooks.ts";
 import { evals } from "./evals.ts";
+import { page } from "./page.ts";
 import { prompts } from "./prompts.ts";
 import { routes } from "./routes.ts";
 import { traces } from "./traces.ts";
@@ -12,10 +14,13 @@ type Options = {
   db: Database;
   /** Lets anyone create test teams, without logging in. */
   evalHooksEnabled: boolean;
+  /** For the admin screens. Without one, nobody can log in. */
+  adminPassword?: string;
   logger?: boolean;
 };
 
-export function createControlPlane({ db, evalHooksEnabled, logger = false }: Options) {
+export function createControlPlane({ db, logger = false, ...options }: Options) {
+  const { evalHooksEnabled, adminPassword } = options;
   const app = fastify({ logger: logger && cleanLog });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
@@ -28,6 +33,8 @@ export function createControlPlane({ db, evalHooksEnabled, logger = false }: Opt
   // Only says that this process runs, as in the gateway.
   app.get("/health", () => ({ status: "ok" }));
 
+  app.register(page);
+  app.register(admin, { db, password: adminPassword });
   app.register(traces, { db });
   app.register(routes, { db });
   app.register(prompts, { db });
