@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { type Database, findTeam, type Team } from "@tomato/db";
+import type { Database, Team } from "@tomato/db";
 import { redactAll } from "@tomato/guardrails/redact";
 import { readBearer } from "@tomato/shared/bearer";
 import { readAnyBodyAsJson } from "@tomato/shared/json-body";
@@ -14,6 +14,7 @@ import { mostItCanUse } from "./cost.ts";
 import { ApiError, toApiError } from "./errors.ts";
 import { askInLine, type TimeLimits } from "./fallback.ts";
 import { askForJson, readJsonCheck } from "./json.ts";
+import { openKnownTeams } from "./known-teams.ts";
 import type { Limits } from "./limits.ts";
 import { addPrompt } from "./prompt.ts";
 import { type Chunk, join, saysSomething, split } from "./provider.ts";
@@ -55,6 +56,7 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
   const { db, providers, traces, breakers, limits, cache, usdToInr } = options;
   const { timeLimits = { attempt: 10_000, total: 60_000 } } = options;
   const speeds = createSpeeds();
+  const findTeam = openKnownTeams({ db });
   readAnyBodyAsJson(app);
   // Before the key is checked, so that refused requests leave a trace too.
   app.addHook("onRequest", async (request, reply) => startTrace(request, reply, traces));
@@ -62,7 +64,7 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
   app.post(
     "/v1/chat/completions",
     // Before the body is read, so that a stranger can't make us read ten megabytes.
-    { bodyLimit, onRequest: (request) => authenticate(db, request) },
+    { bodyLimit, onRequest: (request) => authenticate(findTeam, request) },
     async (request, reply) => {
       const { trace, team } = request;
       trace.session = readSession(request.headers["x-tomato-session"]);
@@ -168,11 +170,11 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
   done();
 };
 
-async function authenticate(db: Database, request: FastifyRequest) {
+async function authenticate(findTeam: ReturnType<typeof openKnownTeams>, request: FastifyRequest) {
   const key = readBearer(request.headers.authorization);
   const team =
     key &&
-    (await findTeam(db, key).catch((cause) => {
+    (await findTeam(key).catch((cause) => {
       // Not a 401. The key may be fine, and callers would throw it away.
       throw new ApiError(503, "We can't check API keys right now. Please try again.", { cause });
     }));
