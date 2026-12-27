@@ -13,13 +13,15 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { createControlPlane } from "./server.ts";
 
 const adminPassword = randomUUID();
+const agentKey = randomUUID();
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let app: ReturnType<typeof createControlPlane>;
 let cookies: Record<string, string>;
 
 beforeAll(async () => {
   database = await createTestDatabase();
-  app = createControlPlane({ db: database.db, evalHooksEnabled: false, adminPassword });
+  const { db } = database;
+  app = createControlPlane({ db, evalHooksEnabled: false, adminPassword, agentKey });
   const login = { method: "POST", url: "/api/admin/login" } as const;
   const response = await app.inject({ ...login, payload: { password: adminPassword } });
   cookies = Object.fromEntries(response.cookies.map(({ name, value }) => [name, value]));
@@ -131,6 +133,18 @@ test("a key that is taken back stops working, and the others go on", async () =>
   expect(await findTeam(database.db, key)).toBeUndefined();
   expect(await findTeam(database.db, second)).toMatchObject({ requestsPerMinute: null });
   expect((await ask("DELETE", `${place}/keys/${first.id}`)).statusCode).toBe(404);
+});
+
+test("nobody can take away the key that the refund agent runs with", async () => {
+  await createTeam(database.db, { name: "refund-agent" }, agentKey);
+  const { id, keyId } = (await findTeam(database.db, agentKey)) ?? {};
+  const place = `/api/admin/teams/${id}/keys`;
+  const { api_key: second } = (await ask("POST", place, { name: "another" })).json();
+  const { keyId: secondId } = (await findTeam(database.db, second)) ?? {};
+
+  expect((await ask("DELETE", `${place}/${keyId}`)).statusCode).toBe(409);
+  expect(await findTeam(database.db, agentKey)).toBeDefined();
+  expect((await ask("DELETE", `${place}/${secondId}`)).statusCode).toBe(200);
 });
 
 test("a key can't be changed through another team", async () => {

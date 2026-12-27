@@ -35,7 +35,7 @@ const inHeader = (name: string, description: string, schema: Json) => ({
 const answers = {
   200: "It worked",
   400: "Something in the request isn't right. The message says what",
-  401: "The key is missing or wrong. For the admins: log in first",
+  401: "The key is missing or wrong. For the admins: log in first, unless the dashboard is open",
   404: "There is no such thing, or it belongs to another team",
   409: "Something stands in the way, such as a name that is taken",
 };
@@ -149,6 +149,17 @@ Object.assign(chat.responses, {
   503: { description: "No provider could answer" },
 });
 
+// By hand as well, for the same reason.
+const chatMessage = {
+  type: "object",
+  required: ["text"],
+  properties: {
+    text: { type: "string", minLength: 1, maxLength: 1000 },
+    broken_provider: { type: "string", nullable: true, enum: [...providers, null] },
+  },
+};
+
+const chatId = inPath("id");
 const traceId = inPath("id");
 const support = inPath("name", "support");
 const team = inPath("id");
@@ -254,8 +265,39 @@ const paths = {
       parameters: [inPath("id")],
     }),
   },
+  "/agent/api/chats": {
+    post: operation("Refund agent", "Start a chat, with made-up orders", [], open),
+  },
+  "/agent/api/chats/{id}/messages": {
+    post: operation("Refund agent", "Write to the agent", [400, 404, 409], {
+      ...open,
+      description:
+        "It answers with a stream of events: what it says, and what each of its tools did. `broken_provider` makes one provider fail for this message.",
+      parameters: [chatId],
+      requestBody: {
+        content: {
+          "application/json": {
+            schema: chatMessage,
+            example: { text: "The garlic naan was missing from TOM-1042", broken_provider: null },
+          },
+        },
+      },
+    }),
+  },
+  "/agent/api/chats/{id}": {
+    get: operation("Refund agent", "The orders, and what was refunded", [404], {
+      ...open,
+      parameters: [chatId],
+    }),
+  },
+  "/agent/api/chats/{id}/calls": {
+    get: operation("Refund agent", "Its requests to the gateway, with time and cost", [404], {
+      ...open,
+      parameters: [chatId],
+    }),
+  },
   "/api/admin/login": {
-    post: operation("Admin", "Log in", [401, 404], {
+    post: operation("Admin", "Log in. Not needed where the dashboard is open", [401, 404], {
       ...open,
       description: "The browser keeps the login for 12 hours. Then the addresses below work here.",
       ...body(login, { password: "the setting ADMIN_PASSWORD" }),
@@ -316,7 +358,7 @@ const paths = {
     }),
   },
   "/api/admin/assistant": {
-    get: operation("Admin", "The token for an AI assistant", [401], {
+    get: operation("Admin", "The token for an AI assistant, if it needs one", [401], {
       ...admin,
       description: "The assistant sends it to `/mcp`, which speaks MCP and so isn't on this page.",
     }),
@@ -330,7 +372,7 @@ export const openapi = {
     title: "Tomato",
     version: "1",
     description: [
-      "One API for OpenAI, Gemini and Claude.",
+      "One API for OpenAI, Gemini and Claude. Also here: the [start page](/), the [dashboard](/#/dashboard) and the [refund agent](/agent/).",
       "1. Make a test team, and copy its `api_key`.",
       "2. Press **Authorize** and paste the key.",
       "3. Ask a model, or try anything else. The examples work from top to bottom.",

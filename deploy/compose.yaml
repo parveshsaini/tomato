@@ -33,8 +33,6 @@ services:
     ports: ["80:80", "${HTTPS_PORT:-443}:443"]
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?}
-      # Where outsiders reach the refund agent, such as /agent. Nowhere, if it is missing or empty.
-      AGENT_PATH: ${AGENT_PATH:-off}
     volumes:
       # The folder, not the file. Git replaces a changed file, and Caddy would still see the old one.
       - ./caddy:/etc/caddy:ro
@@ -88,8 +86,9 @@ services:
       <<: *database
       EVAL_HOOKS_ENABLED: ${EVAL_HOOKS_ENABLED:-false}
       AGENT_API_KEY: &agent-key ${AGENT_API_KEY:?}
-      # Without it, the admin screens are off.
+      # Without it, the admin screens are off, unless they are open to everyone.
       ADMIN_PASSWORD:
+      OPEN_DASHBOARD: ${OPEN_DASHBOARD:-false}
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

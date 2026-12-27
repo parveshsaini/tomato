@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The contract test areas of the platform. contract:local in package.json has the agent's as well.
-  AREAS: gateway hooks traces routing breaker limits spend redaction topics json cache prompts evals ab-tests dashboard docs
+  # All contract test areas, as in contract:local in package.json.
+  AREAS: gateway hooks traces routing breaker limits spend redaction topics json cache prompts evals ab-tests dashboard docs agent
 
 jobs:
   check:
@@ -63,10 +63,10 @@ jobs:
             echo "EVAL_HOOKS_ENABLED=true"
             echo "MOCK_PROVIDER_URL=http://mock-provider:4010/v1"
             echo "AGENT_API_KEY=$(uuidgen)"
-            echo "AGENT_PATH=/agent"
+            echo "OPEN_DASHBOARD=true"
           } | sudo tee /etc/tomato.env > /dev/null
           deploy/start.sh
-      - run: pnpm contract http://localhost $AREAS agent
+      - run: pnpm contract http://localhost $AREAS
       - name: Release the next version under load. No stream may break
         if: github.event_name == 'pull_request'
         run: |

@@ -32,6 +32,8 @@ type Options = {
   agentKey?: string;
   /** For the admin screens. */
   adminPassword?: string;
+  /** Opens them to everyone, without a password. */
+  open?: boolean;
   /** What the refund agent asks for. Without it, Tomato chooses. */
   agentModel?: string;
 };
@@ -41,7 +43,7 @@ type Options = {
  * given other providers.
  */
 export async function startStack(db: Database, options: Options) {
-  const { queue, port = 0, logger = false, models, agentModel, adminPassword } = options;
+  const { queue, port = 0, logger = false, models, agentModel, adminPassword, open } = options;
   const { agentKey = randomBytes(32).toString("hex") } = options;
   const apiKey = randomUUID();
   const mock = createMockProvider(apiKey);
@@ -67,7 +69,9 @@ export async function startStack(db: Database, options: Options) {
   const workers = [startTraceWorker({ db, queue }), startSpendWorker({ db, queue: spend })];
   const services = { db, providers, traces, breakers, limits, cache, usdToInr, logger };
   const gateway = createGateway(services);
-  const controlPlane = createControlPlane({ db, evalHooksEnabled: true, adminPassword, logger });
+  const controlPlane = createControlPlane({
+    ...{ db, evalHooksEnabled: true, adminPassword, open, agentKey, logger },
+  });
   await ensureTeam(db, agentKey, agentTeam);
   await Promise.all([gateway.listen({ port: 0, host }), controlPlane.listen({ port: 0, host })]);
 

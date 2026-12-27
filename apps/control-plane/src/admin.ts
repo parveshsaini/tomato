@@ -25,7 +25,8 @@ export const wantedTraces = wantedStats.extend({
 const pageLength = 50;
 
 /** What only the people who run Tomato see: all teams together. */
-export const admin: FastifyPluginCallback<Options> = (app, { db, password }, done) => {
+export const admin: FastifyPluginCallback<Options> = (app, options, done) => {
+  const { db, password, open } = options;
   readAnyBodyAsJson(app);
 
   app.post("/api/admin/login", (request, reply) => {
@@ -47,12 +48,15 @@ export const admin: FastifyPluginCallback<Options> = (app, { db, password }, don
     return { ok: true };
   });
 
-  app.register((guarded, _options, ready) => {
+  app.register((guarded, _none, ready) => {
     guarded.addHook("onRequest", async (request) => {
-      if (!isAdmin(request, password)) throw refusal(401, "Log in first");
+      if (!isAdmin(request, options)) throw refusal(401, "Log in first");
     });
 
-    guarded.get("/api/admin/assistant", () => ({ token: password && readToken(password) }));
+    // Where everything is open, it needs none. The one that belongs to the password stays secret.
+    guarded.get("/api/admin/assistant", () => ({
+      token: password && !open ? readToken(password) : null,
+    }));
 
     guarded.get("/api/admin/stats", async (request) => {
       const { period, team } = read(wantedStats, request.query);

@@ -182,3 +182,13 @@ test("is off where the dashboard is off", async () => {
   }
   await off.close();
 });
+
+test("needs no token where the dashboard is open to everyone", async () => {
+  const open = createControlPlane({ db: database.db, evalHooksEnabled: false, open: true });
+  const headers = { accept: "application/json, text/event-stream" };
+  const payload = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+  const response = await open.inject({ method: "POST", url: "/mcp", headers, payload });
+  expect(response.statusCode).toBe(200);
+  expect(response.body).toContain("read_numbers");
+  await open.close();
+});

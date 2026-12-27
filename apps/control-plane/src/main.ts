@@ -11,21 +11,24 @@ const settings = z
     AGENT_API_KEY: z.string().min(32).optional(),
     /** Opens the admin screens. Without it, they are off. */
     ADMIN_PASSWORD: z.string().min(16, "Use 16 characters or more").optional(),
+    /** Opens them to everyone, without a password. For a demo. */
+    OPEN_DASHBOARD: z.stringbool().default(false),
     PORT: z.coerce.number().default(4001),
     // Containers set 0.0.0.0. Anywhere else, only this computer should reach us.
     HOST: z.string().default("localhost"),
   })
   .safeParse(process.env);
 if (!settings.success) throw new Error(prettifyError(settings.error));
-const { DATABASE_URL, EVAL_HOOKS_ENABLED, AGENT_API_KEY, ADMIN_PASSWORD, PORT, HOST } =
-  settings.data;
+const { DATABASE_URL, AGENT_API_KEY, PORT, HOST } = settings.data;
 
 const db = connect(DATABASE_URL);
 if (AGENT_API_KEY) await ensureTeam(db, AGENT_API_KEY, agentTeam);
 const app = createControlPlane({
   db,
-  evalHooksEnabled: EVAL_HOOKS_ENABLED,
-  adminPassword: ADMIN_PASSWORD,
+  evalHooksEnabled: settings.data.EVAL_HOOKS_ENABLED,
+  adminPassword: settings.data.ADMIN_PASSWORD,
+  open: settings.data.OPEN_DASHBOARD,
+  agentKey: AGENT_API_KEY,
   logger: true,
 });
 app.addHook("onClose", () => db.$client.end());

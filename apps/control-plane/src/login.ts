@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { FastifyRequest } from "fastify";
+import type { Options } from "./team.ts";
 
 export const cookie = "tomato_admin";
 
@@ -22,8 +23,9 @@ export const sign = (password: string, until: number) =>
 export const readToken = (password: string) =>
   `tomato_read_${createHmac("sha256", hash(password)).update("read only").digest("base64url")}`;
 
-/** Whether the request comes from someone who logged in with the password. */
-export function isAdmin(request: FastifyRequest, password: string | undefined) {
+/** Whether the request comes from someone who logged in, or from anyone if this is open to all. */
+export function isAdmin(request: FastifyRequest, { password, open }: Omit<Options, "db">) {
+  if (open) return true;
   if (!password) return false;
   const [, until = "", signature = ""] =
     new RegExp(`(?:^|;\\s*)${cookie}=(\\d+)\\.([\\w-]+)`).exec(request.headers.cookie ?? "") ?? [];

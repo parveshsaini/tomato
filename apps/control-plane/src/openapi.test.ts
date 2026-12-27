@@ -41,7 +41,9 @@ afterAll(async () => {
 test("every address of the control plane is described, and no other", () => {
   const forPeopleOrMcp = /^HEAD |^GET \/($|page\/|docs|openapi)| \/mcp$/;
   const real = routes.filter((name) => !forPeopleOrMcp.test(name));
-  const described = operations.map(({ name }) => name).filter((name) => !name.includes(" /v1/"));
+  const described = operations
+    .map(({ name }) => name)
+    .filter((name) => !/ \/(v1|agent)\//.test(name));
 
   expect(real.length).toBeGreaterThan(20);
   expect(described.sort()).toEqual(real.sort());
@@ -55,7 +57,7 @@ test("every example works, from top to bottom", async () => {
 
   for (const { name, path, method, operation } of operations) {
     // What went to a model leaves a trace, and here nothing does. Logging out ends the others.
-    if (/ \/v1\/|traces|logout/.test(name)) {
+    if (/ \/(v1|agent)\/|traces|logout/.test(name)) {
       skipped.push(name);
       continue;
     }
@@ -76,5 +78,5 @@ test("every example works, from top to bottom", async () => {
     if (reply.id) ids[`${tag} id`] = reply.id;
     if (reply.keys) ids[`${tag} key`] = reply.keys[0].id;
   }
-  expect(skipped).toHaveLength(6);
+  expect(skipped).toHaveLength(10);
 });

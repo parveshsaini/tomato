@@ -243,7 +243,7 @@ To repeat it, set an `AGENT_API_KEY` of 32 characters or more in `.env`, run `pn
 
 ![The dashboard with made-up requests: tiles for requests, error rate, p50, p95, spend and saved answers, and charts of requests, times and spend by team.](docs/dashboard.png)
 
-Open http://localhost:3000 and log in with the password that `pnpm dev` prints. For a time and a team that you choose, it shows:
+Open http://localhost:3000/#/dashboard. For a time and a team that you choose, it shows:
 
 - the number of requests, and how many failed, were refused, came from [saved answers](#saved-answers) or were rescued by another provider
 - the time for an answer: half are faster than p50, and 95% are faster than p95
@@ -281,9 +281,9 @@ Every change counts from the next request on. Teams that were made through the t
 | `list_requests` | Single requests, such as the failed ones of today |
 | `read_request` | Who was asked for one request, in which order, and what went wrong |
 
-It uses the same queries as the dashboard, so the numbers agree. It can only read, and never sees what was said. A new admin password ends the token.
+It uses the same queries as the dashboard, so the numbers agree. It can only read, and never sees what was said.
 
-**The password** is the setting `ADMIN_PASSWORD`, at least 16 characters. Without one the dashboard is off. A login lasts 12 hours, and a new password ends all of them.
+**Who gets in:** on the live site everyone, because it is a demo with `OPEN_DASHBOARD=true`. Without that setting, the dashboard needs the password in `ADMIN_PASSWORD`, at least 16 characters, and an AI assistant needs a token that follows from it. A login lasts 12 hours, and a new password ends all logins and tokens. With neither setting the dashboard is off, except in `pnpm dev`, where it is open.
 
 ## Limits and budgets
 
@@ -533,12 +533,12 @@ ssh root@<server> 'cd /srv/tomato && image=ghcr.io/parveshsaini/tomato/services:
   docker build --target services --tag $image . && docker build --target embedder --tag $image-embedder . && deploy/start.sh'
 ```
 
-The settings are in `/etc/tomato.env` on the server, with a password for the [dashboard](#dashboard). Run `deploy/start.sh` again after changing them. A new server has the test endpoints off, and answers with the fake LLM. For real answers, put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in the place of `MOCK_PROVIDER_URL`.
+The settings are in `/etc/tomato.env` on the server, with a password for the [dashboard](#dashboard). The refund agent is at `/agent`. Run `deploy/start.sh` again after changing them. A new server has the test endpoints off, and answers with the fake LLM. For real answers, put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in the place of `MOCK_PROVIDER_URL`.
 
 ## What it can't do
 
 - **It is one server.** If that is down, so is Tomato, and there is no second copy of the database.
-- **Admins share one password,** so nobody can see who changed a budget.
+- **Admins share one password,** or need none in a demo. So nobody can see who changed a budget.
 - **It only takes text.** Images, audio and files are refused, and so are requests for more than one answer.
 - **Personal data is found by its shape.** Names, postal addresses and numbers written as words [get through](#personal-data).
 - **Saved answers find a third of reworded questions,** and in Hinglish only exact repeats. We chose that over [wrong answers](#saved-answers).

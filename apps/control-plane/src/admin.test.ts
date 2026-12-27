@@ -108,6 +108,26 @@ test("without a password nobody can log in, not even with an empty one", async (
   await off.close();
 });
 
+test("when it is open to everyone, nobody has to log in, whether there is a password or not", async () => {
+  for (const password of [undefined, adminPassword]) {
+    const open = createControlPlane({
+      ...{ db: database.db, evalHooksEnabled: false, adminPassword: password, open: true },
+    });
+    const made = await open.inject({
+      ...{ method: "POST", url: "/api/admin/teams", payload: { name: `team-${randomUUID()}` } },
+    });
+    const headers = { "x-tomato-team": made.json().id };
+
+    expect(made.statusCode).toBe(200);
+    expect((await open.inject({ url: "/api/routes", headers })).statusCode).toBe(200);
+    expect((await open.inject("/api/routes")).statusCode).toBe(401);
+    expect((await open.inject("/api/admin/stats")).statusCode).toBe(200);
+    // Whoever switches this off again must not have given a token away before.
+    expect((await open.inject("/api/admin/assistant")).json()).toEqual({ token: null });
+    await open.close();
+  }
+});
+
 /** A team that asked some questions a minute ago. */
 async function aBusyTeam() {
   const { db } = database;

@@ -35,17 +35,9 @@
 
 # A hostname gets an HTTPS certificate by itself. CI uses http://localhost.
 {$SITE_ADDRESS} {
-	# Every path begins with a slash, so nothing matches while the setting is "off".
-	@agent-without-slash path {$AGENT_PATH}
-	redir @agent-without-slash {$AGENT_PATH}/
-	@agent path {$AGENT_PATH}/*
-	# Unlike "handle", this keeps the order of the two steps.
-	route @agent {
-		uri strip_prefix {$AGENT_PATH}
-		rewrite * /agent{uri}
-		reverse_proxy refund-agent:4030 {
-			import service
-		}
+	@agent path /agent /agent/*
+	reverse_proxy @agent refund-agent:4030 {
+		import service
 	}
 	import tomato
 }

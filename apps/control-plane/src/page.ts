@@ -12,6 +12,7 @@ const files = {
   "/docs/swagger-ui.js": [swagger("swagger-ui-bundle.js"), "text/javascript"],
   "/page/app.css": [ours("app.css"), "text/css"],
   "/page/icon.svg": [ours("icon.svg"), "image/svg+xml"],
+  "/page/banner.png": [ours("banner.png"), "image/png"],
   ...Object.fromEntries(
     [
       "ab-tests",
@@ -21,6 +22,7 @@ const files = {
       "dashboard",
       "docs",
       "evals",
+      "home",
       "html",
       "prompts",
       "teams",

@@ -34,7 +34,7 @@ const team = z
  * Lets an AI assistant answer questions about the platform, over MCP. It can only read, and what was
  * said in a request is nowhere in its answers, because we don't record it.
  */
-export const mcp: FastifyPluginCallback<Options> = (app, { db, password }, done) => {
+export const mcp: FastifyPluginCallback<Options> = (app, { db, password, open }, done) => {
   readAnyBodyAsJson(app);
   // Each request gets a server of its own, so nothing is kept between them.
   const handler = createMcpHandler(() => createServer(db, app.log), { logger: app.log });
@@ -42,7 +42,7 @@ export const mcp: FastifyPluginCallback<Options> = (app, { db, password }, done)
 
   app.all("/mcp", (request, reply) => {
     const token = readBearer(request.headers.authorization);
-    if (!password || !token || !same(token, readToken(password))) {
+    if (!open && (!password || !token || !same(token, readToken(password)))) {
       reply.header("www-authenticate", "Bearer");
       throw refusal(401, "Send the token from the dashboard as `Authorization: Bearer <token>`");
     }

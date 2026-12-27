@@ -1,5 +1,6 @@
 import { assistant } from "./assistant.js";
 import { dashboard } from "./dashboard.js";
+import { home } from "./home.js";
 import { call, h, LoginNeeded, link } from "./html.js";
 import { team, teams } from "./teams.js";
 import { request, requests } from "./traces.js";
@@ -9,11 +10,21 @@ const header = document.querySelector("header");
 
 /** The screens, by the first part of their address. With more parts, it is about one thing. */
 const screens = {
+  home: { name: "Start", open: home },
   dashboard: { name: "Dashboard", open: (wanted) => dashboard(wanted) },
   requests: { name: "Requests", open: (wanted, id) => (id ? request(id) : requests(wanted)) },
   teams: { name: "Teams", open: (_wanted, id, ...rest) => (id ? team(id, ...rest) : teams()) },
   assistant: { name: "Assistant", open: assistant },
 };
+
+const otherPages = [
+  ["/agent/", "Refund agent"],
+  ["/docs", "API"],
+];
+
+const logout = document.querySelector("#logout");
+/** Set by a login, because scripts can't see its cookie. Without a password, nobody logs in. */
+const loggedIn = "logged-in";
 
 let leave = () => {};
 /** So that a slow screen never replaces the one that was opened after it. */
@@ -23,7 +34,7 @@ async function open() {
   const mine = ++newest;
   const [path, query] = location.hash.replace(/^#\//, "").split("?");
   const [name, ...rest] = path.split("/").map(decodeURIComponent);
-  const screen = screens[name] ?? screens.dashboard;
+  const screen = screens[name] ?? screens.home;
   main.classList.add("loading");
   let opened;
   try {
@@ -35,6 +46,7 @@ async function open() {
   leave();
   leave = opened.leave ?? (() => {});
   header.hidden = Boolean(opened.isLogin);
+  logout.hidden = !localStorage.getItem(loggedIn);
   document.title = opened.isLogin ? "Tomato" : `${screen.name} · Tomato`;
   header
     .querySelector("nav")
@@ -46,6 +58,7 @@ async function open() {
           text,
         ),
       ),
+      ...otherPages.map(([href, text]) => h("a", { href }, text)),
     );
   main.classList.remove("loading");
   main.replaceChildren(opened.screen);
@@ -79,6 +92,7 @@ function login() {
         problem.textContent = "";
         try {
           await call("/api/admin/login", { method: "POST", body: { password: password.value } });
+          localStorage.setItem(loggedIn, "yes");
           await open();
         } catch (error) {
           problem.textContent = error.message;
@@ -95,8 +109,9 @@ function login() {
   return { screen: form, isLogin: true };
 }
 
-document.querySelector("#logout").addEventListener("click", async () => {
+logout.addEventListener("click", async () => {
   await call("/api/admin/logout", { method: "POST" });
+  localStorage.removeItem(loggedIn);
   await open();
 });
 addEventListener("hashchange", () => void open());

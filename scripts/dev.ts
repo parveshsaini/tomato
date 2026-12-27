@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { connect, migrate } from "@tomato/db";
 import { loadModels } from "../apps/embedder/src/models.ts";
 import { realProviders } from "../apps/gateway/src/providers.ts";
@@ -14,7 +13,6 @@ await migrate(db);
 const real = process.argv[2] === "real";
 const providers = real ? realProviders(process.env) : undefined;
 console.log("Loading the cache's two models. The first time, this downloads 120 MB.");
-const adminPassword = ADMIN_PASSWORD || randomBytes(12).toString("base64url");
 const { url } = await startStack(db, {
   queue: { url: REDIS_URL },
   port: 3000,
@@ -22,8 +20,9 @@ const { url } = await startStack(db, {
   providers,
   agentKey: AGENT_API_KEY || undefined,
   models: await loadModels(),
-  adminPassword,
+  adminPassword: ADMIN_PASSWORD || undefined,
+  // Only this computer can reach it.
+  open: !ADMIN_PASSWORD,
 });
 const llm = real ? "OpenAI, Gemini and Claude, which cost money" : "the fake LLM";
-console.log(`Tomato runs on ${url}, with ${llm}. Press Ctrl+C to stop.`);
-console.log(`The dashboard is there too. Password: ${adminPassword}`);
+console.log(`Tomato runs on ${url}, with ${llm}. Open it in a browser. Press Ctrl+C to stop.`);
