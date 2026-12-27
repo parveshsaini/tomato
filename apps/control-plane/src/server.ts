@@ -4,6 +4,7 @@ import fastify, { type FastifyError } from "fastify";
 import { admin } from "./admin.ts";
 import { evalHooks } from "./eval-hooks.ts";
 import { evals } from "./evals.ts";
+import { mcp } from "./mcp.ts";
 import { page } from "./page.ts";
 import { prompts } from "./prompts.ts";
 import { routes } from "./routes.ts";
@@ -37,6 +38,7 @@ export function createControlPlane({ db, logger = false, ...options }: Options) 
   app.register(page);
   app.register(admin, { db, password });
   app.register(teams, { db, password });
+  app.register(mcp, { db, password });
   app.register(traces, { db, password });
   app.register(routes, { db, password });
   app.register(prompts, { db, password });

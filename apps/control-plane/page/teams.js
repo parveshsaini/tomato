@@ -2,6 +2,7 @@ import { evalRun, evals } from "./evals.js";
 import {
   at,
   call,
+  copyButton,
   field,
   form,
   h,
@@ -88,18 +89,6 @@ const perMinuteField = (value) =>
 
 /** The only moment when anyone sees a key. */
 function newKeyBox(key) {
-  const copy = h(
-    "button",
-    {
-      type: "button",
-      class: "quiet",
-      onclick: async () => {
-        await navigator.clipboard.writeText(key);
-        copy.textContent = "Copied";
-      },
-    },
-    "Copy",
-  );
   const example = `curl ${location.origin}/v1/chat/completions \\
   -H "Authorization: Bearer ${key}" \\
   -d '{"model": "auto", "messages": [{"role": "user", "content": "Hello"}]}'`;
@@ -107,7 +96,7 @@ function newKeyBox(key) {
     "div",
     { class: "secret" },
     h("strong", {}, "The key. It is shown only now, because we store just its hash."),
-    h("div", { class: "row" }, h("code", {}, key), copy),
+    h("div", { class: "row" }, h("code", {}, key), copyButton(key)),
     h("p", { class: "note" }, "Try it:"),
     h("pre", {}, example),
   );

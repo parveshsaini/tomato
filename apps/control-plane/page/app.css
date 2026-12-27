@@ -551,6 +551,14 @@ legend {
   margin: 0;
 }
 
+.spaced {
+  margin: 0.5rem 0;
+}
+
+.examples {
+  padding-left: 1.125rem;
+}
+
 .row input {
   width: 7rem;
 }
