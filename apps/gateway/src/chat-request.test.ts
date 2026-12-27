@@ -18,11 +18,16 @@ function problem(fields: object) {
 }
 
 test.each([
-  [{ user: "customer-42", metadata: { feature: "refunds" }, from_the_future: true }],
+  [{ metadata: { feature: "refunds" }, from_the_future: true }],
   // Known, but at least one provider fails on each.
   [{ seed: 7, presence_penalty: 0.5, frequency_penalty: 0 }],
 ])("%j is dropped, because a provider may refuse it", (extras) => {
   expect(parse(extras)).toEqual({ model: "auto", messages });
+});
+
+test("a user can be named, and a strange name is no reason to refuse", () => {
+  expect(parse({ user: "customer-42" }).user).toBe("customer-42");
+  for (const user of [42, null, ["a"]]) expect(parse({ user }).user).toBeUndefined();
 });
 
 test("null means the same as a missing field", () => {

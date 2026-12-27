@@ -6,7 +6,7 @@ import { z } from "zod";
 export const attempt = z.object({
   provider: z.string(),
   model: z.string(),
-  /** Why this one: a policy, `named`, `retry`, `fallback`, `half-open` or `last resort`. */
+  /** Why this one: a policy, `named`, `A/B test`, `retry`, `fallback`, `half-open` or `last resort`. */
   reason: z.string(),
   /** Missing if the call was for the answer itself. A repair corrects an answer in JSON. */
   purpose: z.enum(["topic check", "repair"]).optional(),
@@ -40,6 +40,9 @@ export const trace = z.object({
   /** The prompt from the registry that was used, and in which version. */
   prompt: z.string().optional(),
   promptVersion: z.int().optional(),
+  /** Set if the route was split between two models: which test, and whose turn it was. */
+  abTest: z.uuid().optional(),
+  abOption: z.enum(["a", "b"]).optional(),
   /** In the order they were made. */
   attempts: z.array(attempt).optional(),
   /** Who answered, or was the last to fail. Missing if the request never got that far. */

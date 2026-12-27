@@ -1,6 +1,7 @@
 import type { Database } from "@tomato/db";
 import { cleanLog } from "@tomato/guardrails/clean-log";
 import fastify, { type FastifyError } from "fastify";
+import { abTests } from "./ab-tests.ts";
 import { admin } from "./admin.ts";
 import { evalHooks } from "./eval-hooks.ts";
 import { evals } from "./evals.ts";
@@ -41,6 +42,7 @@ export function createControlPlane({ db, logger = false, ...options }: Options) 
   app.register(mcp, { db, password });
   app.register(traces, { db, password });
   app.register(routes, { db, password });
+  app.register(abTests, { db, password });
   app.register(prompts, { db, password });
   app.register(evals, { db, password });
   app.register(usage, { db, password });

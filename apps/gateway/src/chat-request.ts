@@ -112,6 +112,8 @@ export const chatRequest = z
     model: z.string().min(1),
     messages: z.array(message).min(1),
     prompt: optional(prompt),
+    /** Never leaves the gateway. It only decides on the side in an A/B test, so any mistake is fine. */
+    user: z.string().optional().catch(undefined),
     stream: optional(z.boolean()),
     stream_options: optional(z.object({ include_usage: optional(z.boolean()) })),
     max_tokens: tokenLimit,
@@ -147,5 +149,5 @@ export function isInstruction({ role }: z.output<typeof message>) {
 
 export type ParsedRequest = z.output<typeof chatRequest>;
 
-/** Once the prompt it named is among its messages. */
-export type ChatRequest = Omit<ParsedRequest, "prompt">;
+/** Once the prompt it named is among its messages, and without the name of the user. */
+export type ChatRequest = Omit<ParsedRequest, "prompt" | "user">;

@@ -12,7 +12,7 @@ const providers = [one("a", 3, 15, 2), one("b", 1, 5, 1), one("c", 1, 5, 3)];
 function choose(model: string, routes: Record<string, Policy> = {}, speeds = createSpeeds()) {
   const { route, line } = chooseProviders(
     model,
-    new Map(Object.entries(routes)),
+    { routes: new Map(Object.entries(routes)), abTests: new Map() },
     providers,
     speeds,
   );
@@ -29,7 +29,8 @@ describe("the order", () => {
   test("weighs the price of the answer against that of the question", () => {
     const lowInput = one("d", 1, 10, 0);
     const lowOutput = one("e", 3, 5, 0);
-    const { line } = chooseProviders("auto", new Map(), [lowOutput, lowInput], createSpeeds());
+    const team = { routes: new Map(), abTests: new Map() };
+    const { line } = chooseProviders("auto", team, [lowOutput, lowInput], createSpeeds());
 
     // 3 x 1 + 10 is less than 3 x 3 + 5.
     expect(line[0]?.provider.name).toBe("d");
@@ -99,6 +100,49 @@ describe("the name in the request", () => {
       expect({ route, names }).toEqual({ route: "default", names: "cab" });
     },
   );
+});
+
+describe("an A/B test", () => {
+  const start = (modelA: string, modelB: string, route = "default") => ({
+    routes: new Map(Object.entries({ default: "best-quality", support: "best-quality" } as const)),
+    abTests: new Map([[route, { id: "one", modelA, modelB, percentB: 50 }]]),
+  });
+  const ask = (model: string, team: ReturnType<typeof start>, user: string) => {
+    const { turn, line } = chooseProviders(model, team, providers, createSpeeds(), user);
+    const names = line.map(({ provider }) => provider.name).join("");
+    return { turn, names, reasons: line.map(({ reason }) => reason) };
+  };
+  const users = Array.from({ length: 20 }, (_, i) => `customer-${i}`);
+
+  test("puts the model of the option first, and keeps the others as stand-ins", () => {
+    const seen = users.map((user) => ask("auto", start("a-1", "b-1"), user));
+
+    for (const { turn, names, reasons } of seen) {
+      expect(names).toBe(turn?.option === "a" ? "acb" : "bca");
+      expect(reasons).toEqual(["A/B test", "fallback", "fallback"]);
+    }
+    expect(new Set(seen.map(({ names }) => names)).size).toBe(2);
+  });
+
+  test("is only for its own route", () => {
+    expect(ask("auto", start("a-1", "b-1", "support"), "x")).toEqual({
+      ...{ turn: undefined, names: "cab", reasons: ["best-quality", "fallback", "fallback"] },
+    });
+    expect(ask("support", start("a-1", "b-1", "support"), "x").turn).toBeDefined();
+  });
+
+  test("leaves whoever names a model alone", () => {
+    expect(ask("c-1", start("a-1", "b-1"), "x")).toMatchObject({
+      ...{ turn: undefined, names: "cab", reasons: ["named", "fallback", "fallback"] },
+    });
+  });
+
+  test("with a model that we don't have leaves it to the policy, but still takes part", () => {
+    const { turn, names, reasons } = ask("auto", start("gone-1", "gone-2"), "x");
+
+    expect(turn?.model).toMatch(/^gone/);
+    expect({ names, first: reasons[0] }).toEqual({ names: "cab", first: "best-quality" });
+  });
 });
 
 test.each<[string | string[] | undefined, string[]]>([

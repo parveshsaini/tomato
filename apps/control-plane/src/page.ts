@@ -6,9 +6,18 @@ const files = {
   "/page/app.css": ["app.css", "text/css"],
   "/page/icon.svg": ["icon.svg", "image/svg+xml"],
   ...Object.fromEntries(
-    ["app", "assistant", "charts", "dashboard", "evals", "html", "prompts", "teams", "traces"].map(
-      (name) => [`/page/${name}.js`, [`${name}.js`, "text/javascript"]],
-    ),
+    [
+      "ab-tests",
+      "app",
+      "assistant",
+      "charts",
+      "dashboard",
+      "evals",
+      "html",
+      "prompts",
+      "teams",
+      "traces",
+    ].map((name) => [`/page/${name}.js`, [`${name}.js`, "text/javascript"]]),
   ),
 } as Record<string, [string, string]>;
 

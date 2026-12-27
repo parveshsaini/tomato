@@ -74,6 +74,8 @@ test("saves every field, and takes the event out of the queue", async () => {
     route: "default",
     prompt: "support-chat",
     promptVersion: 2,
+    abTest: randomUUID(),
+    abOption: "b",
     attempts: [
       {
         ...{ provider: "gemini", model: "x", reason: "fastest", error: "gemini hung up" },

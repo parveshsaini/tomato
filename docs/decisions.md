@@ -166,3 +166,7 @@
 | Our own `inTransaction` | The library's `transaction` | That one never gives a connection back if its first step fails. After ten such failures, a service would stand still until its next restart |
 | The load test measures what the gateway adds, from its traces | Comparing the times that callers see | The network and the provider would hide 16 milliseconds |
 | CI does a release under load with every pull request | Trying it by hand now and then | A broken stream shows up before the merge, and not at a customer |
+| An A/B test puts a user in a group by a hash of the test and the user's name | Saving who is in which group | Nothing to store or to look up, and no name of a user in our database. With the test in it, the next one mixes the users again |
+| An A/B test compares two models on a route | Any two settings | That is the question teams have when a new model comes out. Versions of a prompt can be compared in an eval, before any user sees them |
+| An A/B test uses no saved answers | Saving them apart for each model | A saved answer says nothing about a model. The price is that the route costs more while the test runs |
+| Times and costs of an A/B test leave out the answers of a stand-in, and count them apart | Counting all | With them, an outage of one model would show up as the speed of another |

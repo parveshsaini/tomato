@@ -9,7 +9,7 @@ import type { Notes } from "./trace.ts";
  * promotion counts from the next one on.
  */
 export async function addPrompt(
-  { prompt, ...request }: ParsedRequest,
+  { prompt, ...request }: Omit<ParsedRequest, "user">,
   { db, team, trace }: { db: Database; team: Team; trace: Notes },
 ): Promise<ChatRequest> {
   if (!prompt) return request;

@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { type Database, inTransaction } from "./database.ts";
-import { apiKeys, type Policy, routes, teams, usageLedger } from "./schema.ts";
+import { abTests, apiKeys, type Policy, routes, teams, usageLedger } from "./schema.ts";
 
 type NewTeam = typeof teams.$inferInsert & Pick<typeof apiKeys.$inferInsert, "requestsPerMinute">;
 
@@ -95,6 +95,11 @@ const isKeyOf = (teamId: string, id?: string) =>
 /** A team's policies, by the names of its routes. */
 export type Routes = Map<string, Policy>;
 
+type AbTest = Pick<typeof abTests.$inferSelect, "id" | "modelA" | "modelB" | "percentB">;
+
+/** The tests that are running, by the names of their routes. */
+export type AbTests = Map<string, AbTest>;
+
 const settings = {
   id: teams.id,
   budgetMicroInr: teams.budgetMicroInr,
@@ -111,10 +116,12 @@ export async function findTeam(db: Database, key: string) {
     .select({
       team: { ...settings, keyId: apiKeys.id, requestsPerMinute: apiKeys.requestsPerMinute },
       route: routes,
+      abTest: abTests,
     })
     .from(apiKeys)
     .innerJoin(teams, eq(teams.id, apiKeys.teamId))
     .leftJoin(routes, eq(routes.teamId, apiKeys.teamId))
+    .leftJoin(abTests, isRunningOnRoute)
     .where(eq(apiKeys.keyHash, hashKey(key)));
   return withRoutes(rows);
 }
@@ -122,21 +129,37 @@ export async function findTeam(db: Database, key: string) {
 /** Finds a team by its ID, for people who may see every team. */
 export async function findTeamById(db: Database, id: string) {
   const rows = await db
-    .select({ team: { ...settings, name: teams.name }, route: routes })
+    .select({ team: { ...settings, name: teams.name }, route: routes, abTest: abTests })
     .from(teams)
     .leftJoin(routes, eq(routes.teamId, teams.id))
+    .leftJoin(abTests, isRunningOnRoute)
     .where(eq(teams.id, id));
   return withRoutes(rows);
 }
 
-function withRoutes<T>(rows: { team: T; route: typeof routes.$inferSelect | null }[]) {
+const isRunningOnRoute = and(
+  eq(abTests.teamId, routes.teamId),
+  eq(abTests.route, routes.name),
+  isNull(abTests.endedAt),
+);
+
+type Row<T> = {
+  team: T;
+  route: typeof routes.$inferSelect | null;
+  abTest: typeof abTests.$inferSelect | null;
+};
+
+function withRoutes<T>(rows: Row<T>[]) {
   const [first] = rows;
   if (!first) return undefined;
   // A team without routes comes back as one row with an empty route.
   const named: Routes = new Map(
     rows.flatMap(({ route }) => (route ? [[route.name, route.policy]] : [])),
   );
-  return { ...first.team, routes: named };
+  const running: AbTests = new Map(
+    rows.flatMap(({ abTest }) => (abTest ? [[abTest.route, abTest]] : [])),
+  );
+  return { ...first.team, routes: named, abTests: running };
 }
 
 /** A team, and what the key that was used may do. */

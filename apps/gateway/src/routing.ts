@@ -1,16 +1,21 @@
-import type { Policy, Routes } from "@tomato/db";
+import type { AbTests, Policy, Routes } from "@tomato/db";
+import { type Turn, takeTurn } from "./ab-test.ts";
 import type { RankedProvider } from "./providers.ts";
 
 /** A provider, and why it has its place in line. */
 export type Choice = { provider: RankedProvider; reason: string };
 
-/** Decides who answers, and who takes over if that fails. */
+/**
+ * Decides who answers, and who takes over if that fails. The `user` only matters if the route has an
+ * A/B test running.
+ */
 export function chooseProviders(
   model: string,
-  routes: Routes,
+  { routes, abTests }: { routes: Routes; abTests: AbTests },
   providers: RankedProvider[],
   speeds: Speeds,
-): { route?: string; line: Choice[] } {
+  user = "",
+): { route?: string; line: Choice[]; turn?: Turn } {
   // Before the names of models, so that a route is never ignored without a word.
   const route = routes.has(model) ? model : "default";
   const policy = routes.get(route) ?? "cheapest";
@@ -18,12 +23,16 @@ export function chooseProviders(
   const ranked = providers.toSorted((a, b) => cost(a, speeds) - cost(b, speeds));
 
   const named = route === model ? undefined : providers.find((one) => one.model === model);
-  const line = named ? [named, ...ranked.filter((one) => one !== named)] : ranked;
+  const test = named ? undefined : abTests.get(route);
+  const turn = test && takeTurn(test, user);
+  // If we don't have its model, the policy decides, and the test counts that as the work of another.
+  const first = named ?? providers.find((one) => one.model === turn?.model);
+  const line = first ? [first, ...ranked.filter((one) => one !== first)] : ranked;
   return {
-    route: named ? undefined : route,
+    ...{ route: named ? undefined : route, turn },
     line: line.map((provider, place) => ({
       provider,
-      reason: place > 0 ? "fallback" : named ? "named" : policy,
+      reason: place > 0 ? "fallback" : named ? "named" : first ? "A/B test" : policy,
     })),
   };
 }

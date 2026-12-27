@@ -79,6 +79,27 @@ All gateways share the breakers through Redis. In a trace, `attempts` also lists
 
 **Try it:** the header `X-Tomato-Chaos: fail-provider=openai` makes us treat OpenAI as failing for that request. `fail-provider=openai,gemini,claude` fails them all, and gives a 503. Such failures open breakers for your team alone.
 
+### A/B tests
+
+Which model is better for your users? Split a route between two of them, and compare what happens with real requests:
+
+```sh
+curl localhost:3000/api/ab-tests -H "Authorization: Bearer <api_key>" \
+  -d '{"route": "support-chat", "model_a": "gpt-6-luna", "model_b": "claude-haiku-5-5", "percent_b": 20}'
+curl localhost:3000/api/ab-tests -H "Authorization: Bearer <api_key>"
+curl -X POST localhost:3000/api/ab-tests/<id>/end -H "Authorization: Bearer <api_key>"
+```
+
+The second call shows for each of the two models how many requests it got, how many it answered, how long that took (p50 and p95), and what an answer cost. The [dashboard](#dashboard) shows the same.
+
+- **A user always gets the same model.** Send OpenAI's field `user` with any name you have for them. We use it for this choice only, and don't store it or pass it on. Without it, we go by the [conversation](#try-it) in `X-Tomato-Session`, and without that by chance.
+- **An answer of another provider counts apart,** under `fell_back`. It would make the model look better or worse than it is.
+- **The route serves no saved answers** while the test runs, because they could be from the other model.
+- **Few answers say little.** With fewer than about a hundred for each model, a difference can be chance.
+- After the end, the route prefers what it did before. The numbers stay for 90 days.
+
+An [eval](#compare-prompts-and-models) tells you before a change which answers are right. An A/B test tells you afterwards how a model does with real traffic.
+
 ## Prompts
 
 Keep a prompt here instead of in your code. Then you can change it without a release, and every trace says which version was used.
@@ -195,7 +216,7 @@ A request can be seen for 90 days. What was spent is kept.
 |---|---|
 | Settings | Budgets in rupees and tokens, blocked topics, and how long and how freely saved answers are served |
 | Keys | Make a key for each service, limit its requests per minute, or take it back. A key is shown only once |
-| Routes | Choose what each [route](#who-answers) prefers |
+| Routes | Choose what each [route](#who-answers) prefers, and split one between two models in an [A/B test](#ab-tests) |
 | Prompts | Write a new version, read the old ones, make one live, and see who did that before |
 | Evals | [Compare](#compare-prompts-and-models) versions and models, and read what each of them answered |
 

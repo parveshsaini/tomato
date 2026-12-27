@@ -48,6 +48,8 @@ export type ChatOptions = {
   timeLimits?: TimeLimits;
 };
 
+const noRoutes = { routes: new Map(), abTests: new Map() };
+
 // Room for about two million tokens of English.
 const bodyLimit = 10 * 1024 * 1024;
 
@@ -68,12 +70,17 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
     async (request, reply) => {
       const { trace, team } = request;
       trace.session = readSession(request.headers["x-tomato-session"]);
+      // The name can be an email address. It chooses the side in an A/B test, and goes nowhere else.
+      const { user, ...asked } = parse(request.body);
       // From here on, nobody sees what the caller really sent. If this fails, the request ends.
-      const body = redact(await addPrompt(parse(request.body), { db, team, trace }));
+      const body = redact(await addPrompt(asked, { db, team, trace }));
       traceModelName(trace, body.model);
       trace.stream = body.stream ?? false;
       const jsonCheck = readJsonCheck(body);
-      const { route, line } = chooseProviders(body.model, team.routes, providers, speeds);
+      const { route, line, turn } = chooseProviders(
+        ...([body.model, team, providers, speeds] as const),
+        user || trace.session || request.id,
+      );
       // Whoever compares models wants no stand-in.
       if (/\boff\b/i.test(String(request.headers["x-tomato-fallback"]))) line.splice(1);
       trace.route = route;
@@ -86,7 +93,7 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
       const topicCheck = topics.length > 0 && {
         request: askAboutTopics(body, topics),
         // Always the cheapest first. What the team prefers is for its answers.
-        line: chooseProviders("", new Map(), providers, speeds).line,
+        line: chooseProviders("", noRoutes, providers, speeds).line,
       };
 
       const hold = holdFor(topicCheck ? [topicCheck, main] : [main], chaos, usdToInr);
@@ -124,8 +131,13 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
           }
         }
 
+        // Only now, because a request that was stopped before says nothing about a model.
+        if (turn) Object.assign(trace, { abTest: turn.id, abOption: turn.option });
+
         // After the topic check, so that a team's list also holds for what was answered before it.
-        const key = team.cacheTtlSeconds > 0 && readKey(body, { route, line, chaos }, cacheHeader);
+        // Not in an A/B test. A saved answer could be from the other model.
+        const mayUseCache = team.cacheTtlSeconds > 0 && !turn;
+        const key = mayUseCache && readKey(body, { route, line, chaos }, cacheHeader);
         const lookup = key ? await cache.find(team, key) : undefined;
         const saved = lookup?.saved;
         trace.cache = lookup?.how ?? "skip";
