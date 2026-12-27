@@ -46,11 +46,13 @@ services:
       start_interval: 1s
     mem_limit: 256m
 
-  gateway:
+  # There are two, so that one answers while the other restarts.
+  gateway: &gateway
     <<: *service
     command: [node, apps/gateway/src/main.ts]
-    environment:
+    environment: &gateway-settings
       <<: [*database, *redis]
+      PORT: 4000
       # A name without a value is passed on from /etc/tomato.env, if it is there. While the address
       # of the fake LLM is, the gateway uses that. Otherwise it needs all three keys.
       MOCK_PROVIDER_URL:
@@ -69,6 +71,15 @@ services:
     # Lets open streams finish. Docker waits only 10 seconds by default.
     stop_grace_period: 1m
     mem_limit: 768m
+
+  gateway-2:
+    <<: *gateway
+    environment:
+      <<: *gateway-settings
+      PORT: 4002
+    healthcheck:
+      <<: *health
+      test: node --eval 'if (!(await fetch("http://127.0.0.1:4002/health")).ok) throw "unhealthy"'
 
   control-plane:
     <<: *service
