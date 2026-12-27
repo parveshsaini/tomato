@@ -186,6 +186,17 @@ A request can be seen for 90 days. What was spent is kept.
 
 Every change counts from the next request on. Teams that were made through the test endpoint aren't listed.
 
+**Ask an AI assistant:** "Which team spent the most yesterday?" The tab Assistant shows the command that connects Claude Code. Any other assistant that knows [MCP](https://modelcontextprotocol.io) needs the address `/mcp` and the token from there.
+
+| Tool | Answers |
+|---|---|
+| `read_numbers` | Everything on the dashboard, for a time and a team |
+| `list_teams` | Budgets, and what each team has spent this month |
+| `list_requests` | Single requests, such as the failed ones of today |
+| `read_request` | Who was asked for one request, in which order, and what went wrong |
+
+It uses the same queries as the dashboard, so the numbers agree. It can only read, and never sees what was said. A new admin password ends the token.
+
 **The password** is the setting `ADMIN_PASSWORD`, at least 16 characters. Without one the dashboard is off. A login lasts 12 hours, and a new password ends all of them.
 
 ## Limits and budgets

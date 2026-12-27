@@ -156,3 +156,7 @@
 | An admin acts for a team through the same addresses as the team, by naming it in `X-Tomato-Team` | A second set of addresses for the admins | Each rule, such as what a prompt may hold, exists once. The header counts only with an admin's login |
 | Taking a key back deletes its row | Marking it as revoked | The gateway already refuses a key it can't find, so there is nothing to forget. No trace refers to a key |
 | An admin can't see or delete the key of a running eval | Listing it with the others | It belongs to the run, and goes away with it |
+| The MCP server is a part of the control plane | A service of its own | It asks the same questions as the dashboard, so it uses the same code. The two can't give different numbers |
+| Its token follows from the admin password, and can only read | A setting of its own, or the password | One secret less to keep. If an assistant leaks the token, nobody can change anything with it |
+| It leaves out the model name that a caller asked for | Everything that a trace holds | That is the only text that a caller chooses freely. It could hold instructions for the assistant |
+| It shows the 20 teams that spent the most, and says how many are missing | All of them | Hundreds of test teams would fill the assistant's memory |
