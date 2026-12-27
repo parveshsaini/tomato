@@ -139,3 +139,10 @@
 | The agent answers a message in at most 8 steps, and then hands it to a human | No limit | A model that calls tools forever would spend the whole budget |
 | The agent saves the first version of its prompt itself, if the registry has none | Doing it by hand | It works on a new server at once. From then on only the registry counts |
 | The control plane makes the agent's team from a key in the settings | Making it by hand after the first start | The agent needs its key when it starts, and nobody can make a team before that |
+| Evals compare answers by code: which tool was called, or which words are in the text | A model as the judge | The same answer always gets the same mark, for free, and nobody has to check the judge |
+| An eval looks at what the model does next, with everything before it given | Letting the whole agent run | One request for each case, so 38 cases, two prompts and two models take about a minute. The tests of the refund agent cover whole chats |
+| Several answers can be accepted for a case | One right answer | If the code refuses an old order anyway, asking for the refund is as good as saying no |
+| The eval runner asks through the gateway, with the header `X-Tomato-Fallback: off` | Calling the providers itself | It measures what callers get, with the same prompts, costs and traces. An answer of a stand-in would count for the wrong model |
+| For each run, the eval runner makes a key for the team, and deletes it afterwards | A team of its own | It gets the team's prompts, and the team pays. We can't use the team's own key, because we only store its hash |
+| Runs wait in Postgres, and a runner claims one for a minute at a time | A queue in Redis | The run is a row there anyway. If a runner dies, another one takes over, and asks only what has no answer yet |
+| Accuracy leaves out cases that got no answer, and the table counts them | Counting them as wrong | An outage would look like a bad prompt |
