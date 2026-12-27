@@ -1,9 +1,9 @@
-import { type Database, policies, saveRoute } from "@tomato/db";
+import { policies, saveRoute } from "@tomato/db";
 import { readAnyBodyAsJson } from "@tomato/shared/json-body";
 import type { FastifyPluginCallback } from "fastify";
 import { prettifyError, z } from "zod";
 import { safeName } from "./input.ts";
-import { refusal, requireTeam } from "./team.ts";
+import { type Options, refusal, requireTeam } from "./team.ts";
 
 // The gateway reads all of a team's routes with every request.
 const maxRoutes = 50;
@@ -15,17 +15,18 @@ const route = z.object({
 });
 
 /** Lets a team choose what each of its routes prefers. Callers use a route's name as the model. */
-export const routes: FastifyPluginCallback<{ db: Database }> = (app, { db }, done) => {
+export const routes: FastifyPluginCallback<Options> = (app, options, done) => {
+  const { db } = options;
   readAnyBodyAsJson(app);
 
   app.get("/api/routes", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const all = new Map([["default", "cheapest"], ...team.routes]);
     return { routes: Array.from(all, ([name, policy]) => ({ name, policy })) };
   });
 
   app.put<{ Params: { name: string } }>("/api/routes/:name", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { success, data, error } = route.safeParse({
       ...Object(request.body),
       name: request.params.name,

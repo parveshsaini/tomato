@@ -7,6 +7,7 @@ import { evals } from "./evals.ts";
 import { page } from "./page.ts";
 import { prompts } from "./prompts.ts";
 import { routes } from "./routes.ts";
+import { teams } from "./teams.ts";
 import { traces } from "./traces.ts";
 import { usage } from "./usage.ts";
 
@@ -20,7 +21,7 @@ type Options = {
 };
 
 export function createControlPlane({ db, logger = false, ...options }: Options) {
-  const { evalHooksEnabled, adminPassword } = options;
+  const { evalHooksEnabled, adminPassword: password } = options;
   const app = fastify({ logger: logger && cleanLog });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
@@ -34,12 +35,13 @@ export function createControlPlane({ db, logger = false, ...options }: Options) 
   app.get("/health", () => ({ status: "ok" }));
 
   app.register(page);
-  app.register(admin, { db, password: adminPassword });
-  app.register(traces, { db });
-  app.register(routes, { db });
-  app.register(prompts, { db });
-  app.register(evals, { db });
-  app.register(usage, { db });
+  app.register(admin, { db, password });
+  app.register(teams, { db, password });
+  app.register(traces, { db, password });
+  app.register(routes, { db, password });
+  app.register(prompts, { db, password });
+  app.register(evals, { db, password });
+  app.register(usage, { db, password });
   if (evalHooksEnabled) app.register(evalHooks, { db });
   return app;
 }

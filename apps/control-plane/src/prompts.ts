@@ -1,16 +1,10 @@
-import {
-  type Database,
-  listPrompts,
-  promotePrompt,
-  readPrompt,
-  savePromptVersion,
-} from "@tomato/db";
+import { listPrompts, promotePrompt, readPrompt, savePromptVersion } from "@tomato/db";
 import { readAnyBodyAsJson } from "@tomato/shared/json-body";
 import { brokenPlace, variablesIn } from "@tomato/shared/prompt";
 import type { FastifyPluginCallback } from "fastify";
 import { prettifyError, z } from "zod";
 import { safeName, safeText } from "./input.ts";
-import { refusal, requireTeam } from "./team.ts";
+import { type Options, refusal, requireTeam } from "./team.ts";
 
 const newVersion = z.object({
   name: safeName,
@@ -31,16 +25,17 @@ const newPromotion = z.object({
 type Named = { Params: { name: string } };
 
 /** Lets a team keep its prompts in versions, and choose which one is live. */
-export const prompts: FastifyPluginCallback<{ db: Database }> = (app, { db }, done) => {
+export const prompts: FastifyPluginCallback<Options> = (app, options, done) => {
+  const { db } = options;
   readAnyBodyAsJson(app);
 
   app.get("/api/prompts", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     return { prompts: await listPrompts(db, team.id) };
   });
 
   app.get<Named>("/api/prompts/:name", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { success, data: name } = safeName.safeParse(request.params.name);
     const { versions, promotions } = success
       ? await readPrompt(db, team.id, name)
@@ -59,7 +54,7 @@ export const prompts: FastifyPluginCallback<{ db: Database }> = (app, { db }, do
   });
 
   app.post<Named>("/api/prompts/:name/versions", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { name, text } = read(newVersion, request);
     const { version } = await savePromptVersion(db, { teamId: team.id, name, text });
     return { name, version, variables: variablesIn(text) };
@@ -67,7 +62,7 @@ export const prompts: FastifyPluginCallback<{ db: Database }> = (app, { db }, do
 
   // Also the way back: promoting an old version makes it live again.
   app.post<Named>("/api/prompts/:name/promotions", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { name, version, by } = read(newPromotion, request);
     const added = await promotePrompt(db, { teamId: team.id, name, version, promotedBy: by });
     if (!added) throw refusal(404, `Your team's prompt "${name}" has no version ${version}`);

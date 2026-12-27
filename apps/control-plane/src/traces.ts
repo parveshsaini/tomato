@@ -1,20 +1,21 @@
-import { type Database, findTrace, listSession } from "@tomato/db";
+import { findTrace, listSession } from "@tomato/db";
 import { toRupees } from "@tomato/shared/money";
 import type { FastifyPluginCallback } from "fastify";
 import { z } from "zod";
-import { refusal, requireTeam } from "./team.ts";
+import { type Options, refusal, requireTeam } from "./team.ts";
 
 /** Shows a team what happened to its requests. */
-export const traces: FastifyPluginCallback<{ db: Database }> = (app, { db }, done) => {
+export const traces: FastifyPluginCallback<Options> = (app, options, done) => {
+  const { db } = options;
   app.get<{ Querystring: { session?: unknown } }>("/api/traces", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { success, data: session } = z.uuid().safeParse(request.query.session);
     if (!success) throw refusal(400, "Say which session, as in `/api/traces?session=<uuid>`");
     return { traces: (await listSession(db, team.id, session)).map(show) };
   });
 
   app.get<{ Params: { id: string } }>("/api/traces/:id", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
 
     // Both the ID in the reply and the one in its header work.
     const { success, data: id } = z.uuid().safeParse(request.params.id.replace("chatcmpl-", ""));

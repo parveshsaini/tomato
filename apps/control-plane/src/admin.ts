@@ -1,42 +1,12 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import {
-  type Database,
-  findAnyTrace,
-  listTeams,
-  listTraces,
-  outcomes,
-  readStats,
-  type Stats,
-} from "@tomato/db";
+import { findAnyTrace, listTraces, outcomes, readStats, type Stats } from "@tomato/db";
 import { readAnyBodyAsJson } from "@tomato/shared/json-body";
 import { toRupees } from "@tomato/shared/money";
-import type { FastifyPluginCallback, FastifyRequest } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import { z } from "zod";
+import { cookie, hours, isAdmin, same, sign } from "./login.ts";
 import { periodNames, periods, readPeriod } from "./periods.ts";
-import { refusal } from "./team.ts";
+import { type Options, refusal } from "./team.ts";
 import { show } from "./traces.ts";
-
-const cookie = "tomato_admin";
-
-/** How long a login lasts. */
-const hours = 12;
-
-const hash = (text: string) => createHash("sha256").update(text).digest();
-
-/** Compares without telling by its speed how much was right. */
-const same = (a: string, b: string) => timingSafeEqual(hash(a), hash(b));
-
-/** Signed with the password itself. So a new password ends every login, and there is one secret. */
-const sign = (password: string, until: number) =>
-  createHmac("sha256", hash(password)).update(`admin until ${until}`).digest("base64url");
-
-/** Whether the request comes from someone who logged in with the password. */
-export function isAdmin(request: FastifyRequest, password: string | undefined) {
-  if (!password) return false;
-  const [, until = "", signature = ""] =
-    new RegExp(`(?:^|;\\s*)${cookie}=(\\d+)\\.([\\w-]+)`).exec(request.headers.cookie ?? "") ?? [];
-  return Number(until) > Date.now() && same(signature, sign(password, Number(until)));
-}
 
 const wantedStats = z.object({
   period: z.enum(periodNames).default("today"),
@@ -51,8 +21,6 @@ const wantedTraces = wantedStats.extend({
 });
 
 const pageLength = 50;
-
-type Options = { db: Database; password: string | undefined };
 
 /** What only the people who run Tomato see: all teams together. */
 export const admin: FastifyPluginCallback<Options> = (app, { db, password }, done) => {
@@ -81,8 +49,6 @@ export const admin: FastifyPluginCallback<Options> = (app, { db, password }, don
     guarded.addHook("onRequest", async (request) => {
       if (!isAdmin(request, password)) throw refusal(401, "Log in first");
     });
-
-    guarded.get("/api/admin/teams", async () => ({ teams: await listTeams(db) }));
 
     guarded.get("/api/admin/stats", async (request) => {
       const { period, team } = read(wantedStats, request.query);
