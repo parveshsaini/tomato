@@ -2,7 +2,7 @@
 
 The LLM gateway for Tomato's 40 product teams. It is OpenAI-compatible, and comes with a refund agent that runs on it.
 
-**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. A question that was answered before gets the saved answer, also in other words. Teams keep their prompts in versions, and can change which one is live without a release. Evals that compare those versions come next.
+**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. A question that was answered before gets the saved answer, also in other words. Teams keep their prompts in versions, and can change which one is live without a release. Evals compare those versions, and a dashboard shows how fast, how reliable and how expensive it all is.
 
 ## Try it
 
@@ -31,7 +31,7 @@ The official OpenAI libraries work too. Set the base URL to `http://localhost:30
 curl localhost:3000/api/traces/<id> -H "Authorization: Bearer <api_key>"
 ```
 
-It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because no trace holds that. `prompt` and `prompt_version` say which of your [prompts](#prompts) was used, and `cache` whether the answer was [a saved one](#saved-answers). A new request takes about a second to appear.
+It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because no trace holds that. `prompt` and `prompt_version` say which of your [prompts](#prompts) was used, and `cache` whether the answer was [a saved one](#saved-answers). A new request takes about a second to appear, and can be looked up for 90 days.
 
 **A whole conversation:** send the same UUID as `X-Tomato-Session` with each of its requests. Then you can get their traces together, oldest first:
 
@@ -154,6 +154,27 @@ It works on the run in the background. `GET /api/evals/<id>` shows, for each ver
 - **A run uses your team's budget** and your team's prompts, like any other request.
 - **Few cases say little.** With 30, a single answer moves the result by 3 points.
 - A dataset has versions that never change, like a prompt. A run can have up to 1,000 answers, and a team up to three runs at a time.
+
+## Dashboard
+
+Open http://localhost:3000 and log in with the password that `pnpm dev` prints. For a time and a team that you choose, it shows:
+
+- the number of requests, and how many failed, were refused, came from [saved answers](#saved-answers) or were rescued by another provider
+- the time for an answer: half are faster than p50, and 95% are faster than p95
+- what it cost, over time and for each team and model
+
+**Requests** lists every request and what came of it. Open one to see who was asked, in which order, why, and for how long. What was said is never there, because we don't record it.
+
+| Number | How we get it |
+|---|---|
+| p50 and p95 | From the requests themselves, only those that a model answered. Saved answers would make the models look faster than they are |
+| Error rate | Failures on our side, a 5xx. A request that we refuse, for example because the budget is used up, isn't an error |
+| Spent | From the ledger that the budgets use, not from the traces |
+| A day | Begins at midnight in India |
+
+A request can be seen for 90 days. What was spent is kept.
+
+**The password** is the setting `ADMIN_PASSWORD`, at least 16 characters. Without one the dashboard is off. A login lasts 12 hours, and a new password ends all of them.
 
 ## Limits and budgets
 
@@ -367,7 +388,7 @@ ssh root@<server> 'cd /srv/tomato && image=ghcr.io/parveshsaini/tomato/services:
   docker build --target services --tag $image . && docker build --target embedder --tag $image-embedder . && deploy/start.sh'
 ```
 
-The settings are in `/etc/tomato.env` on the server. Run `deploy/start.sh` again after changing them. A new server has the test endpoints off, and answers with the fake LLM. For real answers, put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in the place of `MOCK_PROVIDER_URL`.
+The settings are in `/etc/tomato.env` on the server, with a password for the [dashboard](#dashboard). Run `deploy/start.sh` again after changing them. A new server has the test endpoints off, and answers with the fake LLM. For real answers, put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in the place of `MOCK_PROVIDER_URL`.
 
 ## Why it is built this way
 
