@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { type AddressInfo, connect, createServer, type Socket } from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createTestQueue } from "./testing.ts";
 import { openTraceQueue, type Trace } from "./trace-queue.ts";
@@ -85,13 +86,15 @@ test("while Redis is away, keeps the first thousand and counts the rest", async 
   expect(performance.now() - start).toBeLessThan(200);
 
   await vi.waitFor(() => expect(opened.dropped).toBe(5));
+  // Longer than the 5 seconds after which the client gives up by itself.
+  await sleep(5500);
   await startProxy(toRedis, port);
   await vi.waitFor(
     async () => expect(await waiting()).toEqual(traces.slice(0, 1000).map(({ id }) => id)),
     { timeout: 5000 },
   );
   expect(opened.dropped).toBe(5);
-});
+}, 15_000);
 
 test("has room again once Redis has taken what waited", async () => {
   const opened = open();

@@ -101,8 +101,9 @@ jobs:
           cat deploy/known_hosts >> ~/.ssh/known_hosts
           previous=$($RELEASE "$GITHUB_SHA")
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
+      # What fails twice is broken. Once can be a real model that misspelt a word.
       - name: Test the live site
-        run: pnpm contract https://tomato.parveshsaini.com $AREAS
+        run: pnpm contract https://tomato.parveshsaini.com $AREAS --retry 1
       - name: Go back to the version before
         if: failure() && steps.release.outputs.previous
         run: $RELEASE "${{ steps.release.outputs.previous }}"
