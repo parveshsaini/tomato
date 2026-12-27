@@ -6,7 +6,7 @@ import { prettifyError, z } from "zod";
 import { inMicros, limits, topics } from "./input.ts";
 
 // Missing and null both mean "no limit". Zero means "nothing allowed", so never test for truth.
-const teamSettings = z
+export const teamSettings = z
   .object({
     rpm: limits.rpm.nullish(),
     budget_inr: limits.budget_inr.nullish(),

@@ -8,7 +8,7 @@ import { type Options, refusal, requireTeam } from "./team.ts";
 // The gateway reads all of a team's routes with every request.
 const maxRoutes = 50;
 
-const route = z.object({
+export const route = z.object({
   // The gateway redacts the names that callers send, so it would never find one with personal data.
   name: safeName,
   policy: z.enum(policies),

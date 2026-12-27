@@ -5,5 +5,7 @@ packages:
 # Packages that ask to run a script when installed. esbuild works without it.
 allowBuilds:
   esbuild: false
+  # Comes with swagger-ui-dist, and only reports that it was installed.
+  "@scarf/scarf": false
   # Only fetches libraries for graphics cards.
   onnxruntime-node: false

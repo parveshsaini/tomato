@@ -6,7 +6,7 @@ import { prettifyError, z } from "zod";
 import { safeName, safeText } from "./input.ts";
 import { type Options, refusal, requireTeam } from "./team.ts";
 
-const newVersion = z.object({
+export const newVersion = z.object({
   name: safeName,
   text: safeText.max(50_000).superRefine((text, context) => {
     const broken = brokenPlace(text);
@@ -16,7 +16,7 @@ const newVersion = z.object({
   }),
 });
 
-const newPromotion = z.object({
+export const newPromotion = z.object({
   name: safeName,
   version: z.int32().positive(),
   by: safeText.max(100).trim(),

@@ -31,7 +31,7 @@ const some = <T>(one: z.ZodType<T>) =>
     .max(10)
     .transform((all) => [...new Set(all)]);
 
-const newRun = z.object({
+export const newRun = z.object({
   dataset: safeName,
   /** The newest, if it is missing. */
   dataset_version: z.int32().positive().optional(),

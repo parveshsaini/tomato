@@ -2,7 +2,7 @@
 
 The LLM gateway for Tomato's 40 product teams. It is OpenAI-compatible, and comes with a refund agent that runs on it.
 
-**Live** at https://tomato.parveshsaini.com, with OpenAI, Gemini and Claude behind it.
+**Live** at https://tomato.parveshsaini.com, with OpenAI, Gemini and Claude behind it. Try every address in your browser at [/docs](https://tomato.parveshsaini.com/docs).
 
 | What teams get | |
 |---|---|
@@ -68,6 +68,8 @@ curl -X POST localhost:3000/api/eval/team
 curl localhost:3000/v1/chat/completions -H "Authorization: Bearer <api_key>" \
   -d '{"model": "auto", "stream": true, "messages": [{"role": "user", "content": "Hello"}]}'
 ```
+
+**In the browser:** http://localhost:3000/docs is a Swagger page with every address, and examples that work from top to bottom. Tools can read the same as OpenAPI from `/openapi.json`.
 
 The official OpenAI libraries work too. Set the base URL to `http://localhost:3000/v1`. The key is shown only once, because we store just its hash.
 

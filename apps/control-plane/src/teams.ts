@@ -19,14 +19,14 @@ import { findNamedTeam, type Options, refusal } from "./team.ts";
 
 const label = safeText.max(60).trim();
 
-const newTeam = z.object({
+export const newTeam = z.object({
   name: label,
   rpm: limits.rpm.nullish(),
   budget_inr: limits.budget_inr.nullish(),
   budget_tokens: limits.budget_tokens.nullish(),
 });
 
-const teamChange = z.object({
+export const teamChange = z.object({
   name: label.optional(),
   budget_inr: limits.budget_inr.nullable().optional(),
   budget_tokens: limits.budget_tokens.nullable().optional(),
@@ -36,7 +36,9 @@ const teamChange = z.object({
   cache_ttl_seconds: z.int().min(0).max(86_400).optional(),
 });
 
-const newKey = z.object({ name: label, rpm: limits.rpm.nullish() });
+export const newKey = z.object({ name: label, rpm: limits.rpm.nullish() });
+
+export const keyChange = z.object({ rpm: limits.rpm.nullable() });
 
 type OneTeam = { Params: { id: string } };
 type OneKey = { Params: { id: string; key: string } };
@@ -115,7 +117,7 @@ export const teams: FastifyPluginCallback<Options> = (app, { db, password }, don
 
   app.patch<OneKey>("/api/admin/teams/:id/keys/:key", async (request) => {
     const { teamId, id } = await readKeyPlace(request.params);
-    const { rpm } = read(z.object({ rpm: limits.rpm.nullable() }), request.body);
+    const { rpm } = read(keyChange, request.body);
     if (!(await changeKey(db, { teamId, id, requestsPerMinute: rpm }))) throw noSuchKey();
     return { ok: true };
   });
