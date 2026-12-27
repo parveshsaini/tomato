@@ -25,6 +25,8 @@ export const teams = pgTable(
   "teams",
   {
     id: uuid().primaryKey().defaultRandom(),
+    /** For people. Null for teams that the test endpoint made. */
+    name: text(),
     /** Millionths of a rupee, so that money is always a whole number. */
     budgetMicroInr: bigint("budget_micro_inr", { mode: "number" }),
     /** Like the one in money, for a month. */
@@ -227,6 +229,8 @@ export const traces = pgTable(
   },
   (table) => [
     index("traces_team_started_at").on(table.teamId, table.startedAt),
+    // For the dashboard, which looks at all teams together.
+    index("traces_started_at").on(table.startedAt),
     index("traces_session").on(table.session),
   ],
 );
@@ -258,6 +262,7 @@ export const usageLedger = pgTable(
     // So that nothing is billed twice.
     primaryKey({ columns: [table.requestId, table.attempt] }),
     index("usage_ledger_team_started_at").on(table.teamId, table.startedAt),
+    index("usage_ledger_started_at").on(table.startedAt),
   ],
 );
 

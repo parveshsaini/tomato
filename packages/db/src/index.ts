@@ -29,13 +29,25 @@ export {
   savePromptVersion,
 } from "./prompts.ts";
 export { type Policy, policies } from "./schema.ts";
+export { type Filter, readStats, type Stats } from "./stats.ts";
 export {
   createKey,
   createTeam,
   ensureTeam,
   findTeam,
+  listTeams,
   type Routes,
   saveRoute,
   type Team,
 } from "./teams.ts";
-export { countCacheResults, findTrace, listSession, saveTraces } from "./traces.ts";
+export {
+  countCacheResults,
+  deleteOldTraces,
+  findAnyTrace,
+  findTrace,
+  listSession,
+  listTraces,
+  type Outcome,
+  outcomes,
+  saveTraces,
+} from "./traces.ts";
