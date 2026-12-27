@@ -13,6 +13,7 @@ The platform is being built in small pull requests. Look in `apps/` and `package
 | `pnpm dev` | Run every service on http://localhost:3000, with the fake LLM. `pnpm dev real` uses the real ones and costs money |
 | `pnpm check` | Lint, types, secret scan and tests. CI runs the same command |
 | `pnpm contract <url>` | Test any deployment from outside and print a score per area. `local` instead of a URL tests this repo, and `real` does so with paid models |
+| `pnpm load <url>` | Keep 50 streams going and print what the gateway adds to each request |
 | `pnpm score-cache` | Print how many wrong answers the cache would serve at each threshold. Free |
 | `pnpm fix` | Correct formatting |
 | `pnpm vitest run <path>` | Run one test file |
@@ -89,5 +90,6 @@ Workflows in `.claude/skills/`. Agents that don't load skills can read them as p
 - `implement-change`: from a requirement to tested code
 - `write-contract-test`: a test that works against any URL
 - `add-provider`: connect another LLM provider, or change a model
+- `load-test`: put it under load, and practise the failure of one part
 - `deploy`: release, check and roll back the live site, or add a setting to it
 - `open-pull-request`: from finished work to a pull request ready for review

@@ -160,3 +160,8 @@
 | Its token follows from the admin password, and can only read | A setting of its own, or the password | One secret less to keep. If an assistant leaks the token, nobody can change anything with it |
 | It leaves out the model name that a caller asked for | Everything that a trace holds | That is the only text that a caller chooses freely. It could hold instructions for the assistant |
 | It shows the 20 teams that spent the most, and says how many are missing | All of them | Hundreds of test teams would fill the assistant's memory |
+| Two gateways on one server, restarted one after the other | One | New requests waited up to 13 seconds in a release, until the last stream was finished |
+| The gateway asks Postgres for the team with every request, and uses what it remembers only while Postgres is away | Remembering teams for a minute | A key that is taken back or a new budget counts at once. That question takes about a millisecond. In an outage, a key that was just taken back can work for up to an hour more |
+| Our own `inTransaction` | The library's `transaction` | That one never gives a connection back if its first step fails. After ten such failures, a service would stand still until its next restart |
+| The load test measures what the gateway adds, from its traces | Comparing the times that callers see | The network and the provider would hide 16 milliseconds |
+| CI does a release under load with every pull request | Trying it by hand now and then | A broken stream shows up before the merge, and not at a customer |

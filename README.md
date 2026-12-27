@@ -372,6 +372,37 @@ Add `--model claude-haiku-5-5` to choose which model answers.
 
 **How providers really behave:** some tests replay answers that each of them once gave, from [recordings](apps/gateway/recordings). After changing a model or what we send, record them again with `pnpm --filter @tomato/gateway record`. That needs all three keys too, and costs less than a cent. To add another provider, follow [this guide](.claude/skills/add-provider/SKILL.md).
 
+## Load
+
+```sh
+pnpm load http://localhost:3000 --streams 50 --seconds 30
+```
+
+This keeps 50 streams going, each with about a second between its requests, as people do. It prints what the gateway adds to each one: the time from the request's arrival to the first word, less the time that we waited for the provider. It stops if real models answer, unless you add `--paid`.
+
+On one laptop, with two gateways, every other service, the fake LLM and the callers:
+
+| Streams | Requests a second | Added by the gateway, p50 | p95 | Failed |
+|---|---|---|---|---|
+| **50** | **34** | **16 ms** | **27 ms** | **0** |
+| 100 | 64 | 17 ms | 34 ms | 0 |
+| 200 | 131 | 41 ms | 123 ms | 0 |
+| 400 | 226 | 138 ms | 342 ms | 0 |
+
+Each request is a new question, so it includes a full search for a [saved answer](#saved-answers). **The first thing to give way is that search,** at about 130 requests a second. One embedder can't keep up, so more questions are misses. Nothing fails.
+
+**When a part of Tomato is away,** requests go on. We took each part away for five seconds, with 50 streams running:
+
+| Away | Failed | What callers notice |
+|---|---|---|
+| Redis | 0 of 447 | Nothing. Limits aren't checked, except those of 0. If Redis hangs instead, each request takes half a second longer |
+| Postgres | 0 of 434 | Nothing, for teams that sent a request in the last hour. Others get a 503, and so do requests with a [prompt](#prompts). If Postgres hangs instead, each request takes a second longer |
+| Embedder | 0 of 443 | Nothing. A question in other words is a miss |
+| Trace worker | 0 of 446 | Nothing. Traces wait in Redis and appear later |
+| One of the two gateways, killed | 3 of 444 | The streams that it was just sending break off |
+
+No cost was lost: afterwards, every answer that cost something was in the ledger. In a release, no stream breaks either, because the gateways restart one after the other. CI checks that with every pull request.
+
 ## Run one service alone
 
 `pnpm dev` runs these together. To work on one, start it with `pnpm --filter @tomato/<name> start`. Set `PORT` to use another port.
