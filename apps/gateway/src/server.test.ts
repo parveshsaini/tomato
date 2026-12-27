@@ -104,6 +104,7 @@ type Options = {
   timeLimit?: number;
   logger?: boolean;
   limits?: Pick<Limits, "admit">;
+  noticeMs?: number;
 };
 
 const fake = (url: string, model = "fake-1") => ({
@@ -1958,6 +1959,21 @@ test("the health check needs no key, and answers without Postgres or a provider"
   const gateway = await startGateway(await closedAddress(), { db });
 
   expect((await fetch(`${gateway}/health`)).status).toBe(200);
+});
+
+test("a restart is announced first, and until it begins, requests are answered", async () => {
+  const provider = await startProvider(createMockProvider(providerKey));
+  const app = createTestGateway(provider, { noticeMs: 500 });
+  const gateway = await app.listen({ port: 0, host: "127.0.0.1" });
+  expect((await fetch(`${gateway}/health`)).status).toBe(200);
+
+  const closed = app.close();
+  // The proxy asks this, and then sends new requests to the other gateway.
+  await vi.waitFor(async () => expect((await fetch(`${gateway}/health`)).status).toBe(503));
+  // Some are on their way before it has asked.
+  expect((await chat(gateway, "hello")).status).toBe(200);
+  await closed;
+  await expect(chat(gateway, "hello")).rejects.toThrow("fetch failed");
 });
 
 test("a restart lets open streams finish, and then doesn't wait around", async () => {

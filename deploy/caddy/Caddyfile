@@ -23,6 +23,10 @@
 		# To the one with fewer open requests. One that can't be reached gets none for a while.
 		lb_policy least_conn
 		fail_duration 5s
+		# A gateway that is about to stop says so here, and still answers for three seconds. Without
+		# this, requests that were just on their way to it got a 502.
+		health_uri /health
+		health_interval 1s
 	}
 	reverse_proxy control-plane:4001 {
 		import service
