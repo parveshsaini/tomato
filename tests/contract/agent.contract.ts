@@ -8,6 +8,7 @@ type Call = {
   status: number;
   model: string;
   provider: string;
+  started_at: string;
   attempts: { error: string | null }[];
 };
 
@@ -50,13 +51,14 @@ async function openChat() {
       const paid = items.filter(({ name, refunded }) => refunded && name !== "Masala dosa");
       return { paid: paid.map(({ name }) => name).sort(), human: handed_over !== null };
     },
-    /** The requests that Tomato recorded, once there are enough of them. */
-    calls: (atLeast: number) =>
+    /** The requests since then that Tomato recorded, once there are enough of them. */
+    calls: (atLeast: number, since = 0) =>
       vi.waitFor(
         async () => {
-          const { calls } = await read(`${id}/calls`);
+          const all: Call[] = (await read(`${id}/calls`)).calls;
+          const calls = all.filter(({ started_at }) => Date.parse(started_at) >= since);
           expect(calls.length).toBeGreaterThanOrEqual(atLeast);
-          return calls as Call[];
+          return calls;
         },
         { timeout: 5000, interval: 200 },
       ),
@@ -83,12 +85,12 @@ test.concurrent("a chat goes on when the provider fails in the middle of it", as
   await write("Hello, what can you do for me?");
   const [first] = await calls(1);
   expect(providers).toContain(first?.provider);
-  const before = (await calls(1)).length;
+  const broken = Date.now();
   const { text } = await write("The gulab jamun was missing from TOM-1042", first?.provider);
   expect(text).toMatch(/\S/);
 
-  const later = (await calls(before + 1)).slice(before);
-  for (const call of later) {
+  // By their start. A trace from before can arrive after it.
+  for (const call of await calls(1, broken)) {
     expect(call.status).toBe(200);
     expect(call.provider).not.toBe(first?.provider);
   }
