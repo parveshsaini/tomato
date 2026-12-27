@@ -78,6 +78,13 @@
       "when": 1798349961400,
       "tag": "0010_create-ab-tests",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798370489283,
+      "tag": "0011_keep-vectors-in-rows",
+      "breakpoints": true
     }
   ]
 }

@@ -411,7 +411,7 @@ Send it twice, then ask "What's the way to cancel my order?". For a new answer, 
 - requests with the chaos header
 - answers that were cut off, refused, or contain personal data
 
-**Both models are small and run on our own server,** in a service called `embedder`. If it is slow or down, a question in other words is a miss, and nothing else changes. With 50 callers at once and 35 requests a second, looking for a saved answer added 6 ms on a laptop.
+**Both models are small and run on our own server,** in a service called `embedder`. If it is slow or down, a question in other words is a miss, and nothing else changes. With 50 callers at once and 35 requests a second, looking for a saved answer added 6 ms on a laptop, and 23 ms on our server.
 
 The answers are in Postgres, with the questions, for an hour. Each team can have another time and threshold, in the [dashboard](#dashboard).
 
@@ -466,16 +466,21 @@ pnpm load http://localhost:3000 --streams 50 --seconds 30
 
 This keeps 50 streams going, each with about a second between its requests, as people do. It prints what the gateway adds to each one: the time from the request's arrival to the first word, less the time that we waited for the provider. It stops if real models answer, unless you add `--paid`.
 
-On one laptop, with two gateways, every other service, the fake LLM and the callers:
+With two gateways, every other service and the fake LLM on one machine:
 
-| Streams | Requests a second | Added by the gateway, p50 | p95 | Failed |
-|---|---|---|---|---|
-| **50** | **34** | **16 ms** | **27 ms** | **0** |
-| 100 | 64 | 17 ms | 34 ms | 0 |
-| 200 | 131 | 41 ms | 123 ms | 0 |
-| 400 | 226 | 138 ms | 342 ms | 0 |
+| Machine | Streams | Requests a second | Added by the gateway, p50 | p95 | Failed |
+|---|---|---|---|---|---|
+| **Laptop** | **50** | **34** | **16 ms** | **27 ms** | **0** |
+| Laptop | 100 | 64 | 17 ms | 34 ms | 0 |
+| Laptop | 200 | 131 | 41 ms | 123 ms | 0 |
+| Laptop | 400 | 226 | 138 ms | 342 ms | 0 |
+| **Server** | **50** | **35** | **29 ms** | **52 ms** | **0** |
+| Server | 100 | 67 | 56 ms | 116 ms | 0 |
+| Server | 50, without looking for saved answers | 35 | 6 ms | 10 ms | 0 |
 
-Each request is a new question, so it includes a full search for a [saved answer](#saved-answers). **The first thing to give way is that search,** at about 130 requests a second. One embedder can't keep up, so more questions are misses. Nothing fails.
+The server has four shared processors, and a copy of everything ran there beside the live site. Its 50 streams are the middle of three runs, in which p95 was 49, 52 and 56 ms. The laptop ran the callers as well.
+
+Each request is a new question, so it includes a full search for a [saved answer](#saved-answers). On the server, that search is most of what the gateway adds. **It is also the first thing to give way,** on the laptop at about 130 requests a second. One embedder can't keep up, so more questions are misses. Nothing fails.
 
 **When a part of Tomato is away,** requests go on. We took each part away for five seconds, with 50 streams running:
 

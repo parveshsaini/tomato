@@ -42,7 +42,7 @@ async function load(name: ModelName) {
   const { weights, tokenizer: vocabulary, tokenizerConfig } = await getFiles(name);
   const tokenizer = new Tokenizer(vocabulary, tokenizerConfig);
   const session = await onnx.InferenceSession.create(weights, {
-    // One processor each. The server has only two, and the gateway needs them more.
+    // One processor each. With two, answers took longer under load, because the gateway needs them.
     intraOpNumThreads: 1,
   });
   const padding = tokenizer.token_to_id("[PAD]") ?? 0;
