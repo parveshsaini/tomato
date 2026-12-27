@@ -39,7 +39,7 @@ afterAll(async () => {
 });
 
 test("every address of the control plane is described, and no other", () => {
-  const forPeopleOrMcp = /^HEAD |^GET \/($|page\/|docs|openapi)| \/mcp$/;
+  const forPeopleOrMcp = /^HEAD |^GET \/($|page\/|playground|openapi)| \/mcp$/;
   const real = routes.filter((name) => !forPeopleOrMcp.test(name));
   const described = operations
     .map(({ name }) => name)

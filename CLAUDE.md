@@ -81,7 +81,7 @@ External tests depend on these exact shapes. Don't change them.
 ## Documentation
 
 - Add a line to [docs/decisions.md](docs/decisions.md) for any choice a reviewer might question.
-- Update the README when a command or setup step changes.
+- Update the README when a command or setup step changes. Keep it short: how a feature works belongs in [docs/guide.md](docs/guide.md), tests, load and deployment in [docs/development.md](docs/development.md), and the design in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Skills
 

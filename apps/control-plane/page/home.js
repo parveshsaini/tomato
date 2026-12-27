@@ -14,7 +14,11 @@ const places = [
     "Refund agent",
     "Tell it what was wrong with an order. Take a provider down, and the chat goes on",
   ],
-  ["/docs", "API in Swagger", "Every address, with examples that work from top to bottom"],
+  [
+    "/playground",
+    "API playground",
+    "Every address in Swagger, with examples that work from top to bottom",
+  ],
   [link("teams"), "Teams", "Keys, budgets, blocked topics, routes, A/B tests, prompts and evals"],
   [
     link("assistant"),

@@ -30,7 +30,7 @@ While `MOCK_PROVIDER_URL` is in `/etc/tomato.env`, the gateway answers with the 
 
 ## What strangers can do
 
-The live site is a demo, open to everyone: `OPEN_DASHBOARD=true` lets every visitor use the dashboard and change any team. Without that line in `/etc/tomato.env`, the dashboard asks for `ADMIN_PASSWORD`. Run `deploy/start.sh` after a change.
+The live site is open to everyone: `OPEN_DASHBOARD=true` lets every visitor use the dashboard and change any team. Without that line in `/etc/tomato.env`, the dashboard asks for `ADMIN_PASSWORD`. Run `deploy/start.sh` after a change.
 
 | Spent through | Limited by |
 |---|---|
