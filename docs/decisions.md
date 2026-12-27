@@ -153,3 +153,6 @@
 | One password for the admins, in the settings | Accounts, or the login of another company | A few people run Tomato, and there is nobody to manage accounts. We don't know who of them did something, so that is the first thing to add for more people |
 | A login is a signed cookie that only our own page can send | A table of sessions | Nothing to store or to clean up. It is signed with the password, so changing that ends every login |
 | The page is plain HTML, CSS and JavaScript, from the control plane | A framework, with an app and a build step of its own | It is a few screens. There is one service less to run, and nothing to keep up to date |
+| An admin acts for a team through the same addresses as the team, by naming it in `X-Tomato-Team` | A second set of addresses for the admins | Each rule, such as what a prompt may hold, exists once. The header counts only with an admin's login |
+| Taking a key back deletes its row | Marking it as revoked | The gateway already refuses a key it can't find, so there is nothing to forget. No trace refers to a key |
+| An admin can't see or delete the key of a running eval | Listing it with the others | It belongs to the run, and goes away with it |

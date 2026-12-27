@@ -117,7 +117,7 @@ The prompt becomes the first message, as instructions. Your own messages follow 
 
 `prompt` isn't part of OpenAI's format, but their libraries can send it. In Python, use `extra_body={"prompt": {...}}`. In JavaScript, add the field like any other.
 
-**Who promoted it** is the name you send in `by`. There are no logins yet, so your API key proves the team and not the person. A name or a prompt with [personal data](#personal-data) in it is refused.
+**Who promoted it** is the name you send in `by`. Your API key proves the team and not the person. A name or a prompt with [personal data](#personal-data) in it is refused.
 
 ## Compare prompts and models
 
@@ -174,6 +174,18 @@ Open http://localhost:3000 and log in with the password that `pnpm dev` prints. 
 
 A request can be seen for 90 days. What was spent is kept.
 
+**Teams** is where you set what each team may do:
+
+| Tab | What you can do there |
+|---|---|
+| Settings | Budgets in rupees and tokens, blocked topics, and how long and how freely saved answers are served |
+| Keys | Make a key for each service, limit its requests per minute, or take it back. A key is shown only once |
+| Routes | Choose what each [route](#who-answers) prefers |
+| Prompts | Write a new version, read the old ones, make one live, and see who did that before |
+| Evals | [Compare](#compare-prompts-and-models) versions and models, and read what each of them answered |
+
+Every change counts from the next request on. Teams that were made through the test endpoint aren't listed.
+
 **The password** is the setting `ADMIN_PASSWORD`, at least 16 characters. Without one the dashboard is off. A login lasts 12 hours, and a new password ends all of them.
 
 ## Limits and budgets
@@ -224,7 +236,7 @@ The answer says `[PHONE]` too. We never put the real number back.
 
 ## Blocked topics
 
-A team can have a list of topics that its assistant must not talk about. For now, only the test endpoint sets it:
+A team can have a list of topics that its assistant must not talk about. Set it in the [dashboard](#dashboard), or for a test team when you create it:
 
 ```sh
 curl -X POST localhost:3000/api/eval/team -d '{"blocked_topics": ["politics", "medical advice"]}'
@@ -304,7 +316,7 @@ Send it twice, then ask "What's the way to cancel my order?". For a new answer, 
 
 **Both models are small and run on our own server,** in a service called `embedder`. If it is slow or down, a question in other words is a miss, and nothing else changes. With 50 callers at once and 35 requests a second, looking for a saved answer added 6 ms on a laptop.
 
-The answers are in Postgres, with the questions, for an hour. A team can have another time and threshold, for now only in the database: `cache_ttl_seconds`, where `0` switches the cache off, and `cache_threshold`.
+The answers are in Postgres, with the questions, for an hour. Each team can have another time and threshold, in the [dashboard](#dashboard).
 
 ## Run the checks
 
