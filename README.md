@@ -2,7 +2,53 @@
 
 The LLM gateway for Tomato's 40 product teams. It is OpenAI-compatible, and comes with a refund agent that runs on it.
 
-**Status:** under construction, and live at https://tomato.parveshsaini.com. The gateway answers chat requests, plain and streamed, with tools, for any team that has a key. It uses OpenAI, Gemini and Claude, and when one fails, another answers. One that keeps failing is left out until it works again. Teams have limits on requests per minute and monthly budgets, and every request leaves a trace with its cost. Phone numbers, email addresses, Aadhaar numbers and PANs are removed before a message reaches any provider, and requests about a topic that a team has blocked are refused. An answer in JSON is checked against the caller's schema. A question that was answered before gets the saved answer, also in other words. Teams keep their prompts in versions, and can change which one is live without a release. Evals compare those versions, and a dashboard shows how fast, how reliable and how expensive it all is.
+**Live** at https://tomato.parveshsaini.com, with OpenAI, Gemini and Claude behind it.
+
+| What teams get | |
+|---|---|
+| One API for three providers, streamed and with tools | [Try it](#try-it) |
+| Another provider answers when one fails, and one that keeps failing is left out | [Who answers](#who-answers) |
+| Two models compared with real requests | [A/B tests](#ab-tests) |
+| Prompts in versions, changed without a release | [Prompts](#prompts) |
+| Versions and models compared on questions with known answers | [Evals](#compare-prompts-and-models) |
+| Times, errors and costs of each team, and the story of each request, also for AI assistants | [Dashboard](#dashboard) |
+| Limits on requests, tokens and rupees | [Limits and budgets](#limits-and-budgets) |
+| No phone number, email address, Aadhaar number or PAN reaches a provider or a log | [Personal data](#personal-data) |
+| Topics that their assistant must not talk about | [Blocked topics](#blocked-topics) |
+| Answers in JSON that match their schema | [Answers in JSON](#answers-in-json) |
+| No second bill for the same question, also in other words | [Saved answers](#saved-answers) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  apps["Apps of the teams"] --> caddy["Caddy"]
+  people["People and AI assistants"] --> caddy
+  caddy -->|"/v1"| gateway["Two gateways"]
+  caddy --> control["Control plane: API, dashboard, MCP"]
+  gateway --> providers["OpenAI, Gemini, Claude"]
+  gateway --> embedder["Embedder: compares questions"]
+  gateway <--> redis[("Redis: limits, breakers, queues")]
+  gateway <--> postgres[("Postgres: teams, prompts, saved answers, traces, costs")]
+  redis --> worker["Trace worker"] --> postgres
+  control <--> postgres
+  runner["Eval runner"] --> gateway
+  runner <--> postgres
+```
+
+**What happens to a request,** in this order:
+
+1. Find the team that the key belongs to.
+2. Put the team's prompt in front, if the request names one, and remove personal data. From here on, nobody sees what the caller really sent.
+3. Choose who is asked, and who takes over if that fails.
+4. Check the limits, and set aside the most that the request could cost.
+5. Let a small model check the topic, if the team has blocked any.
+6. Look for a saved answer.
+7. Ask the providers, one after the other, until one begins to answer. Only then does the caller get the first words.
+8. If the answer has to be JSON, check it, and have it corrected once.
+9. Settle the bill, and send the end of the answer.
+
+**The caller waits for nothing else.** The trace and the cost go into queues in Redis, and a worker moves them to Postgres. Saving the answer for the next caller, the dashboard and the evals all happen later.
 
 ## Try it
 
@@ -177,6 +223,8 @@ It works on the run in the background. `GET /api/evals/<id>` shows, for each ver
 - A dataset has versions that never change, like a prompt. A run can have up to 1,000 answers, and a team up to three runs at a time.
 
 ## Dashboard
+
+![The dashboard with made-up requests: tiles for requests, error rate, p50, p95, spend and saved answers, and charts of requests, times and spend by team.](docs/dashboard.png)
 
 Open http://localhost:3000 and log in with the password that `pnpm dev` prints. For a time and a team that you choose, it shows:
 
@@ -431,7 +479,7 @@ No cost was lost: afterwards, every answer that cost something was in the ledger
 | Name | Port | What it does |
 |---|---|---|
 | `gateway` | 4000 | Answers `/v1/chat/completions`. `/health` says whether it is running. Uses the real providers, unless `MOCK_PROVIDER_URL` is set. Then the fake LLM takes the place of all of them |
-| `control-plane` | 4001 | Creates teams and API keys, for now only through the two test endpoints. Keeps routes, prompts and datasets, and shows traces, usage and eval runs |
+| `control-plane` | 4001 | The [dashboard](#dashboard), the MCP server, and the API for all that isn't a chat: teams, keys, routes, prompts, evals, traces and usage |
 | `trace-worker` | none | Moves traces and costs from their queues in Redis to Postgres. While it is stopped, they wait |
 | `eval-runner` | none | Asks the questions of [eval runs](#compare-prompts-and-models), as a customer of the gateway, which it finds at `TOMATO_URL`. After a restart it goes on where it was |
 | `embedder` | 4020 | Compares questions for the cache, with two models on its own computer. The gateway finds it at `EMBEDDER_URL` |
@@ -448,7 +496,7 @@ No cost was lost: afterwards, every answer that cost something was in the ledger
 Every merge into `main` goes live by itself:
 
 1. CI runs the checks and builds two images: one for the embedder with its models, and one for every other service. It starts them with the server's own Compose file and Caddy settings, and runs the contract tests against them.
-2. The server fetches the images, updates the database and restarts the services. Open streams get a minute to finish, and new requests wait for the new version.
+2. The server fetches the images, updates the database and restarts the services. The two gateways restart one after the other, and open streams get a minute to finish, so callers notice nothing.
 3. The contract tests run against the live address. If one fails, the version before comes back.
 
 Everything runs on one Ubuntu server, from [deploy/compose.yaml](deploy/compose.yaml). Only Caddy can be reached from the internet. It provides HTTPS and passes `/v1/*` to the gateway and the rest to the control plane.
@@ -464,6 +512,17 @@ ssh root@<server> 'cd /srv/tomato && image=ghcr.io/parveshsaini/tomato/services:
 ```
 
 The settings are in `/etc/tomato.env` on the server, with a password for the [dashboard](#dashboard). Run `deploy/start.sh` again after changing them. A new server has the test endpoints off, and answers with the fake LLM. For real answers, put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in the place of `MOCK_PROVIDER_URL`.
+
+## What it can't do
+
+- **It is one server.** If that is down, so is Tomato, and there is no second copy of the database.
+- **Admins share one password,** so nobody can see who changed a budget.
+- **It only takes text.** Images, audio and files are refused, and so are requests for more than one answer.
+- **Personal data is found by its shape.** Names, postal addresses and numbers written as words [get through](#personal-data).
+- **Saved answers find a third of reworded questions,** and in Hinglish only exact repeats. We chose that over [wrong answers](#saved-answers).
+- **While Redis is away, budgets aren't checked.** Each cost is still written down, and counts afterwards.
+- **"Best quality" is an order that we set by hand,** and not a score.
+- **An eval looks at one answer,** and not at a whole conversation.
 
 ## Why it is built this way
 
