@@ -27,7 +27,7 @@ export const traces: FastifyPluginCallback<{ db: Database }> = (app, { db }, don
   done();
 };
 
-function show(trace: NonNullable<Awaited<ReturnType<typeof findTrace>>>) {
+export function show(trace: NonNullable<Awaited<ReturnType<typeof findTrace>>>) {
   return {
     id: trace.id,
     started_at: trace.startedAt,

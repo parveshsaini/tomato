@@ -1,0 +1,515 @@
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f7f4f1, #191614);
+  --card: light-dark(#ffffff, #24201d);
+  --line: light-dark(#e6dfd9, #3a342f);
+  --ink: light-dark(#241d19, #f3ede8);
+  --soft: light-dark(#6d625b, #b1a59c);
+  --brand: light-dark(#c8321f, #f0705c);
+  --on-brand: light-dark(#ffffff, #241d19);
+  --good: light-dark(#1f7a45, #6fce96);
+  --bad: light-dark(#b3261e, #f59a8f);
+  /* Of the charts. Checked for people who see colours differently, on both grounds. */
+  --blue: light-dark(#257de0, #338ced);
+  --orange: light-dark(#f47230, #e76624);
+  --aqua: light-dark(#00b894, #00a888);
+  --violet: light-dark(#6a4ce2, #9887ef);
+  --red: light-dark(#ec4647, #eb6263);
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--soft);
+  text-underline-offset: 0.2em;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.625rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.brand {
+  color: var(--brand);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+nav a {
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a:hover {
+  text-decoration-color: var(--brand);
+}
+
+nav a:hover {
+  color: var(--ink);
+}
+
+nav a[aria-current] {
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+main {
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  transition: opacity 0.15s;
+}
+
+main.loading {
+  opacity: 0.6;
+}
+
+h1 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.note {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+button,
+select,
+input,
+textarea {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.quiet {
+  border-color: var(--line);
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+button.quiet:hover {
+  border-color: var(--brand);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.card {
+  display: block;
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+section.card {
+  margin-top: 1rem;
+}
+
+.charts > .card {
+  margin-top: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.filters .field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field span {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles .card {
+  height: 100%;
+  text-decoration: none;
+}
+
+.tiles a.card:hover {
+  border-color: var(--brand);
+}
+
+.tiles span {
+  display: block;
+}
+
+.tiles .name {
+  font-size: 0.875rem;
+}
+
+.tiles strong {
+  display: block;
+  margin: 0.125rem 0;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.plot {
+  position: relative;
+  height: 190px;
+  margin-top: 0.75rem;
+}
+
+.plot svg {
+  display: block;
+  position: absolute;
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.tick {
+  fill: var(--soft);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cursor {
+  stroke: var(--soft);
+  visibility: hidden;
+}
+
+.reading .cursor {
+  visibility: visible;
+}
+
+.s-blue {
+  --own: var(--blue);
+}
+.s-orange {
+  --own: var(--orange);
+}
+.s-aqua {
+  --own: var(--aqua);
+}
+.s-violet {
+  --own: var(--violet);
+}
+.s-red {
+  --own: var(--red);
+}
+
+.fill {
+  fill: var(--own);
+}
+
+.line {
+  fill: none;
+  stroke: var(--own);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--own);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.key {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  border-radius: 2px;
+  background: var(--own);
+}
+
+.key.lines {
+  width: 0.875rem;
+  height: 2px;
+  vertical-align: middle;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  margin-top: 0.375rem;
+  padding: 0;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip span,
+.tooltip strong {
+  display: block;
+}
+
+.tooltip span {
+  color: var(--soft);
+}
+
+.tooltip b {
+  color: var(--ink);
+}
+
+details {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+summary {
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.short {
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+th.number,
+td.number {
+  padding-right: 0;
+  padding-left: 0.75rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) 1fr max-content;
+  gap: 0.625rem 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.track {
+  display: block;
+  min-width: 5rem;
+}
+
+.bar {
+  display: block;
+  min-width: 2px;
+  height: 0.875rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--own);
+}
+
+.mark.good {
+  color: var(--good);
+}
+
+.mark.bad {
+  color: var(--bad);
+}
+
+.mark.soft {
+  color: var(--soft);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.875rem 1.5rem;
+}
+
+dt {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+code {
+  font-size: 0.8125rem;
+}
+
+.message,
+.login {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin: 15vh auto 0;
+}
+
+.login h1 {
+  color: var(--brand);
+}
+
+.login .field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.problem {
+  color: var(--bad);
+}
+
+.problem:empty {
+  display: none;
+}
+
+section.card > button {
+  margin-top: 0.75rem;
+}
+
+/* Last, so that it wins over every other display. */
+:is(header, button, div)[hidden] {
+  display: none;
+}

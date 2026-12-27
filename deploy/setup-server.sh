@@ -38,6 +38,8 @@ SITE_ADDRESS=$hostname
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 # Lets anyone on the internet create test teams.
 EVAL_HOOKS_ENABLED=false
+# For the dashboard, at the site's own address.
+ADMIN_PASSWORD=$(openssl rand -hex 16)
 # The refund agent's own. The control plane makes a team for it.
 AGENT_API_KEY=$(openssl rand -hex 32)
 # The fake LLM. For the real ones, put their keys in the place of this line.

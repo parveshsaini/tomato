@@ -1,0 +1,102 @@
+import { dashboard } from "./dashboard.js";
+import { call, h, LoginNeeded, link } from "./html.js";
+import { request, requests } from "./traces.js";
+
+const main = document.querySelector("main");
+const header = document.querySelector("header");
+
+/** The screens, by the first part of their address. With a second part, it is about one thing. */
+const screens = {
+  dashboard: { name: "Dashboard", open: (wanted) => dashboard(wanted) },
+  requests: { name: "Requests", open: (wanted, id) => (id ? request(id) : requests(wanted)) },
+};
+
+let leave = () => {};
+/** So that a slow screen never replaces the one that was opened after it. */
+let newest = 0;
+
+async function open() {
+  const mine = ++newest;
+  const [path, query] = location.hash.replace(/^#\//, "").split("?");
+  const [name, id] = path.split("/");
+  const screen = screens[name] ?? screens.dashboard;
+  main.classList.add("loading");
+  let opened;
+  try {
+    opened = await screen.open(
+      Object.fromEntries(new URLSearchParams(query)),
+      id && decodeURIComponent(id),
+    );
+  } catch (error) {
+    opened = error instanceof LoginNeeded ? login() : failed(error);
+  }
+  if (mine !== newest) return opened.leave?.();
+  leave();
+  leave = opened.leave ?? (() => {});
+  header.hidden = Boolean(opened.isLogin);
+  document.title = opened.isLogin ? "Tomato" : `${screen.name} · Tomato`;
+  header
+    .querySelector("nav")
+    .replaceChildren(
+      ...Object.entries(screens).map(([one, { name: text }]) =>
+        h(
+          "a",
+          { href: link(one), "aria-current": screens[one] === screen ? "page" : undefined },
+          text,
+        ),
+      ),
+    );
+  main.classList.remove("loading");
+  main.replaceChildren(opened.screen);
+}
+
+function failed(error) {
+  return {
+    screen: h(
+      "div",
+      { class: "card message" },
+      h("h1", {}, "That didn't work"),
+      h("p", {}, error.message),
+      h("button", { type: "button", onclick: () => void open() }, "Try again"),
+    ),
+  };
+}
+
+function login() {
+  const problem = h("p", { class: "problem", role: "alert" });
+  const password = h("input", {
+    type: "password",
+    autocomplete: "current-password",
+    required: true,
+  });
+  const form = h(
+    "form",
+    {
+      class: "card login",
+      onsubmit: async (event) => {
+        event.preventDefault();
+        problem.textContent = "";
+        try {
+          await call("/api/admin/login", { method: "POST", body: { password: password.value } });
+          await open();
+        } catch (error) {
+          problem.textContent = error.message;
+          password.select();
+        }
+      },
+    },
+    h("h1", {}, "Tomato"),
+    h("p", { class: "note" }, "The AI platform of Tomato's product teams"),
+    h("label", { class: "field" }, h("span", {}, "Password"), password),
+    problem,
+    h("button", {}, "Log in"),
+  );
+  return { screen: form, isLogin: true };
+}
+
+document.querySelector("#logout").addEventListener("click", async () => {
+  await call("/api/admin/logout", { method: "POST" });
+  await open();
+});
+addEventListener("hashchange", () => void open());
+void open();
