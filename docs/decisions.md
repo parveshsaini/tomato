@@ -118,6 +118,7 @@
 | The embedder is a service of its own | Loading the models in the gateway | They need 400 MB and keep a processor busy, while streams must keep flowing. If it crashes, only hits are missing |
 | Looking for a saved answer has time limits: 50 ms for Postgres, 30 for the embedding, 100 for the second model | Waiting for them | A miss costs a normal answer. A slow cache would cost every request |
 | Every saved question of the same team and context is compared | An index for vectors | There are few in one context, and an index that finds nearly all of them could skip the right one |
+| The numbers that stand for a question stay in its row | Apart from it, as Postgres does by itself | A search reads those of every saved question. With 1,000 of them it took 11 ms, and now takes 4 |
 | The library that runs the models can't report to Microsoft | Its default | It sends usage data unless it is told not to |
 | A request names its prompt in a field of its own, `prompt` | A header, or the prompt's name as the model | A variable can be long and in any script, which a header can't carry. The model stays free to choose, and clients that don't use it notice nothing |
 | A saved prompt version never changes, and Postgres refuses it as well | Editing it | "Version 2 was right in 92% of cases" means nothing if version 2 can be another text tomorrow |

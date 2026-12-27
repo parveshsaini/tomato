@@ -52,6 +52,13 @@ test("finds an answer only for the same team, context and question, and until it
   expect(await findAnswer(database.db, place, "q")).toBeUndefined();
 });
 
+test("keeps the numbers of a question in its row, where a search can read them quickly", async () => {
+  const { rows } = await database.db.execute(sql`
+    SELECT attstorage FROM pg_attribute
+    WHERE attrelid = 'cache_entries'::regclass AND attname = 'vector'`);
+  expect(rows).toEqual([{ attstorage: "p" }]);
+});
+
 test("finds similar questions above the threshold, the closest first", async () => {
   const [teamId, otherTeam] = [await newTeam(), await newTeam()];
   const place = { teamId, context: "c", ttlSeconds: 60 };
