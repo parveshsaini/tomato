@@ -209,7 +209,10 @@ async function setUpLine(
   cleanUps.push(() => app.close());
   const gateway = await app.listen({ port: 0, host: "127.0.0.1" });
   const send = (extra: Extra = {}, text = "Who should win?") =>
-    chat(gateway, text, { ...extra, headers: { authorization: `Bearer ${apiKey}` } });
+    chat(gateway, text, {
+      ...extra,
+      headers: { authorization: `Bearer ${apiKey}`, ...extra.headers },
+    });
   /** Sends a request to its end, and returns everything there is to know about it. */
   const run = async (extra: Extra = {}) => {
     const response = await send(extra);
@@ -375,6 +378,34 @@ describe("what the provider receives", () => {
       await events(await chat(gateway, "hi", { fields: { stream: true } }));
 
     expect(connections).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("without a stand-in", () => {
+  const headers = { "x-tomato-fallback": "off" };
+
+  test("only the first in line is asked", async () => {
+    const { calls, run } = await setUpLine({ a: [fails], b: [] });
+    const { response } = await run({ headers });
+
+    expect(response.ok).toBe(false);
+    expect(calls).toEqual(["a"]);
+  });
+
+  test("the model that was named is the one, wherever its place is", async () => {
+    const { calls, run } = await setUpLine({ a: [], b: [says("Hello")] });
+    const { response } = await run({ headers, fields: { model: "b-1" } });
+
+    expect(response.status).toBe(200);
+    expect(calls).toEqual(["b"]);
+  });
+
+  test("any other word changes nothing", async () => {
+    const { calls, run } = await setUpLine({ a: [fails], b: [says("Hello")] });
+    const { response } = await run({ headers: { "x-tomato-fallback": "on" } });
+
+    expect(response.status).toBe(200);
+    expect(calls).toEqual(["a", "b"]);
   });
 });
 

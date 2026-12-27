@@ -72,6 +72,8 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
       trace.stream = body.stream ?? false;
       const jsonCheck = readJsonCheck(body);
       const { route, line } = chooseProviders(body.model, team.routes, providers, speeds);
+      // Whoever compares models wants no stand-in.
+      if (/\boff\b/i.test(String(request.headers["x-tomato-fallback"]))) line.splice(1);
       trace.route = route;
       const chaos = readChaos(request.headers["x-tomato-chaos"]);
       const cacheHeader = request.headers["x-tomato-cache"];
