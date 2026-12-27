@@ -1,3 +1,4 @@
+import { assistant } from "./assistant.js";
 import { dashboard } from "./dashboard.js";
 import { call, h, LoginNeeded, link } from "./html.js";
 import { team, teams } from "./teams.js";
@@ -11,6 +12,7 @@ const screens = {
   dashboard: { name: "Dashboard", open: (wanted) => dashboard(wanted) },
   requests: { name: "Requests", open: (wanted, id) => (id ? request(id) : requests(wanted)) },
   teams: { name: "Teams", open: (_wanted, id, ...rest) => (id ? team(id, ...rest) : teams()) },
+  assistant: { name: "Assistant", open: assistant },
 };
 
 let leave = () => {};

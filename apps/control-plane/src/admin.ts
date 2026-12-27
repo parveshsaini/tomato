@@ -3,7 +3,7 @@ import { readAnyBodyAsJson } from "@tomato/shared/json-body";
 import { toRupees } from "@tomato/shared/money";
 import type { FastifyPluginCallback } from "fastify";
 import { z } from "zod";
-import { cookie, hours, isAdmin, same, sign } from "./login.ts";
+import { cookie, hours, isAdmin, readToken, same, sign } from "./login.ts";
 import { periodNames, periods, readPeriod } from "./periods.ts";
 import { type Options, refusal } from "./team.ts";
 import { show } from "./traces.ts";
@@ -50,6 +50,8 @@ export const admin: FastifyPluginCallback<Options> = (app, { db, password }, don
       if (!isAdmin(request, password)) throw refusal(401, "Log in first");
     });
 
+    guarded.get("/api/admin/assistant", () => ({ token: password && readToken(password) }));
+
     guarded.get("/api/admin/stats", async (request) => {
       const { period, team } = read(wantedStats, request.query);
       const { from, to } = readPeriod(period, new Date());
@@ -79,7 +81,7 @@ export const admin: FastifyPluginCallback<Options> = (app, { db, password }, don
 
 type Found = NonNullable<Awaited<ReturnType<typeof findAnyTrace>>>;
 
-const showWithTeam = ({ trace, team }: Found) => ({
+export const showWithTeam = ({ trace, team }: Found) => ({
   ...show(trace),
   team: trace.teamId && { id: trace.teamId, name: team?.name ?? null, is_test: team?.isTest },
 });

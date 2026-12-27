@@ -29,6 +29,14 @@ test("nobody acts for another team by naming it", async () => {
   expect((await post("/api/admin/teams", { name: "mine" }, own)).status).toBe(401);
 });
 
+test("an AI assistant needs a token too", async () => {
+  const listTools = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+  const team = { authorization: `Bearer ${await createTeam()}` };
+  for (const headers of [{}, team]) {
+    expect((await post("/mcp", listTools, headers)).status).toBe(401);
+  }
+});
+
 test("a wrong password opens nothing", async () => {
   const response = await post("/api/admin/login", { password: randomUUID() });
   // 404 where no password is set, because the screens are off there.

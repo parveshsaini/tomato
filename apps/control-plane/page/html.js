@@ -134,6 +134,15 @@ export function field(label, input, hint) {
   return h("div", {}, h("label", { class: "field" }, h("span", {}, label), input), below);
 }
 
+export function copyButton(text) {
+  const button = h("button", { type: "button", class: "quiet" }, "Copy");
+  button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied";
+  });
+  return button;
+}
+
 /** What was typed as a number. Null if nothing was, which means that there is no limit. */
 export const numberIn = (data, name) => (data.get(name) === "" ? null : Number(data.get(name)));
 

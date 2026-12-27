@@ -15,6 +15,13 @@ export const same = (a: string, b: string) => timingSafeEqual(hash(a), hash(b));
 export const sign = (password: string, until: number) =>
   createHmac("sha256", hash(password)).update(`admin until ${until}`).digest("base64url");
 
+/**
+ * What an AI assistant sends instead of the password. It opens only what can be read. It follows from
+ * the password, so a new one ends it too, and there is no other secret to keep.
+ */
+export const readToken = (password: string) =>
+  `tomato_read_${createHmac("sha256", hash(password)).update("read only").digest("base64url")}`;
+
 /** Whether the request comes from someone who logged in with the password. */
 export function isAdmin(request: FastifyRequest, password: string | undefined) {
   if (!password) return false;

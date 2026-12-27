@@ -6,10 +6,14 @@
     "start": "node --env-file-if-exists=../../.env src/main.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@tomato/db": "workspace:*",
     "@tomato/guardrails": "workspace:*",
     "@tomato/shared": "workspace:*",
     "fastify": "^5.12.10",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0"
   }
 }
