@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=../../.env src/main.ts"
+    "start": "node --env-file-if-exists=../../.env src/main.ts",
+    "evals": "node --env-file-if-exists=../../.env evals/run.ts"
   },
   "dependencies": {
     "fastify": "^5.12.10",

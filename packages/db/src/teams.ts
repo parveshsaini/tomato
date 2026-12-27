@@ -5,11 +5,13 @@ import { apiKeys, type Policy, routes, teams } from "./schema.ts";
 
 type NewTeam = typeof teams.$inferInsert & Pick<typeof apiKeys.$inferInsert, "requestsPerMinute">;
 
+const newKey = () => `tomato_${randomBytes(32).toString("base64url")}`;
+
 /** Creates a team with one key, and returns the key. It can't be read again later. */
 export async function createTeam(
   db: Database,
   { requestsPerMinute, ...team }: NewTeam,
-  key = `tomato_${randomBytes(32).toString("base64url")}`,
+  key = newKey(),
 ): Promise<string> {
   await db.transaction(async (tx) => {
     const [created] = await tx.insert(teams).values(team).returning({ id: teams.id });
@@ -18,6 +20,13 @@ export async function createTeam(
       .insert(apiKeys)
       .values({ teamId: created.id, keyHash: hashKey(key), requestsPerMinute });
   });
+  return key;
+}
+
+/** Gives a team one more key, and returns it. */
+export async function createKey(db: Database, row: Omit<typeof apiKeys.$inferInsert, "keyHash">) {
+  const key = newKey();
+  await db.insert(apiKeys).values({ ...row, keyHash: hashKey(key) });
   return key;
 }
 

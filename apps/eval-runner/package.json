@@ -1,0 +1,14 @@
+{
+  "name": "@tomato/eval-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../../.env src/main.ts"
+  },
+  "dependencies": {
+    "@tomato/db": "workspace:*",
+    "@tomato/guardrails": "workspace:*",
+    "@tomato/shared": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

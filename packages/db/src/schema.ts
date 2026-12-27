@@ -1,6 +1,8 @@
+import type { Dataset } from "@tomato/shared/dataset";
 import type { Attempt, Trace } from "@tomato/shared/trace-queue";
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -54,6 +56,8 @@ export const apiKeys = pgTable(
     /** The key itself is never stored. */
     keyHash: text("key_hash").notNull().unique(),
     requestsPerMinute: integer("requests_per_minute"),
+    /** Set for a key that the eval runner made for one run. It is deleted when the run is over. */
+    evalRunId: uuid("eval_run_id").references((): AnyPgColumn => evalRuns.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [check("api_keys_rpm_not_negative", sql`${table.requestsPerMinute} >= 0`)],
@@ -122,6 +126,74 @@ export const promptPromotions = pgTable(
       foreignColumns: [promptVersions.teamId, promptVersions.name, promptVersions.version],
     }),
     index("prompt_promotions_newest").on(table.teamId, table.name, table.id),
+  ],
+);
+
+/**
+ * Questions with the answers we accept, to test prompts and models with. In versions that are never
+ * changed, for the same reason as those of a prompt.
+ */
+export const datasets = pgTable(
+  "datasets",
+  {
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id),
+    name: text().notNull(),
+    /** Counts from 1 for each dataset. */
+    version: integer().notNull(),
+    content: jsonb().$type<Dataset>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.teamId, table.name, table.version] })],
+);
+
+/** Each case of a dataset, asked with each version of a prompt and each model. */
+export const evalRuns = pgTable(
+  "eval_runs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    teamId: uuid("team_id").notNull(),
+    dataset: text().notNull(),
+    datasetVersion: integer("dataset_version").notNull(),
+    prompt: text().notNull(),
+    promptVersions: integer("prompt_versions").array().notNull(),
+    models: text().array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Until then, a runner works on it. If the runner dies, another one takes over after that. */
+    claimedUntil: timestamp("claimed_until", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: "eval_runs_dataset_fk",
+      columns: [table.teamId, table.dataset, table.datasetVersion],
+      foreignColumns: [datasets.teamId, datasets.name, datasets.version],
+    }),
+    index("eval_runs_team_created_at").on(table.teamId, table.createdAt),
+  ],
+);
+
+/** What came of one question in a run. Tokens, time and money are in the trace of its request. */
+export const evalResults = pgTable(
+  "eval_results",
+  {
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => evalRuns.id),
+    caseName: text("case_name").notNull(),
+    promptVersion: integer("prompt_version").notNull(),
+    model: text().notNull(),
+    requestId: uuid("request_id"),
+    /** Null if there was no answer to judge. Then `error` says why. */
+    passed: boolean(),
+    /** What the model said or did, without personal data. */
+    output: text(),
+    error: text(),
+  },
+  // So that a run which goes on after a restart has each answer once.
+  (table) => [
+    primaryKey({ columns: [table.runId, table.caseName, table.promptVersion, table.model] }),
   ],
 );
 

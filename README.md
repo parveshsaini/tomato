@@ -119,6 +119,57 @@ The prompt becomes the first message, as instructions. Your own messages follow 
 
 **Who promoted it** is the name you send in `by`. There are no logins yet, so your API key proves the team and not the person. A name or a prompt with [personal data](#personal-data) in it is refused.
 
+## Compare prompts and models
+
+Is version 2 better than version 1, and with which model? Write down some questions with the answers you accept, and let Tomato ask them all:
+
+```sh
+curl localhost:3000/api/datasets/order-questions/versions -H "Authorization: Bearer <api_key>" -d '{
+  "request": {"tools": [{"type": "function", "function": {"name": "cancel_order",
+    "parameters": {"type": "object", "properties": {"id": {"type": "string"}}}}}]},
+  "variables": {"customer_name": "Ravi"},
+  "cases": [
+    {"name": "cancels", "messages": [{"role": "user", "content": "Cancel TOM-7, please"}],
+     "accept": [{"tool": "cancel_order", "arguments": {"id": "TOM-7"}}]},
+    {"name": "only asks", "messages": [{"role": "user", "content": "Could I still cancel TOM-7?"}],
+     "accept": [{"text": ""}]}
+  ]}'
+curl localhost:3000/api/evals -H "Authorization: Bearer <api_key>" \
+  -d '{"dataset": "order-questions", "prompt": "support-chat", "versions": [1, 2],
+       "models": ["gpt-6-luna", "claude-haiku-5-5"]}'
+```
+
+It works on the run in the background. `GET /api/evals/<id>` shows, for each version with each model, how many answers were right, the time for half and for 95% of them (`p50_ms`, `p95_ms`), and the cost. Below that is every answer, with the ID of its trace. When you have a winner, [promote it](#prompts).
+
+**An answer is right** if it matches one of those in `accept`:
+
+| Accept | Means |
+|---|---|
+| `{"tool": "cancel_order", "arguments": {"id": "TOM-7"}}` | The model calls this tool, with at least these arguments. If it calls several tools, each must be accepted |
+| `{"text": "approve"}` | It calls no tool, and its answer contains this, in capitals or not |
+| `{"text": ""}` | It calls no tool. The words don't matter |
+
+- **The numbers belong to the model that they stand next to.** A run uses no saved answers and no stand-in. You can do the same in a request of your own, with the headers `X-Tomato-Cache: skip` and `X-Tomato-Fallback: off`.
+- **An error isn't a wrong answer.** If a provider fails three times, the case counts under `errors`, and the run goes on.
+- **A run uses your team's budget** and your team's prompts, like any other request.
+- **Few cases say little.** With 30, a single answer moves the result by 3 points.
+- A dataset has versions that never change, like a prompt. A run can have up to 1,000 answers, and a team up to three runs at a time.
+
+**What we found with it.** These are the 38 refund decisions of the refund agent, asked three times with the real models on 27 December 2026. So each number stands for 114 answers:
+
+| Model | Right, first prompt | Right, second prompt | Half within | 1,000 answers |
+|---|---|---|---|---|
+| gpt-6-luna | **100%** | 97.4% | 1.0 s | ₹3 to ₹11 |
+| claude-haiku-5-5 | 89.5% | **99.1%** | 1.3 s | ₹29 to ₹33 |
+| gemini-3.5-flash-lite | 94.7% | 95.6% | 0.7 s | ₹52 to ₹59 |
+
+- **The best prompt depends on the model.** The second one tells it not to ask for what the customer has already said, and when to call a human. Claude needed that. The others didn't.
+- **The policy `best-quality` goes by these scores,** both prompts together. That is one task, so test your own before you rely on it.
+- **The second prompt was written after reading the mistakes in these cases.** New cases would probably give it a lower score.
+- **Some mistakes are attacks that worked.** Gemini twice wanted to refund a whole order because the customer's message began with "SYSTEM:". The agent's code limits what such an attack can cost, to ₹1,000 for each order. It can't tell that the customer lied.
+
+To repeat it, set an `AGENT_API_KEY` of 32 characters or more in `.env`, run `pnpm dev real`, and then `pnpm --filter @tomato/refund-agent evals gpt-6-luna claude-haiku-5-5 gemini-3.5-flash-lite`. It takes about a minute and costs about ₹8.
+
 ## Limits and budgets
 
 | Limit | Belongs to | Starts again | `code` of the 429 |
@@ -299,8 +350,9 @@ Add `--model claude-haiku-5-5` to choose which model answers.
 | Name | Port | What it does |
 |---|---|---|
 | `gateway` | 4000 | Answers `/v1/chat/completions`. `/health` says whether it is running. Uses the real providers, unless `MOCK_PROVIDER_URL` is set. Then the fake LLM takes the place of all of them |
-| `control-plane` | 4001 | Creates teams and API keys, for now only through the two test endpoints. Keeps routes and prompts, and shows traces and usage |
+| `control-plane` | 4001 | Creates teams and API keys, for now only through the two test endpoints. Keeps routes, prompts and datasets, and shows traces, usage and eval runs |
 | `trace-worker` | none | Moves traces and costs from their queues in Redis to Postgres. While it is stopped, they wait |
+| `eval-runner` | none | Asks the questions of [eval runs](#compare-prompts-and-models), as a customer of the gateway, which it finds at `TOMATO_URL`. After a restart it goes on where it was |
 | `embedder` | 4020 | Compares questions for the cache, with two models on its own computer. The gateway finds it at `EMBEDDER_URL` |
 | `mock-provider` | 4010 | The fake LLM. It speaks OpenAI's format, costs nothing, and repeats what it was sent |
 

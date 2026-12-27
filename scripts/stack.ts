@@ -8,6 +8,7 @@ import { agentTeam } from "../apps/control-plane/src/agent-team.ts";
 import { createControlPlane } from "../apps/control-plane/src/server.ts";
 import type { Models } from "../apps/embedder/src/models.ts";
 import { createEmbedder } from "../apps/embedder/src/server.ts";
+import { startEvalRunner } from "../apps/eval-runner/src/runner.ts";
 import { openBreakers } from "../apps/gateway/src/breaker.ts";
 import { openCache } from "../apps/gateway/src/cache.ts";
 import { openLimits } from "../apps/gateway/src/limits.ts";
@@ -85,10 +86,12 @@ export async function startStack(db: Database, options: Options) {
     ...{ url: urlOf(front.address()), apiKey: agentKey, model: agentModel, logger },
   });
   await agent.listen({ port: 0, host });
+  const evalRunner = startEvalRunner({ db, url: urlOf(front.address()), pause: 200 });
 
   return {
     url: urlOf(front.address()),
     async close() {
+      await evalRunner.close();
       front.close();
       front.closeAllConnections();
       await agent.close();

@@ -11,13 +11,13 @@ export type Settings = {
   model?: string;
 };
 
-const promptName = "refund-agent";
+export const promptName = "refund-agent";
 
 /**
  * Only the start. Once Tomato has a version of the prompt, that one counts, and it is changed there,
  * without a release of ours.
  */
-const firstPrompt = `You are the refund assistant of Tomato, a food delivery company. You are chatting with {{customer_name}}, who is logged in.
+export const firstPrompt = `You are the refund assistant of Tomato, a food delivery company. You are chatting with {{customer_name}}, who is logged in.
 
 # Refund rules
 {{refund_rules}}

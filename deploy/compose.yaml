@@ -93,6 +93,18 @@ services:
       migrate: { condition: service_completed_successfully }
     mem_limit: 256m
 
+  # Asks the questions of eval runs, as a customer of the gateway. Takes them from Postgres, and
+  # writes the answers there.
+  eval-runner:
+    <<: *service
+    command: [node, apps/eval-runner/src/main.ts]
+    environment:
+      <<: *database
+      TOMATO_URL: http://caddy:8080
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 256m
+
   # The models that the cache compares questions with. While it is away, nothing but hits is missing,
   # so nobody waits for it.
   embedder:
