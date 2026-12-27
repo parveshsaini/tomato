@@ -190,7 +190,7 @@ To repeat it, set an `AGENT_API_KEY` of 32 characters or more in `.env`, run `pn
 
 ## Dashboard
 
-![The dashboard with example requests: tiles for requests, error rate, p50, p95, spend and saved answers, and charts of requests, times and spend by team.](dashboard.png)
+![The dashboard with example requests: totals for requests, error rate, latency p50 and p95, spend, cache hit rate and fallbacks, and charts of requests, latency and spend by team.](dashboard.png)
 
 Open http://localhost:3000/#/dashboard. For a time and a team that you choose, it shows:
 
@@ -214,14 +214,14 @@ A request can be seen for 90 days. What was spent is kept.
 | Tab | What you can do there |
 |---|---|
 | Settings | Budgets in rupees and tokens, blocked topics, and how long and how freely saved answers are served |
-| Keys | Make a key for each service, limit its requests per minute, or take it back. A key is shown only once |
+| Keys | Make a key for each service, limit its requests per minute, or revoke it. A key is shown only once |
 | Routes | Choose what each [route](#who-answers) prefers, and split one between two models in an [A/B test](#ab-tests) |
 | Prompts | Write a new version, read the old ones, make one live, and see who did that before |
 | Evals | [Compare](#compare-prompts-and-models) versions and models, and read what each of them answered |
 
 Every change counts from the next request on. Teams that were made through the test endpoint aren't listed.
 
-**Ask an AI assistant:** "Which team spent the most yesterday?" The tab Assistant shows the command that connects Claude Code. Any other assistant that knows [MCP](https://modelcontextprotocol.io) needs the address `/mcp` and the token from there.
+**Ask an AI assistant:** "Which team spent the most yesterday?" **MCP server** in the menu shows the command that connects Claude Code. Any other assistant that knows [MCP](https://modelcontextprotocol.io) needs the address `/mcp` and the token from there.
 
 | Tool | Answers |
 |---|---|

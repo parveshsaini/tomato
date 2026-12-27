@@ -177,3 +177,6 @@
 | Times and costs of an A/B test leave out the answers of a stand-in, and count them apart | Counting all | With them, an outage of one model would show up as the speed of another |
 | The API description takes its rules from the schemas that check the requests, and a test sends every example | A file written by hand | A description that nobody tests is soon wrong. Only the chat request is written by hand, because its rules are in another app |
 | We serve Swagger UI ourselves | Loading it from a public network | API keys are typed into that page, so no other company's script may run there |
+| The screens are light until someone chooses dark | Following the system's setting | Everyone sees the same screens as in the documents at first. Each theme has chart colours of its own, checked on its own background |
+| The refund agent's page names the providers in the order in which they are asked | Showing only who answered | Taking down Claude or Gemini changes nothing while OpenAI answers, and that would look like a broken demo. A test of the gateway fails if the order changes |
+| The font is a file in each app that shows a page | A font service, or a package | No other company sees who opens the page. The file has only the letters we use, so it is 25 KB instead of 165 |

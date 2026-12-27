@@ -1,6 +1,6 @@
 # Tomato
 
-An OpenAI-compatible LLM gateway for the 40 product teams at Tomato, and a refund agent that runs on it. It routes requests between LLM providers, falls back when one fails, and handles caching, guardrails, budgets, prompt versions, evals and tracing.
+An open source AI gateway and LLM proxy with an OpenAI-compatible API, and a refund agent that runs on it. It routes requests between LLM providers, falls back when one fails, and handles caching, guardrails, budgets, prompt versions, evals and tracing.
 
 The platform is being built in small pull requests. Look in `apps/` and `packages/` to see what exists, because the layout below is the target.
 
