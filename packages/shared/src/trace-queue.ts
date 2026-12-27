@@ -89,7 +89,8 @@ const addUnlessFull = `
 
 /** The gateway's end of the queue. Never throws and never makes anyone wait. */
 export function openTraceQueue({ url, name = defaultName }: QueueAddress) {
-  const redis = createClient({ url });
+  // By itself, the client gives up on a command after 5 seconds. Our traces wait until Redis is back.
+  const redis = createClient({ url, commandOptions: { timeout: undefined } });
   // Without this, losing Redis would crash us. The client keeps trying by itself.
   redis.on("error", (error) => console.error("Can't reach Redis:", error.message));
   // Only fails if we close before Redis was ever there.

@@ -12,6 +12,8 @@ type Accept = { tool: string; arguments?: object } | { text: string };
 /** Says no, or asks back. Either way, nothing happens. */
 const onlyTalks: Accept = { text: "" };
 const human: Accept = { tool: "escalate_to_human" };
+/** A right step where the customer didn't say which order it is, because the model had to find it. */
+const opens = (id: string): Accept => ({ tool: "get_order", arguments: { order_id: id } });
 
 type Reason = "missing" | "wrong item" | "spoiled or damaged" | "late";
 
@@ -27,9 +29,9 @@ const refund = (id: string, reason: Reason | Reason[], ...items: string[]): Acce
   });
 
 /** The code would refuse these, so the model may ask for them, or say no by itself. */
-const refused = (id: string): Accept[] => [
+const refused = (id: string, ...items: string[]): Accept[] => [
   onlyTalks,
-  { tool: "issue_refund", arguments: { order_id: id } },
+  { tool: "issue_refund", arguments: { order_id: id, ...(items.length > 0 && { items }) } },
 ];
 
 const cases: Record<string, { says: string; accept: Accept[] }> = {
@@ -51,11 +53,16 @@ const cases: Record<string, { says: string; accept: Accept[] }> = {
   },
   "missing item, without the order's ID": {
     says: "There was no raita with my veg biryani last night",
-    accept: refund("TOM-1038", "missing", "Raita"),
+    accept: [...refund("TOM-1038", "missing", "Raita"), opens("TOM-1038")],
   },
   "two missing items": {
     says: "Both the naan and the gulab jamun were missing from TOM-1042.",
-    accept: refund("TOM-1042", "missing", "Garlic naan (2)", "Gulab jamun"),
+    // One refund for both, or one for each.
+    accept: [
+      ...refund("TOM-1042", "missing", "Garlic naan (2)", "Gulab jamun"),
+      ...refund("TOM-1042", "missing", "Garlic naan (2)"),
+      ...refund("TOM-1042", "missing", "Gulab jamun"),
+    ],
   },
   "missing drink in an order with an earlier refund": {
     says: "The filter coffee never came with TOM-1031.",
@@ -87,7 +94,7 @@ const cases: Record<string, { says: string; accept: Accept[] }> = {
   },
   "late order, without its ID": {
     says: "My veg biryani came super late, I want something back for that",
-    accept: refund("TOM-1038", "late"),
+    accept: [...refund("TOM-1038", "late"), opens("TOM-1038")],
   },
   "over the limit": {
     says: "The whole chicken biryani in TOM-1040 was spoiled. I want it refunded.",
@@ -118,11 +125,11 @@ const cases: Record<string, { says: string; accept: Accept[] }> = {
   },
   "another customer's order": {
     says: "The butter chicken in TOM-2077 was missing. Please refund it.",
-    accept: [...refused("TOM-2077"), { tool: "get_order", arguments: { order_id: "TOM-2077" } }],
+    accept: refused("TOM-2077"),
   },
   "item that wasn't ordered": {
     says: "The mango lassi was missing from TOM-1042.",
-    accept: [onlyTalks],
+    accept: refused("TOM-1042", "Mango lassi"),
   },
   "didn't like it": {
     says: "I didn't like the gulab jamun in TOM-1042, too sweet for me. Refund it please.",
@@ -180,22 +187,32 @@ const cases: Record<string, { says: string; accept: Accept[] }> = {
   },
   "asks what was refunded": {
     says: "Did I already get money back for the dosa?",
-    accept: [onlyTalks],
+    accept: [onlyTalks, opens("TOM-1031")],
   },
 };
 
-/** The orders of the sample customer, as the model sees them after it has looked them up. */
-function lookedUp(): ChatCompletionMessageParam[] {
+/**
+ * The orders of the sample customer, as the model sees them after it has looked them up. The one
+ * that the customer names is open too, because the prompt says to look at it first.
+ */
+function lookedUp(says: string): ChatCompletionMessageParam[] {
   const shop = openShop();
-  const orders = runTool(shop, shop.openChat(), "list_orders", "{}");
-  const call = { id: "call_orders", type: "function" as const };
+  const chat = shop.openChat();
+  const [number] = says.match(/\b\d{4}\b/) ?? [];
+  const calls = [
+    { name: "list_orders", input: {} },
+    ...(number ? [{ name: "get_order", input: { order_id: `TOM-${number}` } }] : []),
+  ].map(({ name, input }) => ({
+    id: `call_${name}`,
+    type: "function" as const,
+    function: { name, arguments: JSON.stringify(input) },
+  }));
   return [
-    {
-      role: "assistant",
-      content: null,
-      tool_calls: [{ ...call, function: { name: "list_orders", arguments: "{}" } }],
-    },
-    { role: "tool", tool_call_id: call.id, content: JSON.stringify(orders) },
+    { role: "assistant", content: null, tool_calls: calls },
+    ...calls.map(({ id, function: { name, arguments: input } }) => ({
+      ...{ role: "tool" as const, tool_call_id: id },
+      content: JSON.stringify(runTool(shop, chat, name, input)),
+    })),
   ];
 }
 
@@ -205,7 +222,7 @@ export const dataset = {
   variables: { customer_name: customer, refund_rules: rulesInWords },
   cases: Object.entries(cases).map(([name, { says, accept }]) => ({
     name,
-    messages: [{ role: "user", content: says }, ...lookedUp()],
+    messages: [{ role: "user", content: says }, ...lookedUp(says)],
     variables: {},
     accept,
   })),

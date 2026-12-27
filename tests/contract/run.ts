@@ -12,11 +12,13 @@ import { ScoreReporter } from "./score.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { model: { type: "string" } },
+  options: { model: { type: "string" }, retry: { type: "string", default: "0" } },
 });
 const [target, ...areas] = positionals;
 if (!target) {
-  console.error("Usage: pnpm contract <url | local | real | fake | openai> [area...] [--model x]");
+  console.error(
+    "Usage: pnpm contract <url | local | real | fake | openai> [area...] [--model x] [--retry n]",
+  );
   process.exit(2);
 }
 
@@ -69,6 +71,8 @@ async function run(url: string, areas: string[], env: Record<string, string> = {
   const vitest = await startVitest(areas, {
     config: `${import.meta.dirname}/vitest.config.ts`,
     watch: false,
+    // Real models misspell a word now and then.
+    retry: Number(values.retry),
     reporters: ["default", new ScoreReporter()],
   });
   await vitest.close();

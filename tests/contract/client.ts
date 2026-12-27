@@ -105,11 +105,11 @@ export const chaos = (provider: string) => ({ "x-tomato-chaos": `fail-provider=$
 
 /**
  * A made-up word that a model can repeat, and that can't be in a reply by accident. With more letters
- * it could turn out rude, and Claude refuses to repeat such a word.
+ * it could turn out rude, and Claude refuses to repeat such a word. A longer one gets misspelt.
  */
 export function codeWord() {
   const pick = (letters: string) => letters[Math.floor(Math.random() * letters.length)];
-  return Array.from({ length: 5 }, () => `${pick("dmnrv")}${pick("aei")}`).join("");
+  return Array.from({ length: 4 }, () => `${pick("dmnrv")}${pick("aei")}`).join("");
 }
 
 export async function expectOk(response: Response) {

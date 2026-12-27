@@ -10,7 +10,7 @@ export type RankedProvider = Provider & {
   price: Price;
   /** The price of a whole request, once its prompt is longer than this many tokens. */
   longPrompts?: { over: number; price: Price };
-  /** Higher is better. Set by hand from public comparisons, until we have scores of our own. */
+  /** Higher is better: the percentage right in the evals of the refund agent, over both prompts. */
   quality: number;
 };
 
@@ -26,7 +26,7 @@ const openai: Known = {
   format: "openai",
   price: { input: 0.1, output: 0.5 },
   longPrompts: { over: 272_000, price: { input: 0.2, output: 0.75 } },
-  quality: 1,
+  quality: 98.7,
 };
 
 const gemini: Known = {
@@ -36,7 +36,7 @@ const gemini: Known = {
   model: "gemini-3.5-flash-lite",
   format: "openai",
   price: { input: 0.3, output: 2.5 },
-  quality: 2,
+  quality: 95.2,
 };
 
 const claude: Known = {
@@ -46,7 +46,7 @@ const claude: Known = {
   format: "claude",
   price: { input: 0.1, output: 0.5 },
   longPrompts: { over: 100_000, price: { input: 0.5, output: 2.5 } },
-  quality: 3,
+  quality: 94.3,
 };
 
 const required = z.string().min(1);
