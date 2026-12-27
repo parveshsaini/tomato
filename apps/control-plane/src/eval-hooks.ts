@@ -1,25 +1,16 @@
 import { createTeam, type Database } from "@tomato/db";
-import { redactText } from "@tomato/guardrails/redact";
 import { readAnyBodyAsJson } from "@tomato/shared/json-body";
-import { toMicros } from "@tomato/shared/money";
 import { providers } from "@tomato/shared/providers";
 import type { FastifyPluginCallback } from "fastify";
 import { prettifyError, z } from "zod";
-
-const topic = z
-  .string()
-  .trim()
-  .min(1)
-  .max(200)
-  .refine((text) => !text.includes("\0"), "Postgres can't store a null character")
-  .transform(redactText);
+import { inMicros, limits, topics } from "./input.ts";
 
 // Missing and null both mean "no limit". Zero means "nothing allowed", so never test for truth.
 const teamSettings = z
   .object({
-    rpm: z.int32().min(0).nullish(),
-    budget_inr: z.number().min(0).max(1_000_000_000).nullish(),
-    blocked_topics: z.array(topic).max(50).nullish(),
+    rpm: limits.rpm.nullish(),
+    budget_inr: limits.budget_inr.nullish(),
+    blocked_topics: topics.nullish(),
   })
   .nullish();
 
@@ -31,11 +22,10 @@ export const evalHooks: FastifyPluginCallback<{ db: Database }> = (app, { db }, 
     const { success, data: settings, error } = teamSettings.safeParse(request.body);
     if (!success) throw Object.assign(new Error(prettifyError(error)), { statusCode: 400 });
 
-    const budget = settings?.budget_inr ?? null;
     const key = await createTeam(db, {
       isTest: true,
       requestsPerMinute: settings?.rpm,
-      budgetMicroInr: budget === null ? null : toMicros(budget),
+      budgetMicroInr: inMicros(settings?.budget_inr),
       blockedTopics: settings?.blocked_topics ?? [],
     });
     return { api_key: key };

@@ -19,11 +19,14 @@ export function h(name, properties = {}, ...children) {
 
 export class LoginNeeded extends Error {}
 
-/** Calls our API, and throws what it says if it refuses. */
-export async function call(path, { method = "GET", body, headers } = {}) {
+/** Calls our API, and throws what it says if it refuses. With a `team`, it acts for that team. */
+export async function call(path, { method = "GET", body, team } = {}) {
   const response = await fetch(path, {
     method,
-    headers: { ...(body && { "content-type": "application/json" }), ...headers },
+    headers: {
+      ...(body && { "content-type": "application/json" }),
+      ...(team && { "x-tomato-team": team }),
+    },
     body: body && JSON.stringify(body),
   });
   const reply = await response.json().catch(() => undefined);
@@ -120,6 +123,51 @@ export function select(label, choices, value, onChange) {
     choices.map(([one, text]) => h("option", { value: one, selected: one === value }, text)),
   );
   return h("label", { class: "field" }, h("span", {}, label), element);
+}
+
+let hints = 0;
+
+/** An input with its name, and a hint if it needs one. The hint isn't part of the name. */
+export function field(label, input, hint) {
+  const below = hint && h("p", { class: "note", id: `hint-${++hints}` }, hint);
+  if (below) input.setAttribute("aria-describedby", below.id);
+  return h("div", {}, h("label", { class: "field" }, h("span", {}, label), input), below);
+}
+
+/** What was typed as a number. Null if nothing was, which means that there is no limit. */
+export const numberIn = (data, name) => (data.get(name) === "" ? null : Number(data.get(name)));
+
+/** Loads the screen again, with what has changed. */
+export const refresh = () => dispatchEvent(new Event("hashchange"));
+
+/** A form that says what came of it. `send` gets what was typed, and returns what to say. */
+export function form(fields, button, send) {
+  const status = h("div", { role: "status" });
+  const submit = h("button", {}, button);
+  const element = h(
+    "form",
+    {
+      class: "form",
+      onsubmit: async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        status.replaceChildren();
+        try {
+          const said = await send(new FormData(element));
+          if (said) status.replaceChildren(said);
+        } catch (error) {
+          if (error instanceof LoginNeeded) return refresh();
+          status.replaceChildren(h("p", { class: "problem" }, error.message));
+        } finally {
+          submit.disabled = false;
+        }
+      },
+    },
+    fields,
+    h("div", {}, submit),
+    status,
+  );
+  return element;
 }
 
 /** The address of a screen, with what it should show. Empty values are left out. */

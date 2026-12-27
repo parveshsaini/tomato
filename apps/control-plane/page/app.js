@@ -1,14 +1,16 @@
 import { dashboard } from "./dashboard.js";
 import { call, h, LoginNeeded, link } from "./html.js";
+import { team, teams } from "./teams.js";
 import { request, requests } from "./traces.js";
 
 const main = document.querySelector("main");
 const header = document.querySelector("header");
 
-/** The screens, by the first part of their address. With a second part, it is about one thing. */
+/** The screens, by the first part of their address. With more parts, it is about one thing. */
 const screens = {
   dashboard: { name: "Dashboard", open: (wanted) => dashboard(wanted) },
   requests: { name: "Requests", open: (wanted, id) => (id ? request(id) : requests(wanted)) },
+  teams: { name: "Teams", open: (_wanted, id, ...rest) => (id ? team(id, ...rest) : teams()) },
 };
 
 let leave = () => {};
@@ -18,15 +20,12 @@ let newest = 0;
 async function open() {
   const mine = ++newest;
   const [path, query] = location.hash.replace(/^#\//, "").split("?");
-  const [name, id] = path.split("/");
+  const [name, ...rest] = path.split("/").map(decodeURIComponent);
   const screen = screens[name] ?? screens.dashboard;
   main.classList.add("loading");
   let opened;
   try {
-    opened = await screen.open(
-      Object.fromEntries(new URLSearchParams(query)),
-      id && decodeURIComponent(id),
-    );
+    opened = await screen.open(Object.fromEntries(new URLSearchParams(query)), ...rest);
   } catch (error) {
     opened = error instanceof LoginNeeded ? login() : failed(error);
   }

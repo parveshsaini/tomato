@@ -21,6 +21,14 @@ test("nobody sees all teams without logging in", async () => {
   }
 });
 
+test("nobody acts for another team by naming it", async () => {
+  const named = { "x-tomato-team": randomUUID() };
+  expect((await http("/api/routes", { headers: named })).status).toBe(401);
+  const own = { authorization: `Bearer ${await createTeam()}` };
+  await expectOk(await http("/api/routes", { headers: { ...named, ...own } }));
+  expect((await post("/api/admin/teams", { name: "mine" }, own)).status).toBe(401);
+});
+
 test("a wrong password opens nothing", async () => {
   const response = await post("/api/admin/login", { password: randomUUID() });
   // 404 where no password is set, because the screens are off there.

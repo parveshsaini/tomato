@@ -31,10 +31,15 @@ export {
 export { type Policy, policies } from "./schema.ts";
 export { type Filter, readStats, type Stats } from "./stats.ts";
 export {
+  changeKey,
+  changeTeam,
   createKey,
   createTeam,
+  deleteKey,
   ensureTeam,
   findTeam,
+  findTeamById,
+  listKeys,
   listTeams,
   type Routes,
   saveRoute,

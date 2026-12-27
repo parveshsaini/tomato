@@ -1,6 +1,5 @@
 import {
   countOpenRuns,
-  type Database,
   type EvalRun,
   findDataset,
   findEvalRun,
@@ -18,7 +17,7 @@ import { toRupees } from "@tomato/shared/money";
 import type { FastifyPluginCallback } from "fastify";
 import { prettifyError, z } from "zod";
 import { safeName } from "./input.ts";
-import { refusal, requireTeam } from "./team.ts";
+import { type Options, refusal, requireTeam } from "./team.ts";
 
 /** Each answer costs the team money, and all teams share the runner. */
 const maxAnswers = 1000;
@@ -44,16 +43,17 @@ const newRun = z.object({
 type Named = { Params: { name: string } };
 
 /** Lets a team find out which version of a prompt and which model answers best. */
-export const evals: FastifyPluginCallback<{ db: Database }> = (app, { db }, done) => {
+export const evals: FastifyPluginCallback<Options> = (app, options, done) => {
+  const { db } = options;
   readAnyBodyAsJson(app);
 
   app.get("/api/datasets", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     return { datasets: await listDatasets(db, team.id) };
   });
 
   app.get<Named>("/api/datasets/:name", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { data: name } = safeName.safeParse(request.params.name);
     const found = name && (await findDataset(db, { teamId: team.id, name }));
     if (!found) throw refusal(404, "Your team has no dataset with this name");
@@ -61,7 +61,7 @@ export const evals: FastifyPluginCallback<{ db: Database }> = (app, { db }, done
   });
 
   app.post<Named>("/api/datasets/:name/versions", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const name = read(safeName, request.params.name);
     const content = read(dataset, request.body);
     const text = JSON.stringify(content);
@@ -77,12 +77,12 @@ export const evals: FastifyPluginCallback<{ db: Database }> = (app, { db }, done
   });
 
   app.get("/api/evals", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     return { evals: (await listEvalRuns(db, team.id)).map(describe) };
   });
 
   app.post("/api/evals", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { versions, models, ...wanted } = read(newRun, request.body);
     const { prompt } = wanted;
     const place = { teamId: team.id, name: wanted.dataset, version: wanted.dataset_version };
@@ -108,7 +108,7 @@ export const evals: FastifyPluginCallback<{ db: Database }> = (app, { db }, done
   });
 
   app.get<{ Params: { id: string } }>("/api/evals/:id", async (request) => {
-    const team = await requireTeam(db, request);
+    const team = await requireTeam(options, request);
     const { data: id } = z.uuid().safeParse(request.params.id);
     const run = id && (await findEvalRun(db, team.id, id));
     if (!run) throw refusal(404, "Your team has no run with this ID");
