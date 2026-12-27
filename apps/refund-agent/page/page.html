@@ -6,15 +6,29 @@
     <meta name="robots" content="noindex">
     <title>Tomato refunds</title>
     <link rel="icon" href="icon.svg">
+    <script src="theme.js"></script>
+    <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="page.css">
     <script type="module" src="page.js"></script>
   </head>
   <body>
     <header>
+      <img src="icon.svg" alt="" width="26" height="26">
       <div>
-        <h1>Tomato refunds</h1>
-        <p>A made-up shop. You are Asha, and nothing here is real money.</p>
+        <h1>Refund agent</h1>
+        <p>A demo shop on the Tomato gateway. You are Asha, and no real money moves.</p>
       </div>
+      <!-- The icons are from Lucide (https://lucide.dev), under the ISC licence. -->
+      <button type="button" id="theme" class="quiet">
+        <span class="to-dark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <span class="hidden">Dark mode</span>
+        </span>
+        <span class="to-light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0a4 4 0 0 1 8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="hidden">Light mode</span>
+        </span>
+      </button>
       <button type="button" id="restart" class="quiet">New chat</button>
     </header>
 
@@ -40,12 +54,15 @@
       </section>
 
       <section class="side" aria-labelledby="calls-title">
-        <h2 id="calls-title">Behind the scenes</h2>
-        <p class="note">Each step of the assistant is one request to the Tomato gateway.</p>
+        <h2 id="calls-title">Gateway requests</h2>
+        <p class="note">Each step of the agent is one request to the gateway.</p>
+        <h3>Provider priority</h3>
+        <ol id="line"></ol>
         <label id="break" class="pick" hidden>
           Take a provider down
           <select id="broken"></select>
         </label>
+        <p id="outcome" class="note" role="status"></p>
         <ol id="calls"></ol>
         <p id="total" class="note"></p>
       </section>

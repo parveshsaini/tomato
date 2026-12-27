@@ -36,7 +36,7 @@ Repeat anything a model decides, such as whether to call a tool, 20 times or mor
 ## 3. Write it
 
 1. **`packages/shared/src/providers.ts`:** its name. The chaos header and `/api/eval/providers` follow from that.
-2. **`apps/gateway/src/providers.ts`:** address, model, price, quality and key. Of two that cost the same, the first in the list is asked first.
+2. **`apps/gateway/src/providers.ts`:** address, model, price, quality and key. Of two that cost the same, the first in the list is asked first. `apps/refund-agent/page/page.js` shows the order to visitors.
 3. **`apps/gateway/src/provider.ts`:** if it speaks OpenAI's format, handle its differences here. If not, give it a file of its own like `claude.ts`, with one function for the request and one for each event of the stream. Everything after that sees only OpenAI's format.
 4. **Hidden thinking** stays off, because it can use up a short token limit and leave no answer.
 5. **Refusals:** a 400 about our key or our budget is our failure, not the caller's. See `readRefusal`.

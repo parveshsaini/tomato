@@ -1,5 +1,6 @@
 import type { Policy } from "@tomato/db";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { fakeProviders } from "./providers.ts";
 import { chooseProviders, createSpeeds, readChaos } from "./routing.ts";
 
 const one = (name: string, input: number, output: number, quality: number) => {
@@ -24,6 +25,14 @@ afterEach(() => vi.useRealTimers());
 describe("the order", () => {
   test("of the cheapest follows the prices, and the list where they are equal", () => {
     expect(choose("auto")).toMatchObject({ route: "default", names: "bca" });
+  });
+
+  test("of our own providers is what the page of the refund agent says", () => {
+    const team = { routes: new Map(), abTests: new Map() };
+    const { line } = chooseProviders("auto", team, fakeProviders("", ""), createSpeeds());
+
+    // If this changes, change it in apps/refund-agent/page/page.js, too.
+    expect(line.map(({ provider }) => provider.name)).toEqual(["openai", "claude", "gemini"]);
   });
 
   test("weighs the price of the answer against that of the question", () => {
