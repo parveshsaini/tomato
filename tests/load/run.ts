@@ -105,7 +105,8 @@ async function ask(session: string) {
     }),
   });
   if (!response.ok || !response.body) {
-    return { problem: `status ${response.status}`, model: undefined, first: undefined, whole: 0 };
+    const problem = `status ${response.status}, ${codeIn(await response.text())}`;
+    return { problem, model: undefined, first: undefined, whole: 0 };
   }
   let text = "";
   let first: number | undefined;
@@ -115,10 +116,15 @@ async function ask(session: string) {
     if (/"content":"[^"]/.test(text)) first ??= performance.now() - start;
   }
   return {
-    problem: text.includes("data: [DONE]") ? undefined : "the stream broke off",
+    problem: text.includes("data: [DONE]") ? undefined : `the stream broke off, ${codeIn(text)}`,
     model: /"model":"([^"]+)"/.exec(text)?.[1],
     ...{ first, whole: performance.now() - start },
   };
+}
+
+/** Without one, it isn't our error, but one of the network or of the proxy. */
+function codeIn(text: string) {
+  return /"code":"(\w+)"/.exec(text)?.[1] ?? "without a code";
 }
 
 function sumUp(times: number[]) {
