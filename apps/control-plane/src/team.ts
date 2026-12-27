@@ -8,15 +8,17 @@ export type Options = {
   db: Database;
   /** Of the admins. Without one, nobody can log in. */
   password?: string;
+  /** Makes everyone an admin, without logging in. For a demo. */
+  open?: boolean;
 };
 
 /**
  * The team whose API key came with the request. Or the one that an admin named in `X-Tomato-Team`, so
  * that the admin screens can use the same addresses as the teams.
  */
-export async function requireTeam({ db, password }: Options, request: FastifyRequest) {
+export async function requireTeam({ db, ...access }: Options, request: FastifyRequest) {
   const named = request.headers["x-tomato-team"];
-  if (named !== undefined && isAdmin(request, password)) return findNamedTeam(db, named);
+  if (named !== undefined && isAdmin(request, access)) return findNamedTeam(db, named);
   const key = readBearer(request.headers.authorization);
   const team = key && (await findTeam(db, key));
   if (!team) throw refusal(401, "Send your team's API key as `Authorization: Bearer <key>`");

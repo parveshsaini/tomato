@@ -43,11 +43,17 @@ export const keyChange = z.object({ rpm: limits.rpm.nullable() });
 type OneTeam = { Params: { id: string } };
 type OneKey = { Params: { id: string; key: string } };
 
+type TeamsOptions = Options & {
+  /** The refund agent's. It comes from the settings, so nobody could make it again on a screen. */
+  agentKey?: string;
+};
+
 /** Lets an admin make teams, and set what each of them may do. */
-export const teams: FastifyPluginCallback<Options> = (app, { db, password }, done) => {
+export const teams: FastifyPluginCallback<TeamsOptions> = (app, options, done) => {
+  const { db, agentKey } = options;
   readAnyBodyAsJson(app);
   app.addHook("onRequest", async (request) => {
-    if (!isAdmin(request, password)) throw refusal(401, "Log in first");
+    if (!isAdmin(request, options)) throw refusal(401, "Log in first");
   });
 
   app.get("/api/admin/teams", async () => {
@@ -123,7 +129,12 @@ export const teams: FastifyPluginCallback<Options> = (app, { db, password }, don
   });
 
   app.delete<OneKey>("/api/admin/teams/:id/keys/:key", async (request) => {
-    if (!(await deleteKey(db, await readKeyPlace(request.params)))) throw noSuchKey();
+    const place = await readKeyPlace(request.params);
+    const agent = agentKey && (await findTeam(db, agentKey));
+    if (agent && agent.keyId === place.id) {
+      throw refusal(409, "The refund agent runs with this key, so it can't be taken back");
+    }
+    if (!(await deleteKey(db, place))) throw noSuchKey();
     return { ok: true };
   });
 

@@ -19,11 +19,16 @@ type Options = {
   evalHooksEnabled: boolean;
   /** For the admin screens. Without one, nobody can log in. */
   adminPassword?: string;
+  /** Lets everyone use the admin screens and the MCP server, without a password. For a demo. */
+  open?: boolean;
+  /** The refund agent's key, which nobody may take back. */
+  agentKey?: string;
   logger?: boolean;
 };
 
 export function createControlPlane({ db, logger = false, ...options }: Options) {
-  const { evalHooksEnabled, adminPassword: password } = options;
+  const { evalHooksEnabled, adminPassword: password, open, agentKey } = options;
+  const access = { db, password, open };
   const app = fastify({ logger: logger && cleanLog });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
@@ -37,15 +42,11 @@ export function createControlPlane({ db, logger = false, ...options }: Options) 
   app.get("/health", () => ({ status: "ok" }));
 
   app.register(page);
-  app.register(admin, { db, password });
-  app.register(teams, { db, password });
-  app.register(mcp, { db, password });
-  app.register(traces, { db, password });
-  app.register(routes, { db, password });
-  app.register(abTests, { db, password });
-  app.register(prompts, { db, password });
-  app.register(evals, { db, password });
-  app.register(usage, { db, password });
+  app.register(admin, access);
+  app.register(teams, { ...access, agentKey });
+  for (const part of [mcp, traces, routes, abTests, prompts, evals, usage]) {
+    app.register(part, access);
+  }
   if (evalHooksEnabled) app.register(evalHooks, { db });
   return app;
 }

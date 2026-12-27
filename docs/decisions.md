@@ -153,6 +153,9 @@
 | The dashboard's error rate counts only failures on our side | Counting every request without an answer | A team at its limit would look like an outage |
 | Traces are deleted after 90 days | Keeping them | The server has a small disk. Three months are enough to compare this month with the last |
 | One password for the admins, in the settings | Accounts, or the login of another company | A few people run Tomato, and there is nobody to manage accounts. We don't know who of them did something, so that is the first thing to add for more people |
+| A setting opens the dashboard to everyone, and the live demo uses it | Taking the login out of the code | Visitors can try everything without asking us. A company leaves the setting away and has a login |
+| Nobody can take back the refund agent's key on a screen | Making the key again when it is gone | It comes from the settings, so no screen could show a new one. Everything else that a visitor changes can be changed back |
+| The refund agent is always at `/agent` | A setting for its address | Its page needs no login, and its team's monthly budget is what limits a stranger |
 | A login is a signed cookie that only our own page can send | A table of sessions | Nothing to store or to clean up. It is signed with the password, so changing that ends every login |
 | The page is plain HTML, CSS and JavaScript, from the control plane | A framework, with an app and a build step of its own | It is a few screens. There is one service less to run, and nothing to keep up to date |
 | An admin acts for a team through the same addresses as the team, by naming it in `X-Tomato-Team` | A second set of addresses for the admins | Each rule, such as what a prompt may hold, exists once. The header counts only with an admin's login |

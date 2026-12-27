@@ -10,7 +10,11 @@ const questions = [
 /** How to connect an AI assistant, so that it can answer questions about all this. */
 export async function assistant() {
   const { token } = await call("/api/admin/assistant");
-  const command = `claude mcp add --transport http tomato ${location.origin}/mcp --header "Authorization: Bearer ${token}"`;
+  const header = token ? ` --header "Authorization: Bearer ${token}"` : "";
+  const command = `claude mcp add --transport http tomato ${location.origin}/mcp${header}`;
+  const others = token
+    ? " and the header Authorization with this token. It can only read. A new admin password ends it."
+    : ". It needs no token, and can only read.";
   return {
     screen: h(
       "div",
@@ -29,7 +33,7 @@ export async function assistant() {
         h(
           "p",
           { class: "note" },
-          `Any other one needs the address ${location.origin}/mcp and the header Authorization with this token. It can only read. A new admin password ends it.`,
+          `Any other one needs the address ${location.origin}/mcp${others}`,
         ),
       ),
       h(

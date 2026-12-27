@@ -28,7 +28,15 @@ The Compose file refuses to start without a setting it marks with `:?`, and a se
 
 While `MOCK_PROVIDER_URL` is in `/etc/tomato.env`, the gateway answers with the fake LLM. Without it, the gateway needs `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`, and doesn't start if one is missing. Run `/srv/tomato/deploy/start.sh` after a change, then the contract tests below, once with each `--model`.
 
-Only `EVAL_DAILY_CAP_USD` limits what strangers can spend through the test endpoints. It is 5 dollars a day if it isn't set.
+## What strangers can do
+
+The live site is a demo, open to everyone: `OPEN_DASHBOARD=true` lets every visitor use the dashboard and change any team. Without that line in `/etc/tomato.env`, the dashboard asks for `ADMIN_PASSWORD`. Run `deploy/start.sh` after a change.
+
+| Spent through | Limited by |
+|---|---|
+| The test endpoints | `EVAL_DAILY_CAP_USD` for all test teams together, 5 dollars a day if it isn't set |
+| The refund agent | The monthly budget of its team |
+| A team made on the dashboard | Its own budget. If it has none, only what the providers let us spend |
 
 ## Check
 

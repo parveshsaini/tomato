@@ -89,7 +89,7 @@ const perMinuteField = (value) =>
   );
 
 /** The only moment when anyone sees a key. */
-function newKeyBox(key) {
+export function newKeyBox(key) {
   const example = `curl ${location.origin}/v1/chat/completions \\
   -H "Authorization: Bearer ${key}" \\
   -d '{"model": "auto", "messages": [{"role": "user", "content": "Hello"}]}'`;
