@@ -1,9 +1,10 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { createServer, request as sendRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { pipeline } from "node:stream";
-import type { Database } from "@tomato/db";
+import { type Database, ensureTeam } from "@tomato/db";
 import { openTraceQueue, type QueueAddress } from "@tomato/shared/trace-queue";
+import { agentTeam } from "../apps/control-plane/src/agent-team.ts";
 import { createControlPlane } from "../apps/control-plane/src/server.ts";
 import type { Models } from "../apps/embedder/src/models.ts";
 import { createEmbedder } from "../apps/embedder/src/server.ts";
@@ -14,6 +15,7 @@ import { fakeProviders, type RankedProvider } from "../apps/gateway/src/provider
 import { createGateway } from "../apps/gateway/src/server.ts";
 import { readMoneySettings } from "../apps/gateway/src/settings.ts";
 import { createMockProvider } from "../apps/mock-provider/src/server.ts";
+import { createAgent } from "../apps/refund-agent/src/server.ts";
 import { startSpendWorker, startTraceWorker } from "../apps/trace-worker/src/worker.ts";
 
 const host = "127.0.0.1";
@@ -25,6 +27,10 @@ type Options = {
   providers?: RankedProvider[];
   /** What the cache compares questions with. Without them, it only knows the exact same question. */
   models?: Models;
+  /** The refund agent's own. A new one each time makes it forget which prompt is live. */
+  agentKey?: string;
+  /** What the refund agent asks for. Without it, Tomato chooses. */
+  agentModel?: string;
 };
 
 /**
@@ -32,7 +38,8 @@ type Options = {
  * given other providers.
  */
 export async function startStack(db: Database, options: Options) {
-  const { queue, port = 0, logger = false, models } = options;
+  const { queue, port = 0, logger = false, models, agentModel } = options;
+  const { agentKey = randomBytes(32).toString("hex") } = options;
   const apiKey = randomUUID();
   const mock = createMockProvider(apiKey);
   await new Promise<void>((ready) => mock.listen(0, host, ready));
@@ -58,11 +65,12 @@ export async function startStack(db: Database, options: Options) {
   const services = { db, providers, traces, breakers, limits, cache, usdToInr, logger };
   const gateway = createGateway(services);
   const controlPlane = createControlPlane({ db, evalHooksEnabled: true, logger });
+  await ensureTeam(db, agentKey, agentTeam);
   await Promise.all([gateway.listen({ port: 0, host }), controlPlane.listen({ port: 0, host })]);
 
   const front = createServer((request, response) => {
-    const app = request.url?.startsWith("/v1/") ? gateway : controlPlane;
     const { method, headers, url = "/" } = request;
+    const app = url.startsWith("/v1/") ? gateway : /^\/agent\b/.test(url) ? agent : controlPlane;
     const onward = sendRequest(urlOf(app.server.address()) + url, { method, headers }, (reply) => {
       response.writeHead(reply.statusCode ?? 502, reply.headers);
       pipeline(reply, response, () => {});
@@ -72,12 +80,18 @@ export async function startStack(db: Database, options: Options) {
     pipeline(request, onward, (error) => error && response.destroy());
   });
   await new Promise<void>((ready) => front.listen(port, host, ready));
+  // Comes in through the front door, as any customer does.
+  const agent = createAgent({
+    ...{ url: urlOf(front.address()), apiKey: agentKey, model: agentModel, logger },
+  });
+  await agent.listen({ port: 0, host });
 
   return {
     url: urlOf(front.address()),
     async close() {
       front.close();
       front.closeAllConnections();
+      await agent.close();
       await Promise.all([gateway.close(), controlPlane.close()]);
       breakers.close();
       await Promise.all([traces, limits, cache, ...workers].map((service) => service.close()));

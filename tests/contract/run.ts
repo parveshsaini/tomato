@@ -44,7 +44,9 @@ if (target === "openai") {
     createTestQueue(),
     loadModels(),
   ]);
-  const stack = await startStack(database.db, { queue: queue.address, providers, models });
+  const stack = await startStack(database.db, {
+    ...{ queue: queue.address, providers, models, agentModel: values.model },
+  });
   await run(stack.url, areas);
   await stack.close();
   await Promise.all([database.drop(), queue.drop()]);
@@ -62,7 +64,8 @@ async function run(url: string, areas: string[], env: Record<string, string> = {
   }
 
   const params = values.model && { CONTRACT_PARAMS: JSON.stringify({ model: values.model }) };
-  Object.assign(process.env, { CONTRACT_URL: url, ...params, ...env });
+  const names = { CONTRACT_URL: url, CONTRACT_AREAS: areas.join(" ") };
+  Object.assign(process.env, { ...names, ...params, ...env });
   const vitest = await startVitest(areas, {
     config: `${import.meta.dirname}/vitest.config.ts`,
     watch: false,

@@ -69,6 +69,7 @@ const waiting = () => queue.redis.xLen(queue.address.name);
 test("saves every field, and takes the event out of the queue", async () => {
   startWorker();
   const trace = newTrace({
+    session: randomUUID(),
     requestedModel: "auto",
     route: "default",
     prompt: "support-chat",

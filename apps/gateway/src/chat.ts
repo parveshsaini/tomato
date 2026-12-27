@@ -20,7 +20,14 @@ import { type Chunk, join, saysSomething, split } from "./provider.ts";
 import type { RankedProvider } from "./providers.ts";
 import { type Choice, chooseProviders, createSpeeds, readChaos } from "./routing.ts";
 import { askAboutTopics, readTopic } from "./topics.ts";
-import { type Notes, reasonFor, startTrace, traceModelName, traceUsage } from "./trace.ts";
+import {
+  type Notes,
+  readSession,
+  reasonFor,
+  startTrace,
+  traceModelName,
+  traceUsage,
+} from "./trace.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -58,6 +65,7 @@ export const chat: FastifyPluginCallback<ChatOptions> = (app, options, done) => 
     { bodyLimit, onRequest: (request) => authenticate(db, request) },
     async (request, reply) => {
       const { trace, team } = request;
+      trace.session = readSession(request.headers["x-tomato-session"]);
       // From here on, nobody sees what the caller really sent. If this fails, the request ends.
       const body = redact(await addPrompt(parse(request.body), { db, team, trace }));
       traceModelName(trace, body.model);

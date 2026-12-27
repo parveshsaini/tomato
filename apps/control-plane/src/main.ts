@@ -1,20 +1,24 @@
-import { connect } from "@tomato/db";
+import { connect, ensureTeam } from "@tomato/db";
 import { prettifyError, z } from "zod";
+import { agentTeam } from "./agent-team.ts";
 import { createControlPlane } from "./server.ts";
 
 const settings = z
   .object({
     DATABASE_URL: z.string().min(1),
     EVAL_HOOKS_ENABLED: z.stringbool().default(false),
+    /** The refund agent's key. Whoever runs Tomato makes it up, and both get it. */
+    AGENT_API_KEY: z.string().min(32).optional(),
     PORT: z.coerce.number().default(4001),
     // Containers set 0.0.0.0. Anywhere else, only this computer should reach us.
     HOST: z.string().default("localhost"),
   })
   .safeParse(process.env);
 if (!settings.success) throw new Error(prettifyError(settings.error));
-const { DATABASE_URL, EVAL_HOOKS_ENABLED, PORT, HOST } = settings.data;
+const { DATABASE_URL, EVAL_HOOKS_ENABLED, AGENT_API_KEY, PORT, HOST } = settings.data;
 
 const db = connect(DATABASE_URL);
+if (AGENT_API_KEY) await ensureTeam(db, AGENT_API_KEY, agentTeam);
 const app = createControlPlane({ db, evalHooksEnabled: EVAL_HOOKS_ENABLED, logger: true });
 app.addHook("onClose", () => db.$client.end());
 

@@ -33,6 +33,12 @@ curl localhost:3000/api/traces/<id> -H "Authorization: Bearer <api_key>"
 
 It shows who answered, how long it took, the token counts, what it cost, and why it failed if it did. `attempts` lists every provider we tried, why, and what went wrong. A `status` of 499 means that the caller left. It never shows what was said, because no trace holds that. `prompt` and `prompt_version` say which of your [prompts](#prompts) was used, and `cache` whether the answer was [a saved one](#saved-answers). A new request takes about a second to appear.
 
+**A whole conversation:** send the same UUID as `X-Tomato-Session` with each of its requests. Then you can get their traces together, oldest first:
+
+```sh
+curl "localhost:3000/api/traces?session=<uuid>" -H "Authorization: Bearer <api_key>"
+```
+
 **With real models:** put `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` in `.env` and run `pnpm dev real`. This costs money.
 
 ## Who answers

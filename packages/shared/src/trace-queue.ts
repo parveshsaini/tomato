@@ -32,6 +32,8 @@ export const trace = z.object({
   /** Missing if the key was wrong. */
   teamId: z.uuid().optional(),
   startedAt: z.coerce.date(),
+  /** What the caller's requests of one conversation have in common. */
+  session: z.uuid().optional(),
   requestedModel: z.string().optional(),
   /** Whose policy chose the provider. Missing if the caller named a model. */
   route: z.string().optional(),

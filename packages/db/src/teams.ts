@@ -9,9 +9,8 @@ type NewTeam = typeof teams.$inferInsert & Pick<typeof apiKeys.$inferInsert, "re
 export async function createTeam(
   db: Database,
   { requestsPerMinute, ...team }: NewTeam,
+  key = `tomato_${randomBytes(32).toString("base64url")}`,
 ): Promise<string> {
-  const key = `tomato_${randomBytes(32).toString("base64url")}`;
-
   await db.transaction(async (tx) => {
     const [created] = await tx.insert(teams).values(team).returning({ id: teams.id });
     if (!created) throw new Error("Postgres did not return the new team");
@@ -20,6 +19,11 @@ export async function createTeam(
       .values({ teamId: created.id, keyHash: hashKey(key), requestsPerMinute });
   });
   return key;
+}
+
+/** Creates a team for a key that we were given, unless it has one already. */
+export async function ensureTeam(db: Database, key: string, team: NewTeam) {
+  if (!(await findTeam(db, key))) await createTeam(db, team, key);
 }
 
 /** A team's policies, by the names of its routes. */

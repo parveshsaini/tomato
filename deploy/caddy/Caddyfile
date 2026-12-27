@@ -17,12 +17,33 @@
 	}
 }
 
-# A hostname gets an HTTPS certificate by itself. CI uses http://localhost.
-{$SITE_ADDRESS} {
+(tomato) {
 	reverse_proxy /v1/* gateway:4000 {
 		import service
 	}
 	reverse_proxy control-plane:4001 {
 		import service
 	}
+}
+
+# A hostname gets an HTTPS certificate by itself. CI uses http://localhost.
+{$SITE_ADDRESS} {
+	# Every path begins with a slash, so nothing matches while the setting is "off".
+	@agent-without-slash path {$AGENT_PATH}
+	redir @agent-without-slash {$AGENT_PATH}/
+	@agent path {$AGENT_PATH}/*
+	# Unlike "handle", this keeps the order of the two steps.
+	route @agent {
+		uri strip_prefix {$AGENT_PATH}
+		rewrite * /agent{uri}
+		reverse_proxy refund-agent:4030 {
+			import service
+		}
+	}
+	import tomato
+}
+
+# The same for our own refund agent, inside this network. Docker doesn't publish the port.
+:8080 {
+	import tomato
 }

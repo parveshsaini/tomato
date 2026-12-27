@@ -134,6 +134,7 @@ export const traces = pgTable(
     /** Null if the key was wrong. */
     teamId: uuid("team_id").references(() => teams.id),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    session: uuid(),
     requestedModel: text("requested_model"),
     route: text(),
     prompt: text(),
@@ -152,7 +153,10 @@ export const traces = pgTable(
     costMicroInr: bigint("cost_micro_inr", { mode: "number" }),
     cache: text().$type<Trace["cache"]>(),
   },
-  (table) => [index("traces_team_started_at").on(table.teamId, table.startedAt)],
+  (table) => [
+    index("traces_team_started_at").on(table.teamId, table.startedAt),
+    index("traces_session").on(table.session),
+  ],
 );
 
 /**
