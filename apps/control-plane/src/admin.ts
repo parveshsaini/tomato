@@ -8,12 +8,14 @@ import { periodNames, periods, readPeriod } from "./periods.ts";
 import { type Options, refusal } from "./team.ts";
 import { show } from "./traces.ts";
 
-const wantedStats = z.object({
+export const login = z.object({ password: z.string() });
+
+export const wantedStats = z.object({
   period: z.enum(periodNames).default("today"),
   team: z.union([z.literal("test"), z.uuid()]).optional(),
 });
 
-const wantedTraces = wantedStats.extend({
+export const wantedTraces = wantedStats.extend({
   outcome: z.enum(outcomes).optional(),
   session: z.uuid().optional(),
   /** Shows what came before this moment. For the next page. */
@@ -30,7 +32,7 @@ export const admin: FastifyPluginCallback<Options> = (app, { db, password }, don
     if (!password) {
       throw refusal(404, "The admin screens are off. Set ADMIN_PASSWORD to switch them on");
     }
-    const { data } = z.object({ password: z.string() }).safeParse(request.body);
+    const { data } = login.safeParse(request.body);
     if (!data || !same(data.password, password)) throw refusal(401, "That isn't the password");
     const until = Date.now() + hours * 60 * 60 * 1000;
     // Strict, so that no other website can act with our cookie.

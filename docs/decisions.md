@@ -171,3 +171,5 @@
 | An A/B test compares two models on a route | Any two settings | That is the question teams have when a new model comes out. Versions of a prompt can be compared in an eval, before any user sees them |
 | An A/B test uses no saved answers | Saving them apart for each model | A saved answer says nothing about a model. The price is that the route costs more while the test runs |
 | Times and costs of an A/B test leave out the answers of a stand-in, and count them apart | Counting all | With them, an outage of one model would show up as the speed of another |
+| The API description takes its rules from the schemas that check the requests, and a test sends every example | A file written by hand | A description that nobody tests is soon wrong. Only the chat request is written by hand, because its rules are in another app |
+| We serve Swagger UI ourselves | Loading it from a public network | API keys are typed into that page, so no other company's script may run there |

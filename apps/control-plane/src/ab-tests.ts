@@ -6,7 +6,7 @@ import { prettifyError, z } from "zod";
 import { safeName } from "./input.ts";
 import { type Options, refusal, requireTeam } from "./team.ts";
 
-const newTest = z
+export const newTest = z
   .object({
     route: safeName.default("default"),
     model_a: safeName,
