@@ -8,9 +8,11 @@ import {
   connect,
   createTeam,
   type Database,
+  endAbTest,
   findTeam,
   promotePrompt,
   savePromptVersion,
+  startAbTest,
 } from "@tomato/db";
 import { createTestDatabase } from "@tomato/db/testing";
 import { redactAll } from "@tomato/guardrails/redact";
@@ -406,6 +408,102 @@ describe("without a stand-in", () => {
 
     expect(response.status).toBe(200);
     expect(calls).toEqual(["a", "b"]);
+  });
+});
+
+describe("an A/B test", () => {
+  /** A team that splits its requests between two providers. */
+  async function setUpTest(answers = 1, team = {}, cache = noCache) {
+    const { db } = database;
+    const apiKey = await createTeam(db, team);
+    const { id: teamId = "" } = (await findTeam(db, apiKey)) ?? {};
+    const models = { modelA: "a-1", modelB: "b-1", percentB: 50 };
+    const { id = "" } = (await startAbTest(db, { teamId, route: "default", ...models })) ?? {};
+    const all = Array.from({ length: answers }, () => says("Hello"));
+    const end = () => endAbTest(db, { teamId, id });
+    return { id, end, ...(await setUpLine({ first: all, a: all, b: all }, apiKey, cache)) };
+  }
+  const asUser = (user: unknown) => ({ fields: { user } });
+
+  test.each(bothWays)("sends a user to the same model each time, $way", async (fields) => {
+    const { id, run } = await setUpTest(20);
+    const models = new Map<string, Set<string | undefined>>();
+    for (const user of ["asha", "ravi", "meena", "john", "fatima", "arjun"]) {
+      for (let i = 0; i < 3; i++) {
+        const { trace } = await run({ fields: { ...fields, user } });
+        expect(trace).toMatchObject({ abTest: id, abOption: trace.model?.[0], route: "default" });
+        expect(trace.attempts).toMatchObject([{ reason: "A/B test" }]);
+        models.set(user, (models.get(user) ?? new Set()).add(trace.model));
+      }
+    }
+    for (const seen of models.values()) expect(seen.size).toBe(1);
+  });
+
+  test("goes by the conversation if the caller names no user, and else by chance", async () => {
+    const { run } = await setUpTest(80);
+    const session = randomUUID();
+    const inSession = { headers: { "x-tomato-session": session } };
+    const ofSession = new Set<string | undefined>();
+    for (let i = 0; i < 6; i++) ofSession.add((await run(inSession)).trace.model);
+    expect(ofSession.size).toBe(1);
+
+    // An empty name is no name. Otherwise all of them would be one person. The same goes for a number.
+    for (const user of ["", undefined, 7]) {
+      const byChance = new Set<string | undefined>();
+      while (byChance.size < 2) byChance.add((await run(asUser(user))).trace.model);
+    }
+  });
+
+  test("tells nobody who the user is", async () => {
+    const { sent, run } = await setUpTest();
+    const { trace } = await run(asUser("asha@example.com"));
+
+    expect(JSON.stringify([sent, trace])).not.toContain("asha");
+    expect(sent[0]).not.toHaveProperty("user");
+  });
+
+  test("shows a stand-in's answer as one", async () => {
+    const { id, calls, run } = await setUpTest();
+    const { trace: before } = await run(asUser("asha"));
+    const own = String(before.model?.[0]);
+    const headers = { "x-tomato-chaos": `fail-provider=${own}` };
+    const { response, trace } = await run({ ...asUser("asha"), headers });
+
+    expect(response.status).toBe(200);
+    expect(calls).toEqual([own, "first"]);
+    expect(trace).toMatchObject({ abTest: id, abOption: own, model: "first-1" });
+  });
+
+  test("serves no saved answer, which could be from the other model", async () => {
+    const find = vi.fn(noCache.find);
+    const { run } = await setUpTest(1, {}, { find });
+    const { trace } = await run(asUser("asha"));
+
+    expect(find).not.toHaveBeenCalled();
+    expect(trace.cache).toBe("skip");
+  });
+
+  test("doesn't count what a blocked topic stopped", async () => {
+    const { db } = database;
+    const apiKey = await createTeam(db, { blockedTopics: ["politics"] });
+    const { id: teamId = "" } = (await findTeam(db, apiKey)) ?? {};
+    const models = { modelA: "a-1", modelB: "b-1", percentB: 50 };
+    await startAbTest(db, { teamId, route: "default", ...models });
+    const verdict = says(JSON.stringify({ topic: "politics" }));
+    const { run } = await setUpLine({ first: [verdict], a: [], b: [] }, apiKey);
+    const { response, trace } = await run();
+
+    expect(response.status).toBe(400);
+    expect(trace.abTest).toBeUndefined();
+  });
+
+  test("is over with the next request after its end", async () => {
+    const { end, run } = await setUpTest();
+    await end();
+    const { trace } = await run(asUser("asha"));
+
+    expect(trace).toMatchObject({ model: "first-1", attempts: [{ reason: "cheapest" }] });
+    expect(trace.abTest).toBeUndefined();
   });
 });
 

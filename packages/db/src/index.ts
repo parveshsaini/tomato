@@ -1,3 +1,4 @@
+export { endAbTest, listAbTests, startAbTest } from "./ab-tests.ts";
 export {
   deleteExpiredAnswers,
   findAnswer,
@@ -31,6 +32,7 @@ export {
 export { type Policy, policies } from "./schema.ts";
 export { type Filter, readStats, type Stats } from "./stats.ts";
 export {
+  type AbTests,
   changeKey,
   changeTeam,
   createKey,

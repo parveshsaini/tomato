@@ -28,7 +28,8 @@ describe("who may use the cache", () => {
   function keyOf(fields: object = {}, { header, chaos = [], policy }: Extra = {}) {
     const request = chatRequest.parse({ ...base, ...fields });
     const routes = new Map(policy && [["default", policy] as const]);
-    const { route, line } = chooseProviders(request.model, routes, providers, createSpeeds());
+    const team = { routes, abTests: new Map() };
+    const { route, line } = chooseProviders(request.model, team, providers, createSpeeds());
     return readKey(request, { route, line, chaos: new Set(chaos) }, header);
   }
 

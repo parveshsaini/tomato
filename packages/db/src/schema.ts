@@ -15,6 +15,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   vector,
 } from "drizzle-orm/pg-core";
@@ -89,6 +90,34 @@ export const routes = pgTable(
       "routes_policy_known",
       sql`${table.policy} IN (${sql.raw(policies.map((policy) => `'${policy}'`).join(", "))})`,
     ),
+  ],
+);
+
+/** Two models that share the requests of a route, to see which one does better. */
+export const abTests = pgTable(
+  "ab_tests",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    teamId: uuid("team_id").notNull(),
+    route: text().notNull(),
+    modelA: text("model_a").notNull(),
+    modelB: text("model_b").notNull(),
+    /** How many of a hundred users get model B. */
+    percentB: integer("percent_b").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Null while it runs. */
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: "ab_tests_route_fk",
+      columns: [table.teamId, table.route],
+      foreignColumns: [routes.teamId, routes.name],
+    }),
+    // One at a time for each route.
+    uniqueIndex("ab_tests_running").on(table.teamId, table.route).where(sql`ended_at IS NULL`),
+    index("ab_tests_team_started_at").on(table.teamId, table.startedAt),
+    check("ab_tests_percent_in_range", sql`${table.percentB} BETWEEN 1 AND 99`),
   ],
 );
 
@@ -215,6 +244,8 @@ export const traces = pgTable(
     route: text(),
     prompt: text(),
     promptVersion: integer("prompt_version"),
+    abTest: uuid("ab_test"),
+    abOption: text("ab_option").$type<Trace["abOption"]>(),
     attempts: jsonb().$type<Attempt[]>(),
     provider: text(),
     model: text(),
@@ -234,6 +265,7 @@ export const traces = pgTable(
     // For the dashboard, which looks at all teams together.
     index("traces_started_at").on(table.startedAt),
     index("traces_session").on(table.session),
+    index("traces_ab_test").on(table.abTest).where(sql`ab_test IS NOT NULL`),
   ],
 );
 

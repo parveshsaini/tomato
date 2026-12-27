@@ -68,7 +68,7 @@ test("finds the limits that come with a key, and tells zero from no limit", asyn
     cacheThreshold: 0.8,
     cacheTtlSeconds: 3600,
     isTest: false,
-    routes: new Map(),
+    ...{ routes: new Map(), abTests: new Map() },
   });
   expect(free?.keyId).not.toBe(free?.id);
   expect(stopped).toMatchObject(zero);
