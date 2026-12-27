@@ -56,7 +56,7 @@
 | A route is a name that callers send as the model | A header, or one policy per team | Any OpenAI client can set it, and each use case gets its own policy |
 | A team's route wins over a model with the same name | The model wins | Nobody sets up a route and then wonders why it is ignored. It can also move an app with a fixed model name to another model |
 | "Fastest" goes by the first words in the last five minutes, measured in each gateway | A fixed order, or numbers shared in Redis | It follows how providers do right now. Two gateways may disagree for a while, which harms nobody |
-| "Best quality" is an order set by hand | Waiting for our own scores | It works today. The scores replace it once we have them |
+| "Best quality" goes by the scores of our own evals | The most expensive model, or public comparisons | We can show the run that decided it. It is one task so far, and the cheapest model did best |
 | Teams set their routes with their own API key | A separate login | As with traces, it needs nothing new, and one team can't touch another's |
 | The fake LLM stands in for every provider, under their names | One provider called `mock` | Fallback can be tested without paid models, on a laptop and on the live site. The model names start with `mock-`, so nobody takes it for the real one |
 | Circuit breakers are shared by all gateways, in Redis | One in the memory of each gateway | What one gateway learns helps the others at once. After an outage, one request tests the provider, and not one from each gateway |
@@ -140,8 +140,9 @@
 | The agent saves the first version of its prompt itself, if the registry has none | Doing it by hand | It works on a new server at once. From then on only the registry counts |
 | The control plane makes the agent's team from a key in the settings | Making it by hand after the first start | The agent needs its key when it starts, and nobody can make a team before that |
 | Evals compare answers by code: which tool was called, or which words are in the text | A model as the judge | The same answer always gets the same mark, for free, and nobody has to check the judge |
-| An eval looks at what the model does next, with everything before it given | Letting the whole agent run | One request for each case, so 38 cases, two prompts and two models take about a minute. The tests of the refund agent cover whole chats |
+| An eval looks at what the model does next, with everything before it given | Letting the whole agent run | One request for each case, so 38 cases, two prompts and three models take about a minute. The tests of the refund agent cover whole chats |
 | Several answers can be accepted for a case | One right answer | If the code refuses an old order anyway, asking for the refund is as good as saying no |
+| A case shows the order that the customer names, already looked up | Only the list of all orders | The prompt says to look at the order first. Marked as wrong for doing that, one model fell from 97% to 66% |
 | The eval runner asks through the gateway, with the header `X-Tomato-Fallback: off` | Calling the providers itself | It measures what callers get, with the same prompts, costs and traces. An answer of a stand-in would count for the wrong model |
 | For each run, the eval runner makes a key for the team, and deletes it afterwards | A team of its own | It gets the team's prompts, and the team pays. We can't use the team's own key, because we only store its hash |
 | Runs wait in Postgres, and a runner claims one for a minute at a time | A queue in Redis | The run is a row there anyway. If a runner dies, another one takes over, and asks only what has no answer yet |
