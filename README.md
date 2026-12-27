@@ -536,7 +536,7 @@ The settings are in `/etc/tomato.env` on the server, with a password for the [da
 - **Personal data is found by its shape.** Names, postal addresses and numbers written as words [get through](#personal-data).
 - **Saved answers find a third of reworded questions,** and in Hinglish only exact repeats. We chose that over [wrong answers](#saved-answers).
 - **While Redis is away, budgets aren't checked.** Each cost is still written down, and counts afterwards.
-- **"Best quality" is an order that we set by hand,** and not a score.
+- **"Best quality" comes from one task,** the [38 cases](#compare-prompts-and-models) of the refund agent. For other tasks, another model may be better.
 - **An eval looks at one answer,** and not at a whole conversation.
 
 ## Why it is built this way
