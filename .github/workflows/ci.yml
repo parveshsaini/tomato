@@ -67,6 +67,20 @@ jobs:
           } | sudo tee /etc/tomato.env > /dev/null
           deploy/start.sh
       - run: pnpm contract http://localhost $AREAS agent
+      - name: Release the next version under load. No stream may break
+        if: github.event_name == 'pull_request'
+        run: |
+          git -c user.name=ci -c user.email=ci commit --allow-empty --quiet --message "the next version"
+          next=ghcr.io/parveshsaini/tomato/services:$(git rev-parse HEAD)
+          docker tag "$IMAGE" "$next"
+          docker tag "$IMAGE-embedder" "$next-embedder"
+          # The fake LLM goes first. Real providers don't restart when we do.
+          COMMIT=$(git rev-parse HEAD) docker compose --env-file /etc/tomato.env \
+            --file deploy/compose.yaml up --detach --wait --no-deps mock-provider
+          pnpm load http://localhost --seconds 75 &
+          sleep 5
+          deploy/start.sh
+          wait $!
       - name: Publish the images
         if: github.event_name == 'push'
         env:

@@ -4,7 +4,7 @@ export {
   findSimilarAnswers,
   saveAnswer,
 } from "./answers.ts";
-export { connect, type Database, migrate } from "./database.ts";
+export { connect, type Database, inTransaction, migrate } from "./database.ts";
 export {
   claimEvalRun,
   countOpenRuns,
@@ -39,6 +39,7 @@ export {
   ensureTeam,
   findTeam,
   findTeamById,
+  hashKey,
   listKeys,
   listTeams,
   type Routes,

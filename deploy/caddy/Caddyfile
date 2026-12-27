@@ -18,8 +18,11 @@
 }
 
 (tomato) {
-	reverse_proxy /v1/* gateway:4000 {
+	reverse_proxy /v1/* gateway:4000 gateway-2:4002 {
 		import service
+		# To the one with fewer open requests. One that can't be reached gets none for a while.
+		lb_policy least_conn
+		fail_duration 5s
 	}
 	reverse_proxy control-plane:4001 {
 		import service

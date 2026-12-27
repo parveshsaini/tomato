@@ -1,5 +1,5 @@
 import { and, desc, eq, max, sql } from "drizzle-orm";
-import type { Database } from "./database.ts";
+import { type Database, inTransaction } from "./database.ts";
 import { promptPromotions, promptVersions, teams } from "./schema.ts";
 
 /** Saves a text as the next version of a prompt. It isn't live until someone promotes it. */
@@ -7,7 +7,7 @@ export function savePromptVersion(
   db: Database,
   { teamId, name, text }: { teamId: string; name: string; text: string },
 ) {
-  return db.transaction(async (tx) => {
+  return inTransaction(db, async (tx) => {
     // One at a time for each team, or two of them would get the same number.
     await tx.select({ id: teams.id }).from(teams).where(eq(teams.id, teamId)).for("no key update");
     const [newest] = await tx

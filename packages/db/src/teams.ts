@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import type { Database } from "./database.ts";
+import { type Database, inTransaction } from "./database.ts";
 import { apiKeys, type Policy, routes, teams, usageLedger } from "./schema.ts";
 
 type NewTeam = typeof teams.$inferInsert & Pick<typeof apiKeys.$inferInsert, "requestsPerMinute">;
@@ -13,7 +13,7 @@ export async function createTeam(
   { requestsPerMinute, ...team }: NewTeam,
   key = newKey(),
 ): Promise<string> {
-  await db.transaction(async (tx) => {
+  await inTransaction(db, async (tx) => {
     const [created] = await tx.insert(teams).values(team).returning({ id: teams.id });
     if (!created) throw new Error("Postgres did not return the new team");
     await tx
