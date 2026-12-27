@@ -60,4 +60,4 @@ If a contract test fails, decide which of the three is wrong: the test, the tran
 
 ## 5. Write it down
 
-Update the README (keys and model names), and add a line to `docs/decisions.md` for each difference that a reader would wonder about.
+Update the README and `docs/guide.md` (keys and model names), and add a line to `docs/decisions.md` for each difference that a reader would wonder about.

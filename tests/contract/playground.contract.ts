@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ask, createTeam, expectOk, http, post } from "./client.ts";
 
 test("the page about the API opens, with everything that it loads", async () => {
-  const page = await http("/docs");
+  const page = await http("/playground");
   await expectOk(page);
   const files = [...(await page.text()).matchAll(/(?:src|href)="(\/.+?)"/g)];
   expect(files.length).toBeGreaterThan(3);

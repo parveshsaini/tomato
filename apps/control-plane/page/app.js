@@ -19,7 +19,7 @@ const screens = {
 
 const otherPages = [
   ["/agent/", "Refund agent"],
-  ["/docs", "API"],
+  ["/playground", "API playground"],
 ];
 
 const logout = document.querySelector("#logout");

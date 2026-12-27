@@ -14,6 +14,6 @@ The risk in this project is the edge case nobody tried, not the main path. So de
    - Fixing a bug: a test that reproduces it comes first.
 3. **Write the smallest code that passes.** Check it against "Rules that are easy to break" in `CLAUDE.md`.
 4. **Break it on purpose.** Run the edge cases from step 1 for real and read the output. Also undo the key line of your change and confirm that a test fails. If none does, a test is missing.
-5. **Run `pnpm check`,** then update the README or `docs/decisions.md` if the change affects them.
+5. **Run `pnpm check`,** then update the README, the guide or `docs/decisions.md` if the change affects them.
 
 When reporting, separate what you ran and saw from what you expect to be true.

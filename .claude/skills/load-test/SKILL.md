@@ -43,7 +43,7 @@ docker compose --project-name tomato-production stop redis     # then: start red
 docker compose --project-name tomato-production pause postgres # then: unpause postgres
 ```
 
-`stop` refuses connections at once. `pause` is harder: it accepts them and never answers, so every time limit has to work. The README says what should happen in each case.
+`stop` refuses connections at once. `pause` is harder: it accepts them and never answers, so every time limit has to work. docs/development.md says what should happen in each case.
 
 Afterwards, compare the ledger with the traces. This must be 0:
 

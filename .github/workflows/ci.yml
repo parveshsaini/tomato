@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # All contract test areas, as in contract:local in package.json.
-  AREAS: gateway hooks traces routing breaker limits spend redaction topics json cache prompts evals ab-tests dashboard docs agent
+  AREAS: gateway hooks traces routing breaker limits spend redaction topics json cache prompts evals ab-tests dashboard playground agent
 
 jobs:
   check:
