@@ -1,5 +1,6 @@
 import {
   at,
+  badge,
   call,
   filters,
   h,
@@ -10,13 +11,15 @@ import {
   table,
   teamName,
   time,
+  top,
 } from "./html.js";
+import { modelOf } from "./icons.js";
 
 const outcomes = [
   ["", "All"],
   ["answered", "Answered by a model"],
-  ["saved", "From saved answers"],
-  ["rescued", "Rescued by another provider"],
+  ["saved", "Served from cache"],
+  ["rescued", "Answered by a fallback"],
   ["refused", "Refused, or the caller left"],
   ["failed", "Failed"],
 ];
@@ -31,7 +34,7 @@ export async function requests(wanted) {
   const older = h(
     "button",
     { type: "button", class: "quiet", onclick: () => void load() },
-    "Show older ones",
+    "Load older requests",
   );
   const found = [];
 
@@ -51,22 +54,14 @@ export async function requests(wanted) {
     screen: h(
       "div",
       {},
-      h(
-        "div",
-        { class: "top" },
-        h("h1", {}, session ? "One conversation" : "Requests"),
-        h(
-          "div",
-          { class: "filters" },
-          await filters("requests", wanted),
-          select("Outcome", outcomes, outcome ?? "", (value) => go({ outcome: value })),
-          session &&
-            h(
-              "a",
-              { href: link("requests", { ...wanted, session: "" }) },
-              "Show all conversations",
-            ),
-        ),
+      top(
+        {
+          title: session ? "Conversation" : "Requests",
+          about: session ? "Every request of one conversation" : "Every request to the gateway",
+          back: session && [link("requests", { ...wanted, session: "" }), "All requests"],
+        },
+        await filters("requests", wanted),
+        select("Outcome", outcomes, outcome ?? "", (value) => go({ outcome: value })),
       ),
       h("section", { class: "card" }, list, older),
     ),
@@ -78,16 +73,16 @@ function listOf(traces) {
     [
       { name: "Time" },
       { name: "Team" },
-      { name: "Asked for" },
+      { name: "Requested" },
       { name: "Answered by" },
       { name: "Outcome" },
-      ...["Took", "Tokens", "Cost"].map((name) => ({ name, number: true })),
+      ...["Duration", "Tokens", "Cost"].map((name) => ({ name, number: true })),
     ],
     traces.map((one) => [
       h("a", { href: `#/requests/${one.id}` }, at.dayAndClock(one.started_at)),
       teamName(one.team),
       one.route && one.route !== "default" ? `${one.route} (route)` : (one.requested_model ?? "–"),
-      one.status < 400 ? (one.model ?? "–") : "–",
+      one.status < 400 && one.model ? modelOf(one.model) : "–",
       outcomeOf(one),
       time(one.duration_ms),
       number(one.prompt_tokens === null ? null : one.prompt_tokens + (one.completion_tokens ?? 0)),
@@ -97,15 +92,16 @@ function listOf(traces) {
   );
 }
 
-/** In words and with a sign, so that nobody has to know the colours or the numbers. */
+/** In words, so that nobody has to know the colours or the numbers. */
 export function outcomeOf({ status, error, cache, attempts }) {
-  const mark = (kind, text) => h("span", { class: `mark ${kind}` }, text);
-  if (status === 499) return mark("soft", "Caller left");
-  if (status >= 500) return mark("bad", `✕ Failed: ${error ?? status}`);
-  if (status >= 400) return mark("soft", `Refused: ${error ?? status}`);
-  if (cache === "exact" || cache === "similar") return mark("good", "✓ Saved answer");
+  const withReason = (sign) =>
+    h("span", { class: "outcome" }, sign, h("code", {}, String(error ?? status)));
+  if (status === 499) return badge("plain", "Caller left");
+  if (status >= 500) return withReason(badge("bad", "Failed"));
+  if (status >= 400) return withReason(badge("warn", "Refused"));
+  if (cache === "exact" || cache === "similar") return badge("info", "Cached");
   const failed = attempts.filter((one) => one.error && one.purpose === "answer").length;
-  return failed > 0 ? mark("good", "✓ Rescued") : mark("good", "✓ Answered");
+  return failed > 0 ? badge("good", "Answered by fallback") : badge("good", "Answered");
 }
 
 const cacheWords = {
@@ -127,16 +123,18 @@ export async function request(id) {
         ? h("a", { href: link("requests", { team: one.team.id }) }, teamName(one.team))
         : "Wrong key",
     ],
-    ["Asked for", one.requested_model ?? "–"],
+    ["Requested model", one.requested_model ?? "–"],
     ["Route", one.route ?? "None, because the model was named"],
     ["A/B test", one.ab_option ? `Option ${one.ab_option.toUpperCase()}` : "–"],
     ["Prompt", one.prompt ? `${one.prompt}, version ${one.prompt_version}` : "–"],
     [
       "Answered by",
-      one.status < 400 ? `${one.model}${one.provider ? ` (${one.provider})` : ""}` : "–",
+      one.status < 400 && one.model
+        ? [modelOf(one.model), one.provider && ` (${one.provider})`]
+        : "–",
     ],
     [
-      "Took",
+      "Duration",
       `${time(one.duration_ms)}${one.stream && one.first_token_ms !== null ? `, first words after ${time(one.first_token_ms)}` : ""}`,
     ],
     [
@@ -146,25 +144,25 @@ export async function request(id) {
         : `${number(one.prompt_tokens)} in, ${number(one.completion_tokens)} out`,
     ],
     ["Cost", money(one.cost_inr)],
-    ["Saved answers", cacheWords[one.cache] ?? "–"],
+    ["Cache", cacheWords[one.cache] ?? "–"],
     [
       "Conversation",
       one.session
         ? h(
             "a",
             { href: link("requests", { session: one.session, period: "last-30-days" }) },
-            "All its requests",
+            "View all its requests",
           )
         : "–",
     ],
-    ["ID", h("code", {}, one.id)],
+    ["Request ID", h("code", {}, one.id)],
   ];
 
   return {
     screen: h(
       "div",
       {},
-      h("div", { class: "top" }, h("h1", {}, "Request"), outcomeOf(one)),
+      top({ title: "Request details", back: [link("requests"), "Requests"] }, outcomeOf(one)),
       h(
         "section",
         { class: "card" },
@@ -177,15 +175,15 @@ export async function request(id) {
       h(
         "section",
         { class: "card" },
-        h("h2", {}, "Who was asked, in this order"),
+        h("h2", {}, "Provider calls, in order"),
         table(
           [
-            { name: "Provider" },
             { name: "Model" },
-            { name: "Why this one" },
-            { name: "For" },
-            { name: "What came of it" },
-            { name: "Time" },
+            { name: "Provider" },
+            { name: "Chosen because" },
+            { name: "Purpose" },
+            { name: "Outcome" },
+            { name: "Duration" },
             { name: "", number: true },
             { name: "Cost", number: true },
           ],
@@ -193,13 +191,13 @@ export async function request(id) {
             const bar = h("span", { class: `bar ${attempt.error ? "s-red" : "s-blue"}` });
             bar.style.width = `${(attempt.duration_ms / longest) * 100}%`;
             return [
+              modelOf(attempt.model),
               attempt.provider,
-              attempt.model,
               attempt.reason,
               attempt.purpose,
               attempt.error
-                ? h("span", { class: "mark bad" }, `✕ ${attempt.error}`)
-                : h("span", { class: "mark good" }, "✓ Answered"),
+                ? h("span", { class: "outcome" }, badge("bad", "Failed"), attempt.error)
+                : badge("good", "Answered"),
               h("span", { class: "track" }, bar),
               time(attempt.duration_ms),
               `${money(attempt.cost_inr)}${attempt.cost_estimated ? " (estimated)" : ""}`,
@@ -207,7 +205,7 @@ export async function request(id) {
           }),
           { empty: "No provider was asked" },
         ),
-        h("p", { class: "note" }, "What was said is never recorded."),
+        h("p", { class: "note" }, "Messages and answers are never recorded."),
       ),
     ),
   };

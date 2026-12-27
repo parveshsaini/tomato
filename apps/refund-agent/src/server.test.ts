@@ -392,6 +392,7 @@ test("serves its page under any path", async () => {
     ["icon.svg", "image/svg+xml"],
     ["page.css", "text/css"],
     ["page.js", "text/javascript"],
+    ["theme.js", "text/javascript"],
   ]) {
     const response = await fetch(`${address}/agent/${path}`);
     expect(response.headers.get("content-type")).toContain(type);

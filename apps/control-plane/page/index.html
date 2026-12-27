@@ -3,15 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Tomato is an open source AI gateway and LLM proxy." />
     <title>Tomato</title>
     <link rel="icon" href="/page/icon.svg" />
+    <script src="/page/theme.js"></script>
+    <link rel="preload" href="/page/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/page/shell.css" />
     <link rel="stylesheet" href="/page/app.css" />
     <script type="module" src="/page/app.js"></script>
   </head>
   <body>
     <header hidden>
-      <a class="brand" href="#/home">Tomato</a>
-      <nav aria-label="Screens"></nav>
+      <a class="brand" href="#/home">
+        <img src="/page/icon.svg" alt="" width="22" height="22" />
+        Tomato
+      </a>
+      <nav class="menu" aria-label="Screens"></nav>
       <button type="button" class="quiet" id="logout" hidden>Log out</button>
     </header>
     <main></main>

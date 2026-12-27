@@ -1,12 +1,5 @@
 // Charts over time, drawn as SVG. Colours come from app.css.
-import { h } from "./html.js";
-
-const svg = (name, attributes = {}, ...children) => {
-  const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  element.append(...children.flat());
-  return element;
-};
+import { h, svg } from "./html.js";
 
 const height = 190;
 const edge = { top: 10, right: 12, bottom: 24, left: 60 };
@@ -213,7 +206,7 @@ export function timeChart({
     h(
       "details",
       {},
-      h("summary", {}, "Show as a table"),
+      h("summary", {}, "View as table"),
       h(
         "div",
         { class: "scroll short" },

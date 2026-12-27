@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tomato.parveshsaini.com"><img src="apps/control-plane/page/banner.png" alt="Tomato, the AI platform for 40 product teams. An app sends requests to the gateway with one API key. OpenAI fails, so Claude answers instead."></a>
+  <a href="https://tomato.parveshsaini.com"><img src="apps/control-plane/page/banner.png" alt="Tomato, an open source AI gateway and LLM proxy. An app sends requests to the gateway with one API key. OpenAI fails, so Claude answers instead."></a>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 # Tomato
 
-When 40 product teams each call LLM providers on their own, nobody can predict the bill, one provider's outage takes customer support down, and phone numbers end up in logs. Tomato puts one OpenAI-compatible gateway in between. Every team gets fallbacks, budgets, guardrails, saved answers, versioned prompts, evals, and a trace of each request. A refund agent runs on it as its first customer.
+Tomato is an open source AI gateway and LLM proxy. When every team calls LLM providers on its own, nobody can predict the bill, one provider's outage takes customer support down, and phone numbers end up in logs. Tomato puts one OpenAI-compatible API in between. Every team gets fallbacks, budgets, guardrails, saved answers, versioned prompts, evals, and a trace of each request. A refund agent runs on it as its first customer.
 
 ## Try it live
 
@@ -25,7 +25,7 @@ When 40 product teams each call LLM providers on their own, nobody can predict t
 
 | Open | And try this |
 |---|---|
-| [Refund agent](https://tomato.parveshsaini.com/agent/) | Write "The garlic naan was missing from TOM-1042". Then take a provider down on the right, and go on chatting |
+| [Refund agent](https://tomato.parveshsaini.com/agent/) | Write "The garlic naan was missing from TOM-1042". Then take OpenAI down on the right and write again: Claude answers instead |
 | [Dashboard](https://tomato.parveshsaini.com/#/dashboard) | See p50 and p95, the error rate and the spend of each team. Open a request to see who was asked, in which order, and why |
 | [Teams](https://tomato.parveshsaini.com/#/teams) | Change a budget, block a topic, promote a prompt, or start an eval. It counts from the next request on |
 | [API playground](https://tomato.parveshsaini.com/playground) | Every address in Swagger. Make a test key, press **Authorize**, and run the examples from top to bottom |

@@ -1,5 +1,6 @@
 import {
   at,
+  badge,
   call,
   field,
   form,
@@ -12,6 +13,7 @@ import {
   table,
   time,
 } from "./html.js";
+import { modelOf } from "./icons.js";
 
 const example = {
   request: {},
@@ -42,6 +44,7 @@ export async function evals(team) {
       h(
         "section",
         { class: "card" },
+        h("h2", {}, "Runs"),
         table(
           [
             { name: "Started" },
@@ -55,9 +58,9 @@ export async function evals(team) {
             `${one.dataset}, version ${one.dataset_version}`,
             `${one.prompt}, versions ${one.versions.join(", ")}`,
             one.models.join(", "),
-            one.finished_at ? "✓ Finished" : "Running",
+            one.finished_at ? badge("good", "Finished") : badge("info", "Running"),
           ]),
-          { empty: "Nothing was compared yet" },
+          { empty: "No runs yet" },
         ),
       ),
       h(
@@ -69,7 +72,7 @@ export async function evals(team) {
           : h(
               "p",
               { class: "note" },
-              "This needs a prompt, and questions with answers you accept.",
+              "Add a prompt, and questions with the answers you accept, to start a run.",
             ),
       ),
       h(
@@ -79,12 +82,12 @@ export async function evals(team) {
         table(
           [{ name: "Name" }, { name: "Newest" }, { name: "Questions", number: true }],
           datasets.map((one) => [one.name, `Version ${one.version}`, number(one.cases)]),
-          { empty: "There are none yet" },
+          { empty: "No questions yet" },
         ),
         h(
           "details",
           {},
-          h("summary", {}, "Write new ones"),
+          h("summary", {}, "Add questions"),
           form(
             [
               field(
@@ -130,7 +133,9 @@ async function newRun(team, datasets, prompts, models) {
           `Version ${version}`,
         ),
       );
-    versions.replaceChildren(h("fieldset", {}, h("legend", {}, "Versions"), boxes));
+    versions.replaceChildren(
+      h("fieldset", {}, h("legend", {}, "Versions"), h("div", { class: "choices" }, boxes)),
+    );
   };
   await showVersions(prompts[0].name);
   const prompt = select(
@@ -152,18 +157,22 @@ async function newRun(team, datasets, prompts, models) {
           "fieldset",
           {},
           h("legend", {}, "Models"),
-          models.map((model) =>
-            h(
-              "label",
-              { class: "choice" },
-              h("input", { type: "checkbox", name: "model", value: model }),
-              model,
+          h(
+            "div",
+            { class: "choices" },
+            models.map((model) =>
+              h(
+                "label",
+                { class: "choice" },
+                h("input", { type: "checkbox", name: "model", value: model }),
+                model,
+              ),
             ),
           ),
         ),
-      field("Other models, with commas between them", h("input", { name: "others" })),
+      field("Other models, separated by commas", h("input", { name: "others" })),
     ],
-    "Start",
+    "Start eval",
     async (data) => {
       const others = data
         .get("others")
@@ -220,7 +229,7 @@ export async function evalRun(team, id) {
           ],
           run.results.map((one) => [
             `Version ${one.version}`,
-            one.model,
+            modelOf(one.model),
             `${one.passed} of ${one.judged}`,
             one.accuracy === best
               ? h("strong", {}, `${percent(one.accuracy)}, the best`)
@@ -244,7 +253,7 @@ export async function evalRun(team, id) {
       h(
         "section",
         { class: "card" },
-        h("h2", {}, "Answers, the wrong ones first"),
+        h("h2", {}, "Answers, wrong ones first"),
         table(
           [
             { name: "" },
@@ -257,7 +266,7 @@ export async function evalRun(team, id) {
             markOf(one),
             one.request_id ? h("a", { href: `#/requests/${one.request_id}` }, one.case) : one.case,
             String(one.version),
-            one.model,
+            modelOf(one.model),
             h("span", { class: "said" }, one.output ?? one.error ?? "–"),
           ]),
         ),
@@ -267,8 +276,6 @@ export async function evalRun(team, id) {
 }
 
 function markOf({ passed }) {
-  if (passed === null) return h("span", { class: "mark soft" }, "No answer");
-  return passed
-    ? h("span", { class: "mark good" }, "✓ Right")
-    : h("span", { class: "mark bad" }, "✕ Wrong");
+  if (passed === null) return badge("plain", "No answer");
+  return passed ? badge("good", "Right") : badge("bad", "Wrong");
 }

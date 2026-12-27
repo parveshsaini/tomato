@@ -21,9 +21,11 @@ const maxMessages = 20;
 
 const files = {
   "/agent/": ["page.html", "text/html; charset=utf-8"],
+  "/agent/geist.woff2": ["geist.woff2", "font/woff2"],
   "/agent/icon.svg": ["icon.svg", "image/svg+xml"],
   "/agent/page.css": ["page.css", "text/css; charset=utf-8"],
   "/agent/page.js": ["page.js", "text/javascript; charset=utf-8"],
+  "/agent/theme.js": ["theme.js", "text/javascript; charset=utf-8"],
 } as const;
 
 type Options = Settings & { logger?: boolean };

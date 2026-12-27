@@ -17,6 +17,14 @@ export function h(name, properties = {}, ...children) {
   return element;
 }
 
+/** The same for a part of a picture. */
+export function svg(name, attributes = {}, ...children) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  element.append(...children.flat());
+  return element;
+}
+
 export class LoginNeeded extends Error {}
 
 /** Calls our API, and throws what it says if it refuses. With a `team`, it acts for that team. */
@@ -79,6 +87,25 @@ export function teamName(team) {
   if (!team?.id) return "Wrong key";
   return team.name ?? `${team.is_test ? "Test team" : "Team"} ${team.id.slice(0, 6)}`;
 }
+
+/** The head of a screen. `back` is the address and the name of the screen above it. */
+export function top({ title, about, back }, ...beside) {
+  return h(
+    "div",
+    { class: "top" },
+    h(
+      "div",
+      {},
+      back && h("a", { class: "back", href: back[0] }, back[1]),
+      h("h1", {}, title),
+      about && h("p", { class: "note" }, about),
+    ),
+    beside.length > 0 && h("div", { class: "filters" }, beside.flat()),
+  );
+}
+
+/** What came of something, in words and with a colour. */
+export const badge = (kind, text) => h("span", { class: `badge ${kind}` }, text);
 
 /** A table with a heading for each column. Cells are texts or elements. */
 export function table(columns, rows, { caption, empty = "Nothing here yet" } = {}) {

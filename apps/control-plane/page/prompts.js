@@ -1,4 +1,4 @@
-import { at, call, field, form, h, refresh, table } from "./html.js";
+import { at, badge, call, field, form, h, refresh, table } from "./html.js";
 
 const place = (team, name) => `#/teams/${team.id}/prompts/${encodeURIComponent(name)}`;
 const address = (name, rest) => `/api/prompts/${encodeURIComponent(name)}/${rest}`;
@@ -98,7 +98,7 @@ export async function prompt(team, name) {
           "div",
           { class: "top" },
           h("h2", {}, name),
-          h("a", { href: `#/teams/${team.id}/evals` }, "Compare its versions"),
+          h("a", { href: `#/teams/${team.id}/evals` }, "Compare versions"),
         ),
         h("div", { class: "form" }, field("Your name, for the history", by), problem),
         versions.map(({ version, text, variables, created_at: created }) =>
@@ -110,7 +110,7 @@ export async function prompt(team, name) {
               { class: "row" },
               h("h3", {}, `Version ${version}`),
               version === live
-                ? h("span", { class: "mark good" }, "✓ Live")
+                ? badge("good", "Live")
                 : h(
                     "button",
                     { type: "button", class: "quiet", onclick: () => promote(version) },
@@ -118,8 +118,7 @@ export async function prompt(team, name) {
                   ),
               h("span", { class: "note" }, at.exact(created)),
             ),
-            variables.length > 0 &&
-              h("p", { class: "note" }, `Needs a value for ${variables.join(", ")}`),
+            variables.length > 0 && h("p", { class: "note" }, `Variables: ${variables.join(", ")}`),
             h("pre", { tabindex: 0 }, text),
           ),
         ),
@@ -145,7 +144,7 @@ export async function prompt(team, name) {
       h(
         "section",
         { class: "card" },
-        h("h2", {}, "Who made what live"),
+        h("h2", {}, "Promotion history"),
         table(
           [{ name: "When" }, { name: "Version" }, { name: "Who" }],
           promotions.map((one) => [at.exact(one.at), String(one.version), one.by]),
