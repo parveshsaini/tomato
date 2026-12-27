@@ -129,6 +129,7 @@ export async function request(id) {
     ],
     ["Asked for", one.requested_model ?? "–"],
     ["Route", one.route ?? "None, because the model was named"],
+    ["A/B test", one.ab_option ? `Option ${one.ab_option.toUpperCase()}` : "–"],
     ["Prompt", one.prompt ? `${one.prompt}, version ${one.prompt_version}` : "–"],
     [
       "Answered by",

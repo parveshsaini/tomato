@@ -35,6 +35,8 @@ export function show(trace: NonNullable<Awaited<ReturnType<typeof findTrace>>>) 
     session: trace.session,
     requested_model: trace.requestedModel,
     route: trace.route,
+    ab_test: trace.abTest,
+    ab_option: trace.abOption,
     prompt: trace.prompt,
     prompt_version: trace.promptVersion,
     attempts: (trace.attempts ?? []).map((attempt) => ({

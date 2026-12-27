@@ -198,6 +198,8 @@ describe("a trace", () => {
         session: null,
         requested_model: null,
         route: null,
+        ab_test: null,
+        ab_option: null,
         prompt: null,
         prompt_version: null,
         attempts: [],

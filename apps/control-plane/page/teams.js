@@ -1,3 +1,4 @@
+import { abTests } from "./ab-tests.js";
 import { evalRun, evals } from "./evals.js";
 import {
   at,
@@ -309,6 +310,10 @@ const policies = [
 
 async function routes(one) {
   const { routes: all } = await call("/api/routes", { team: one.id });
+  const tests = await abTests(
+    one,
+    all.map(({ name }) => name),
+  );
   const save = (name, policy) =>
     call(`/api/routes/${encodeURIComponent(name)}`, {
       method: "PUT",
@@ -367,6 +372,7 @@ async function routes(one) {
           },
         ),
       ),
+      tests,
     ),
   };
 }
