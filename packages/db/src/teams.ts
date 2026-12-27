@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Database } from "./database.ts";
-import { apiKeys, type Policy, routes, teams } from "./schema.ts";
+import { apiKeys, type Policy, routes, teams, usageLedger } from "./schema.ts";
 
 type NewTeam = typeof teams.$inferInsert & Pick<typeof apiKeys.$inferInsert, "requestsPerMinute">;
 
@@ -40,39 +40,96 @@ export async function ensureTeam(db: Database, key: string, team: NewTeam) {
   if (name) await db.update(teams).set({ name }).where(nameless);
 }
 
-/** All teams but those of outside tests, by name. */
-export function listTeams(db: Database) {
+/** All teams but those of outside tests, by name, with what they spent since a moment. */
+export function listTeams(db: Database, since: Date) {
+  const { id, name, budgetMicroInr, budgetTokens } = teams;
   return db
-    .select({ id: teams.id, name: teams.name })
+    .select({
+      ...{ id, name, budgetMicroInr, budgetTokens },
+      spentMicroInr: sql<number>`(SELECT coalesce(sum(${usageLedger.costMicroInr}), 0)::float8
+        FROM ${usageLedger} WHERE ${usageLedger.teamId} = ${id}
+        AND ${usageLedger.startedAt} >= ${since.toISOString()})`,
+    })
     .from(teams)
     .where(eq(teams.isTest, false))
-    .orderBy(teams.name);
+    .orderBy(name);
 }
+
+/** Changes what is given, and leaves the rest. */
+export async function changeTeam(db: Database, id: string, change: Partial<NewTeam>) {
+  await db.update(teams).set(change).where(eq(teams.id, id));
+}
+
+/** A team's keys, the oldest first. Without those that the eval runner made for a run. */
+export function listKeys(db: Database, teamId: string) {
+  const { id, name, requestsPerMinute, createdAt } = apiKeys;
+  return db
+    .select({ id, name, requestsPerMinute, createdAt })
+    .from(apiKeys)
+    .where(isKeyOf(teamId))
+    .orderBy(createdAt);
+}
+
+/** Changes how often a key may be used. False if the team has no such key. */
+export async function changeKey(
+  db: Database,
+  {
+    teamId,
+    id,
+    requestsPerMinute,
+  }: { teamId: string; id: string; requestsPerMinute: number | null },
+) {
+  const changed = await db.update(apiKeys).set({ requestsPerMinute }).where(isKeyOf(teamId, id));
+  return changed.rowCount === 1;
+}
+
+/** Takes a key back. The next request with it is refused. False if the team has no such key. */
+export async function deleteKey(db: Database, { teamId, id }: { teamId: string; id: string }) {
+  const deleted = await db.delete(apiKeys).where(isKeyOf(teamId, id));
+  return deleted.rowCount === 1;
+}
+
+const isKeyOf = (teamId: string, id?: string) =>
+  and(eq(apiKeys.teamId, teamId), isNull(apiKeys.evalRunId), id ? eq(apiKeys.id, id) : undefined);
 
 /** A team's policies, by the names of its routes. */
 export type Routes = Map<string, Policy>;
+
+const settings = {
+  id: teams.id,
+  budgetMicroInr: teams.budgetMicroInr,
+  budgetTokens: teams.budgetTokens,
+  blockedTopics: teams.blockedTopics,
+  cacheThreshold: teams.cacheThreshold,
+  cacheTtlSeconds: teams.cacheTtlSeconds,
+  isTest: teams.isTest,
+};
 
 /** Finds the team that a key belongs to. In one question to Postgres, because every request asks. */
 export async function findTeam(db: Database, key: string) {
   const rows = await db
     .select({
-      team: {
-        id: teams.id,
-        keyId: apiKeys.id,
-        requestsPerMinute: apiKeys.requestsPerMinute,
-        budgetMicroInr: teams.budgetMicroInr,
-        budgetTokens: teams.budgetTokens,
-        blockedTopics: teams.blockedTopics,
-        cacheThreshold: teams.cacheThreshold,
-        cacheTtlSeconds: teams.cacheTtlSeconds,
-        isTest: teams.isTest,
-      },
+      team: { ...settings, keyId: apiKeys.id, requestsPerMinute: apiKeys.requestsPerMinute },
       route: routes,
     })
     .from(apiKeys)
     .innerJoin(teams, eq(teams.id, apiKeys.teamId))
     .leftJoin(routes, eq(routes.teamId, apiKeys.teamId))
     .where(eq(apiKeys.keyHash, hashKey(key)));
+  return withRoutes(rows);
+}
+
+/** Finds a team by its ID, for people who may see every team. */
+export async function findTeamById(db: Database, id: string) {
+  const rows = await db
+    .select({ team: { ...settings, name: teams.name }, route: routes })
+    .from(teams)
+    .leftJoin(routes, eq(routes.teamId, teams.id))
+    .where(eq(teams.id, id));
+  return withRoutes(rows);
+}
+
+function withRoutes<T>(rows: { team: T; route: typeof routes.$inferSelect | null }[]) {
   const [first] = rows;
   if (!first) return undefined;
   // A team without routes comes back as one row with an empty route.

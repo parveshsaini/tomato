@@ -55,6 +55,8 @@ export const apiKeys = pgTable(
     teamId: uuid("team_id")
       .notNull()
       .references(() => teams.id),
+    /** What it is for, so that people know which one to take back. */
+    name: text(),
     /** The key itself is never stored. */
     keyHash: text("key_hash").notNull().unique(),
     requestsPerMinute: integer("requests_per_minute"),

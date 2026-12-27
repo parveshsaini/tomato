@@ -270,7 +270,7 @@ test("names a team that had no name, and never renames one", async () => {
   await aTeam({ name: "from a test", isTest: true });
 
   const { id } = (await findTeam(db, key)) ?? {};
-  const teams = await listTeams(db);
-  expect(teams).toContainEqual({ id, name: "agent" });
+  const teams = await listTeams(db, new Date(0));
+  expect(teams).toContainEqual(expect.objectContaining({ id, name: "agent" }));
   expect(teams.map(({ name }) => name)).not.toContain("from a test");
 });
