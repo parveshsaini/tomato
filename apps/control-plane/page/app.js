@@ -1,7 +1,8 @@
 import { assistant } from "./assistant.js";
 import { dashboard } from "./dashboard.js";
 import { home } from "./home.js";
-import { call, h, LoginNeeded, link } from "./html.js";
+import { call, h, LoginNeeded } from "./html.js";
+import { showMenu } from "./shell.js";
 import { team, teams } from "./teams.js";
 import { request, requests } from "./traces.js";
 
@@ -10,17 +11,12 @@ const header = document.querySelector("header");
 
 /** The screens, by the first part of their address. With more parts, it is about one thing. */
 const screens = {
-  home: { name: "Start", open: home },
+  home: { name: "Home", open: home },
   dashboard: { name: "Dashboard", open: (wanted) => dashboard(wanted) },
   requests: { name: "Requests", open: (wanted, id) => (id ? request(id) : requests(wanted)) },
   teams: { name: "Teams", open: (_wanted, id, ...rest) => (id ? team(id, ...rest) : teams()) },
-  assistant: { name: "Assistant", open: assistant },
+  assistant: { name: "MCP server", open: assistant },
 };
-
-const otherPages = [
-  ["/agent/", "Refund agent"],
-  ["/playground", "API playground"],
-];
 
 const logout = document.querySelector("#logout");
 /** Set by a login, because scripts can't see its cookie. Without a password, nobody logs in. */
@@ -48,18 +44,7 @@ async function open() {
   header.hidden = Boolean(opened.isLogin);
   logout.hidden = !localStorage.getItem(loggedIn);
   document.title = opened.isLogin ? "Tomato" : `${screen.name} · Tomato`;
-  header
-    .querySelector("nav")
-    .replaceChildren(
-      ...Object.entries(screens).map(([one, { name: text }]) =>
-        h(
-          "a",
-          { href: link(one), "aria-current": screens[one] === screen ? "page" : undefined },
-          text,
-        ),
-      ),
-      ...otherPages.map(([href, text]) => h("a", { href }, text)),
-    );
+  showMenu(screen === screens[name] ? name : "home");
   main.classList.remove("loading");
   main.replaceChildren(opened.screen);
 }
@@ -100,8 +85,12 @@ function login() {
         }
       },
     },
-    h("h1", {}, "Tomato"),
-    h("p", { class: "note" }, "The AI platform of Tomato's product teams"),
+    h(
+      "div",
+      {},
+      h("h1", {}, "Log in to Tomato"),
+      h("p", { class: "note" }, "Open source AI gateway and LLM proxy"),
+    ),
     h("label", { class: "field" }, h("span", {}, "Password"), password),
     problem,
     h("button", {}, "Log in"),

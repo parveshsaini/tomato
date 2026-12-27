@@ -14,6 +14,7 @@ import {
   refresh,
   table,
   teamName,
+  top,
 } from "./html.js";
 import { prompt, prompts } from "./prompts.js";
 
@@ -24,14 +25,14 @@ export async function teams() {
     screen: h(
       "div",
       {},
-      h("div", { class: "top" }, h("h1", {}, "Teams")),
+      top({ title: "Teams", about: "Keys, budgets and rules for each team that uses the gateway" }),
       h(
         "section",
         { class: "card" },
         table(
           [
             { name: "Team" },
-            ...["Spent this month", "Budget a month"].map((name) => ({ name, number: true })),
+            ...["Spend this month", "Monthly budget"].map((name) => ({ name, number: true })),
           ],
           all.map((one) => [
             h("a", { href: `#/teams/${one.id}` }, teamName(one)),
@@ -51,7 +52,7 @@ export async function teams() {
             budgetField(500),
             perMinuteField(60),
           ],
-          "Create the team",
+          "Create team",
           async (data) => {
             const made = await call("/api/admin/teams", {
               method: "POST",
@@ -76,30 +77,31 @@ export async function teams() {
 
 const budgetField = (value) =>
   field(
-    "Budget a month, in rupees",
+    "Monthly budget, in rupees",
     h("input", { name: "budget", type: "number", min: 0, step: "any", value: value ?? "" }),
-    "Empty means no limit, and 0 allows nothing.",
+    "Leave empty for no limit. 0 allows nothing.",
   );
 
 const perMinuteField = (value) =>
   field(
-    "Requests a minute, for this key",
+    "Requests per minute, for this key",
     h("input", { name: "rpm", type: "number", min: 0, value: value ?? "" }),
-    "Empty means no limit, and 0 allows nothing.",
+    "Leave empty for no limit. 0 allows nothing.",
   );
+
+export const exampleOf = (key) => `curl ${location.origin}/v1/chat/completions \\
+  -H "Authorization: Bearer ${key}" \\
+  -d '{"model": "auto", "messages": [{"role": "user", "content": "Hello"}]}'`;
 
 /** The only moment when anyone sees a key. */
 export function newKeyBox(key) {
-  const example = `curl ${location.origin}/v1/chat/completions \\
-  -H "Authorization: Bearer ${key}" \\
-  -d '{"model": "auto", "messages": [{"role": "user", "content": "Hello"}]}'`;
   return h(
     "div",
     { class: "secret" },
-    h("strong", {}, "The key. It is shown only now, because we store just its hash."),
+    h("strong", {}, "Copy this key now. We store only its hash, so it is never shown again."),
     h("div", { class: "row" }, h("code", {}, key), copyButton(key)),
-    h("p", { class: "note" }, "Try it:"),
-    h("pre", {}, example),
+    h("p", { class: "note" }, "Try it"),
+    h("pre", {}, exampleOf(key)),
   );
 }
 
@@ -121,16 +123,14 @@ export async function team(id, part = "settings", ...rest) {
     screen: h(
       "div",
       {},
-      h(
-        "div",
-        { class: "top" },
-        h("h1", {}, teamName(one)),
+      top(
+        { title: teamName(one), back: [link("teams"), "Teams"] },
         h(
-          "div",
-          { class: "filters" },
-          h("a", { href: link("dashboard", { team: id, period: "last-7-days" }) }, "Its dashboard"),
-          h("a", { href: link("requests", { team: id }) }, "Its requests"),
+          "a",
+          { class: "button", href: link("dashboard", { team: id, period: "last-7-days" }) },
+          "View dashboard",
         ),
+        h("a", { class: "button", href: link("requests", { team: id }) }, "View requests"),
       ),
       h(
         "nav",
@@ -169,7 +169,7 @@ async function settings(one) {
         cache_threshold: Number(data.get("threshold")),
       },
     });
-    return h("p", { class: "mark good" }, "✓ Saved. It counts from the next request on.");
+    return h("p", { class: "mark good" }, "Saved. It counts from the next request on.");
   };
   return {
     screen: h(
@@ -189,9 +189,9 @@ async function settings(one) {
           ),
           budgetField(one.budget_inr),
           field(
-            "Budget a month, in tokens",
+            "Monthly budget, in tokens",
             h("input", { name: "tokens", type: "number", min: 0, value: one.budget_tokens ?? "" }),
-            "Empty means no limit, and 0 allows nothing.",
+            "Leave empty for no limit. 0 allows nothing.",
           ),
           field(
             "Blocked topics, one on each line",
@@ -199,7 +199,7 @@ async function settings(one) {
             "A small model checks each request for them. This adds about 0.8 seconds.",
           ),
           field(
-            "Serve a saved answer again for, in minutes",
+            "Cache answers for, in minutes",
             h("input", {
               ...{
                 name: "minutes",
@@ -211,15 +211,15 @@ async function settings(one) {
               },
               value: one.cache_ttl_seconds / 60,
             }),
-            "0 switches saved answers off.",
+            "0 turns the cache off.",
           ),
           field(
-            "How similar a question must be to a saved one, from 0 to 1",
+            "Similarity threshold of the cache, from 0 to 1",
             h("input", {
               ...{ name: "threshold", type: "number", min: 0, max: 1, step: 0.01, required: true },
               value: one.cache_threshold,
             }),
-            "With 0.80, none of our 348 trick questions got a wrong answer. With 0.70, one did.",
+            "How close a question must be to a cached one. At 0.80, none of our 348 trick questions got a wrong answer. At 0.70, one did.",
           ),
         ],
         "Save",
@@ -235,16 +235,12 @@ async function keys(one) {
   const show = (all) =>
     list.replaceChildren(
       table(
-        [{ name: "Key" }, { name: "Made" }, { name: "Requests a minute" }, { name: "" }],
+        [{ name: "Key" }, { name: "Created" }, { name: "Requests per minute" }, { name: "" }],
         all.map((key) => [
           key.name ?? "First key",
           at.exact(key.created_at),
           limitForm(place, key),
-          h(
-            "button",
-            { type: "button", class: "quiet", onclick: () => takeBack(key) },
-            "Take back",
-          ),
+          h("button", { type: "button", class: "quiet", onclick: () => takeBack(key) }, "Revoke"),
         ]),
         { empty: "This team has no key, so it can't send requests" },
       ),
@@ -252,7 +248,7 @@ async function keys(one) {
   const load = async () => show((await call(`/api/admin/teams/${one.id}`)).keys);
   const takeBack = async (key) => {
     const name = key.name ?? "First key";
-    if (!confirm(`Take back "${name}"? Whatever uses it stops working at once.`)) return;
+    if (!confirm(`Revoke "${name}"? Whatever uses it stops working at once.`)) return;
     await call(`${place}/${key.id}`, { method: "DELETE" });
     await load();
   };
@@ -271,11 +267,11 @@ async function keys(one) {
             field(
               "What is it for?",
               h("input", { name: "name", required: true, maxlength: 60 }),
-              "Give each service its own, so that you can take back one without stopping the others.",
+              "Give each service its own, so that you can revoke one without stopping the others.",
             ),
             perMinuteField(60),
           ],
-          "Create the key",
+          "Create key",
           async (data) => {
             const body = { name: data.get("name"), rpm: numberIn(data, "rpm") };
             const { api_key: key } = await call(place, { method: "POST", body });
@@ -292,11 +288,11 @@ async function keys(one) {
 function limitForm(place, key) {
   const input = h("input", {
     ...{ name: "rpm", type: "number", min: 0, value: key.rpm ?? "", placeholder: "No limit" },
-    "aria-label": `Requests a minute for ${key.name ?? "the first key"}`,
+    "aria-label": `Requests per minute for ${key.name ?? "the first key"}`,
   });
   const element = form([input], "Save", async (data) => {
     await call(`${place}/${key.id}`, { method: "PATCH", body: { rpm: numberIn(data, "rpm") } });
-    return h("span", { class: "mark good" }, "✓ Saved");
+    return h("span", { class: "mark good" }, "Saved");
   });
   element.classList.add("row");
   return element;
@@ -345,7 +341,7 @@ async function routes(one) {
           all.map(({ name, policy }) => {
             const element = form([choice(policy)], "Save", async (data) => {
               await save(name, data.get("policy"));
-              return h("span", { class: "mark good" }, "✓ Saved");
+              return h("span", { class: "mark good" }, "Saved");
             });
             element.classList.add("row");
             return [name, element];
@@ -365,7 +361,7 @@ async function routes(one) {
             ),
             field("Prefers", choice("cheapest")),
           ],
-          "Create the route",
+          "Create route",
           async (data) => {
             await save(data.get("name"), data.get("policy"));
             refresh();

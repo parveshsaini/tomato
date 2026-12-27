@@ -11,7 +11,9 @@ import {
   table,
   teamName,
   time,
+  top,
 } from "./html.js";
+import { modelOf } from "./icons.js";
 
 const shownTeams = 8;
 
@@ -22,11 +24,9 @@ export async function dashboard(wanted) {
   const screen = h(
     "div",
     {},
-    h(
-      "div",
-      { class: "top" },
-      h("h1", {}, "Dashboard"),
-      h("div", { class: "filters" }, await filters("dashboard", wanted)),
+    top(
+      { title: "Dashboard", about: "Traffic, latency and spend across the gateway" },
+      await filters("dashboard", wanted),
     ),
     content,
   );
@@ -72,21 +72,16 @@ function show(stats, wanted) {
         `${number(totals.failed)} failed`,
         requests("failed"),
       ),
-      tile("Half are faster than", time(totals.p50_ms), "p50 of the whole answer"),
-      tile("95% are faster than", time(totals.p95_ms), "p95 of the whole answer"),
-      tile("Spent", money(totals.spent_inr), `${number(totals.tokens)} tokens`),
+      tile("Latency p50", time(totals.p50_ms), "half are faster"),
+      tile("Latency p95", time(totals.p95_ms), "95% are faster"),
+      tile("Spend", money(totals.spent_inr), `${number(totals.tokens)} tokens`),
       tile(
-        "Saved answers",
+        "Cache hit rate",
         percent(totals.cache.hit_rate),
         `${number(totals.cache.hits)} of ${number(looked)} looked up`,
         requests("saved"),
       ),
-      tile(
-        "Rescued",
-        number(totals.rescued),
-        "answered after a provider failed",
-        requests("rescued"),
-      ),
+      tile("Fallbacks", number(totals.rescued), "after a provider failed", requests("rescued")),
     ),
     h(
       "div",
@@ -99,7 +94,7 @@ function show(stats, wanted) {
         whole: true,
         series: [
           { name: "Answered by a model", color: "blue" },
-          { name: "From saved answers", color: "aqua" },
+          { name: "Served from cache", color: "aqua" },
           { name: "Refused, or the caller left", color: "violet" },
           { name: "Failed", color: "red" },
         ],
@@ -110,14 +105,14 @@ function show(stats, wanted) {
       }),
       timeChart({
         ...shared,
-        title: "Time for an answer",
-        note: "Only of answers that a model wrote. Saved ones are much faster.",
+        title: "Latency",
+        note: "Of answers from a model. Cached ones are much faster.",
         kind: "lines",
         format: time,
         axis: (ms) => (ms > 0 && ms < 1000 ? `${ms} ms` : `${ms / 1000} s`),
         series: [
-          { name: "95% are faster (p95)", color: "orange" },
-          { name: "Half are faster (p50)", color: "blue" },
+          { name: "p95", color: "orange" },
+          { name: "p50", color: "blue" },
         ],
         points: steps.map((one) => ({ at: one.at, values: [one.p95_ms, one.p50_ms] })),
       }),
@@ -152,10 +147,10 @@ function show(stats, wanted) {
             "Error rate",
             "p50",
             "p95",
-            "Saved answers",
+            "Cache hits",
             "Tokens",
-            "Spent",
-            "Budget a month",
+            "Spend",
+            "Monthly budget",
           ].map((name) => ({ name, number: true })),
         ],
         teams
@@ -188,10 +183,10 @@ function show(stats, wanted) {
           [
             { name: "Model" },
             { name: "Provider" },
-            ...["Asked", "Failed", "p50", "p95", "Spent"].map((name) => ({ name, number: true })),
+            ...["Calls", "Failed", "p50", "p95", "Spend"].map((name) => ({ name, number: true })),
           ],
           models.map((one) => [
-            one.model,
+            modelOf(one.model),
             one.provider,
             number(one.attempts),
             percent(one.failed / one.attempts),
@@ -200,20 +195,24 @@ function show(stats, wanted) {
             money(one.spent_inr),
           ]),
         ),
-        h("p", { class: "note" }, "Until the answer began. One request can ask several."),
+        h(
+          "p",
+          { class: "note" },
+          "Latency until the answer begins. One request can call several models.",
+        ),
       ),
       h(
         "section",
         { class: "card" },
-        h("h2", {}, "Why requests weren't answered"),
+        h("h2", {}, "Unanswered requests"),
         table(
           [{ name: "Status" }, { name: "Reason" }, { name: "Requests", number: true }],
           reasons.map((one) => [
             String(one.status),
-            one.error ?? (one.status === 499 ? "the caller left" : "–"),
+            one.error ? h("code", {}, one.error) : one.status === 499 ? "The caller left" : "–",
             number(one.requests),
           ]),
-          { empty: "All were answered" },
+          { empty: "Every request was answered" },
         ),
       ),
     ),
@@ -229,7 +228,7 @@ function tile(name, value, note, href) {
   return h(
     "li",
     {},
-    href ? h("a", { class: "card", href }, inside) : h("div", { class: "card" }, inside),
+    href ? h("a", { class: "tile", href }, inside) : h("div", { class: "tile" }, inside),
   );
 }
 

@@ -1,4 +1,7 @@
 /* global SwaggerUIBundle */
+import { showMenu } from "./shell.js";
+
+showMenu("/playground");
 SwaggerUIBundle({
   url: "/openapi.json",
   dom_id: "#playground",

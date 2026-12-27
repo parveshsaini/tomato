@@ -1,4 +1,4 @@
-import { call, copyButton, h } from "./html.js";
+import { call, copyButton, h, top } from "./html.js";
 
 const questions = [
   "Which team spent the most yesterday?",
@@ -19,27 +19,23 @@ export async function assistant() {
     screen: h(
       "div",
       {},
-      h("div", { class: "top" }, h("h1", {}, "Ask an AI assistant")),
+      top({ title: "MCP server", about: "Ask an AI assistant about your traffic and spend" }),
       h(
         "section",
         { class: "card" },
-        h(
-          "p",
-          {},
-          "Connect an assistant that knows MCP, and ask it about these numbers. For Claude Code, run:",
-        ),
+        h("p", {}, "Connect any assistant that supports MCP. For Claude Code, run:"),
         h("pre", { tabindex: 0 }, command),
         h("div", { class: "row spaced" }, copyButton(command)),
         h(
           "p",
           { class: "note" },
-          `Any other one needs the address ${location.origin}/mcp${others}`,
+          `Any other assistant needs the address ${location.origin}/mcp${others}`,
         ),
       ),
       h(
         "section",
         { class: "card" },
-        h("h2", {}, "Then ask, for example"),
+        h("h2", {}, "Example questions"),
         h(
           "ul",
           { class: "examples" },
