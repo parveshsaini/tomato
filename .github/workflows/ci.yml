@@ -67,6 +67,16 @@ jobs:
           } | sudo tee /etc/tomato.env > /dev/null
           deploy/start.sh
       - run: pnpm contract http://localhost $AREAS agent
+      - name: Release the next version under load. No stream may break
+        run: |
+          git -c user.name=ci -c user.email=ci commit --allow-empty --quiet --message "the next version"
+          next=ghcr.io/parveshsaini/tomato/services:$(git rev-parse HEAD)
+          docker tag "$IMAGE" "$next"
+          docker tag "$IMAGE-embedder" "$next-embedder"
+          pnpm load http://localhost --seconds 75 &
+          sleep 5
+          deploy/start.sh
+          wait $!
       - name: Publish the images
         if: github.event_name == 'push'
         env:
